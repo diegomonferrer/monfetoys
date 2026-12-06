@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Juego Memory Familiar Monfe</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        html, body { height: 100%; }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            height: 100vh;
+            height: 100dvh;
+        }
+        input, textarea { user-select: text; -webkit-user-select: text; }
+        .font-fun { font-family: 'Fredoka', cursive; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 3D Card Flip Animation */
+        .card-container { perspective: 1000px; cursor: default; }
+        .card-container.clickable { cursor: pointer; }
+        .card-container.clickable:hover .card-back { filter: brightness(1.12); }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+        }
+        .card-container.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 9999px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .card-back {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+            border: 3px solid #ffffff;
+            transform: rotateY(0deg);
+        }
+        .card-front {
+            background: #ffffff;
+            transform: rotateY(180deg);
+            border: 3px solid #818cf8;
+        }
+        .card-front.trap-front { background: #020617; border-color: #ef4444; }
+        .card-container.matched .card-front { border-color: #34d399; box-shadow: 0 0 10px rgba(52, 211, 153, 0.55); }
+        .card-container.matched { opacity: 0.88; }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 12px rgba(251, 191, 36, 0.8); }
+            50% { box-shadow: 0 0 20px rgba(251, 191, 36, 1); }
+        }
+        .pulse-active { animation: pulseGlow 1.8s infinite; }
+
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .shake { animation: shakeX 0.3s ease-in-out 2; }
+
+        /* 7-Column x 5-Row grid fitted to the viewport */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 0.35rem;
+            width: 100%;
+            max-width: min(100%, calc((100vh - 60px) * 1.38));
+            max-width: min(100%, calc((100dvh - 60px) * 1.38));
+            max-height: calc(100vh - 60px);
+            max-height: calc(100dvh - 60px);
+            margin: 0 auto;
+        }
+        @media (min-width: 640px) {
+            .cards-grid {
+                gap: 0.45rem;
+                max-width: min(100%, calc((100vh - 65px) * 1.4));
+                max-width: min(100%, calc((100dvh - 65px) * 1.4));
+                max-height: calc(100vh - 65px);
+                max-height: calc(100dvh - 65px);
+            }
+        }
+        @media (min-width: 1024px) {
+            .cards-grid {
+                gap: 0.55rem;
+                max-width: min(100%, calc((100vh - 70px) * 1.42));
+                max-width: min(100%, calc((100dvh - 70px) * 1.42));
+                max-height: calc(100vh - 70px);
+                max-height: calc(100dvh - 70px);
+            }
+        }
+        button:disabled { cursor: not-allowed; }
+    </style>
+</head>
+<body class="bg-slate-900 text-white overflow-hidden flex flex-col justify-between">
+
+    <!-- Música de fondo (si GitHub falla, se usa la copia de jsDelivr) -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="https://github.com/dmonferr81/ruleta-de-las-monfe/raw/refs/heads/main/So%20Happy%20(Full%20Track)%20(online-audio-converter.com).mp3" type="audio/mpeg">
+        <source src="https://cdn.jsdelivr.net/gh/dmonferr81/ruleta-de-las-monfe@main/So%20Happy%20(Full%20Track)%20(online-audio-converter.com).mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Música de la sorpresa final -->
+    <audio id="victory-music" loop preload="auto">
+        <source src="https://github.com/dmonferr81/ruleta-de-las-monfe/raw/refs/heads/main/Fuego_en_Benic%C3%A0ssim.mp3" type="audio/mpeg">
+        <source src="https://cdn.jsdelivr.net/gh/dmonferr81/ruleta-de-las-monfe@main/Fuego_en_Benic%C3%A0ssim.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- CABECERA: MARCADOR + CONTROLES -->
+    <header id="global-header" class="hidden bg-slate-950/90 backdrop-blur border-b border-indigo-500/30 px-2 sm:px-4 py-1.5 flex items-center justify-between gap-2 z-30 w-full min-h-[52px]">
+        <div id="game-header-center" class="flex-1 flex items-center gap-2 sm:gap-3 overflow-x-auto min-w-0 py-0.5 no-scrollbar">
+            <div id="turn-banner" class="hidden bg-amber-400 text-indigo-950 text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap shrink-0 shadow">
+                Cargando turno...
+            </div>
+            <div id="scoreboard" class="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 overflow-x-auto no-scrollbar"></div>
+            <div id="turn-indicator-pill" class="flex items-center gap-1.5 bg-amber-400/20 border border-amber-400/40 px-2.5 py-1 rounded-full shrink-0">
+                <span class="text-[11px] sm:text-xs text-amber-300 font-bold">Turno:</span>
+                <span id="current-player-name" class="font-fun text-xs sm:text-sm text-white font-bold">--</span>
+            </div>
+            <button id="btn-skip-turn" onclick="window.skipStalledTurn()" class="hidden bg-orange-600/80 hover:bg-orange-500 text-white text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full shrink-0 shadow border border-orange-300/50" title="Úsalo solo si el jugador del turno se ha desconectado">
+                <i class="fa-solid fa-forward"></i> Saltar turno
+            </button>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div class="flex items-center gap-1.5 sm:gap-2 bg-indigo-950/80 px-2.5 sm:px-3 py-1 rounded-full border border-indigo-500/40">
+                <button onclick="window.toggleMusic()" class="text-amber-400 hover:text-amber-300 transition focus:outline-none" aria-label="Activar o silenciar la música">
+                    <i id="music-icon" class="fa-solid fa-volume-xmark text-sm sm:text-lg"></i>
+                </button>
+                <input id="volume-control" type="range" min="0" max="1" step="0.05" value="0.5" oninput="window.changeVolume(this.value)" class="w-12 sm:w-20 accent-amber-400 cursor-pointer h-1.5" aria-label="Volumen">
+            </div>
+            <button onclick="window.goToSplash()" class="bg-red-600/80 hover:bg-red-500 text-white p-1.5 px-2.5 sm:px-3 rounded-full text-xs font-bold transition flex items-center gap-1 shadow">
+                <i class="fa-solid fa-house"></i>
+                <span class="hidden sm:inline">Inicio</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- AVISOS FLOTANTES -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] max-w-sm w-[92%] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-center shadow-2xl border"></div>
+
+    <main class="relative flex-1 w-full h-full flex flex-col justify-center items-center p-1 sm:p-2 overflow-hidden">
+
+        <!-- PANTALLA 0: CONTRASEÑA -->
+        <section id="screen-auth" class="hidden w-full h-full flex flex-col items-center justify-center p-4">
+            <div id="auth-card" class="bg-indigo-950/90 border-2 border-amber-400/60 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl backdrop-blur">
+                <div class="w-16 h-16 bg-amber-400/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-amber-400/40">
+                    <i class="fa-solid fa-lock text-3xl text-amber-400"></i>
+                </div>
+                <h1 class="font-fun text-2xl sm:text-3xl text-white font-bold mb-2">Acceso a Memory Monfe</h1>
+                <p class="text-xs sm:text-sm text-indigo-200 mb-6">Por favor introduce la contraseña de acceso familiar para comenzar a jugar.</p>
+                <div class="space-y-4">
+                    <input type="password" id="password-input" placeholder="Escribe la contraseña..." autocomplete="off"
+                        onkeydown="if(event.key==='Enter') window.checkPassword()"
+                        class="w-full px-4 py-3 rounded-2xl bg-indigo-900/80 border-2 border-indigo-500/50 text-white placeholder-indigo-300 text-center text-lg font-bold tracking-widest focus:outline-none focus:border-amber-400 transition">
+                    <p id="auth-error-msg" class="text-red-400 text-xs font-bold hidden">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Contraseña incorrecta. Inténtalo de nuevo.
+                    </p>
+                    <button onclick="window.checkPassword()" class="w-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-indigo-950 font-fun text-lg font-bold py-3.5 px-6 rounded-2xl shadow-lg transition active:scale-95">
+                        <i class="fa-solid fa-key mr-2"></i> Entrar al Juego
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANTALLA 1: PORTADA -->
+        <section id="screen-splash" class="hidden absolute inset-0 w-full h-full bg-slate-950 cursor-pointer overflow-hidden flex flex-col justify-end" onclick="window.goToRulesFromSplash()">
+            <img src="https://lh3.googleusercontent.com/d/1v0mWg9ukGQVogbxi0cQHVPwTGmqhnp5P" referrerpolicy="no-referrer"
+                 onerror="this.onerror=null; this.src='https://placehold.co/1200x800/1e1b4b/fbbf24?text=Memory+Familiar+Monfe'"
+                 alt="" class="absolute inset-0 w-full h-full object-cover opacity-30 blur-xl z-0 pointer-events-none">
+            <img src="https://lh3.googleusercontent.com/d/1v0mWg9ukGQVogbxi0cQHVPwTGmqhnp5P" referrerpolicy="no-referrer"
+                 onerror="this.onerror=null; this.src='https://placehold.co/1200x800/1e1b4b/fbbf24?text=Memory+Familiar+Monfe'"
+                 alt="Portada Memory Monfe" class="absolute inset-0 w-full h-full object-contain object-center z-10 p-2 sm:p-4">
+            <div class="relative z-20 pb-8 text-center pointer-events-none">
+                <div class="inline-block bg-indigo-950/80 backdrop-blur border border-amber-400/50 px-6 py-2.5 rounded-full text-amber-300 font-fun text-sm sm:text-base animate-pulse shadow-xl">
+                    <i class="fa-solid fa-hand-pointer mr-2"></i> Toca en cualquier lugar para comenzar
+                </div>
+            </div>
+        </section>
+
+        <!-- PANTALLA 2: REGLAS Y MODO -->
+        <section id="screen-cover" class="hidden w-full h-full max-w-5xl flex flex-col justify-between p-2 sm:p-4">
+            <div class="flex justify-between items-center w-full bg-indigo-950/80 backdrop-blur border border-indigo-500/30 px-4 py-2 rounded-2xl mb-2">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">📜</span>
+                    <h2 class="font-fun text-lg font-bold text-amber-400">Reglas y Configuración</h2>
+                </div>
+                <div class="flex items-center gap-2 bg-indigo-900/80 px-3 py-1 rounded-full border border-amber-400/30">
+                    <button onclick="window.toggleMusic()" class="text-amber-400 hover:text-amber-300 transition" aria-label="Activar o silenciar la música">
+                        <i id="screen1-music-icon" class="fa-solid fa-volume-xmark text-sm sm:text-base"></i>
+                    </button>
+                    <input id="screen1-volume-control" type="range" min="0" max="1" step="0.05" value="0.5" oninput="window.changeVolume(this.value)" class="w-16 sm:w-24 accent-amber-400 cursor-pointer h-1.5" aria-label="Volumen">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 flex-1 overflow-y-auto max-h-[calc(100dvh-140px)] p-1">
+                <div class="bg-indigo-950/80 backdrop-blur border-2 border-indigo-500/40 rounded-3xl p-4 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-center justify-between mb-3 border-b border-indigo-500/30 pb-2">
+                            <h3 class="font-fun text-xl font-bold text-amber-400 flex items-center gap-2">
+                                <i class="fa-solid fa-circle-info"></i> ¿Cómo Jugar?
+                            </h3>
+                            <button id="btn-speak-rules" onclick="window.speakRules()" class="bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 px-3 py-1 rounded-full text-xs font-bold border border-amber-400/40 transition flex items-center gap-1.5">
+                                <i id="speak-icon" class="fa-solid fa-volume-high"></i>
+                                <span id="speak-text">Escuchar Reglas</span>
+                            </button>
+                        </div>
+                        <ul class="space-y-2 text-xs sm:text-sm text-indigo-100">
+                            <li class="flex items-start gap-2.5 bg-indigo-900/40 p-2.5 rounded-xl border border-indigo-700/40">
+                                <span class="bg-amber-400 text-indigo-950 font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 text-xs">1</span>
+                                <span>Voltea <b>2 cartas</b> para buscar parejas familiares coincidentes entre las 35 bolas.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5 bg-indigo-900/40 p-2.5 rounded-xl border border-indigo-700/40">
+                                <span class="bg-amber-400 text-indigo-950 font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 text-xs">2</span>
+                                <span>Cada pareja acertada suma <b>+1 Punto</b> y mantienes el turno para volver a tirar.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5 bg-amber-400/20 p-2.5 rounded-xl border border-amber-400/50 text-amber-200">
+                                <span class="bg-amber-400 text-indigo-950 font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 text-xs">★</span>
+                                <span><b>¡PUNTOS EXTRA!</b> La pareja del <b>Abuelo Paco</b> otorga <b>+3 PUNTOS</b> especiales.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5 bg-red-950/40 p-2.5 rounded-xl border border-red-500/40 text-red-200">
+                                <span class="bg-red-500 text-white font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 text-xs">💀</span>
+                                <span><b>¡CUIDADO CON LA CALAVERA!</b> Hay 1 bola trampa. Si la destapas, te resta <b>-1 Punto</b> y pierdes el turno.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5 bg-indigo-900/40 p-2.5 rounded-xl border border-indigo-700/40">
+                                <span class="bg-amber-400 text-indigo-950 font-bold rounded-full w-5 h-5 flex items-center justify-center shrink-0 text-xs">🏆</span>
+                                <span>Gana quien acumule la mayor puntuación al completar las 17 parejas. Si hay empate, ¡ganan todos los empatados!</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-950/80 backdrop-blur border-2 border-indigo-500/40 rounded-3xl p-4 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <h3 class="font-fun text-xl font-bold text-amber-400 mb-3 border-b border-indigo-500/30 pb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-gamepad"></i> Modo de Juego
+                        </h3>
+                        <p class="text-xs text-indigo-200 mb-4">Elige cómo deseas jugar esta partida familiar:</p>
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <button id="btn-mode-local" onclick="window.selectGameMode('local')" class="p-3 sm:p-4 rounded-2xl border-2 transition flex flex-col items-center gap-1 shadow-lg">
+                                <i class="fa-solid fa-house-user text-2xl text-amber-300"></i>
+                                <span class="font-fun font-bold text-sm">Mismo Dispositivo</span>
+                                <span class="text-[10px] text-indigo-200 text-center">Para jugar juntos pasando la pantalla</span>
+                            </button>
+                            <button id="btn-mode-online" onclick="window.selectGameMode('online')" class="p-3 sm:p-4 rounded-2xl border-2 transition flex flex-col items-center gap-1 shadow-lg">
+                                <i class="fa-solid fa-globe text-2xl text-emerald-400"></i>
+                                <span class="font-fun font-bold text-sm">Multijugador Online</span>
+                                <span class="text-[10px] text-indigo-200 text-center">Cada uno con su móvil, con código o QR</span>
+                            </button>
+                        </div>
+                    </div>
+                    <button onclick="window.goToAvatarSelection()" class="w-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-indigo-950 font-fun text-lg font-bold py-3.5 px-6 rounded-2xl shadow-xl transition transform hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2">
+                        <span>Siguiente: Elegir Avatares</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANTALLA 3: AVATARES Y SALA ONLINE -->
+        <section id="screen-avatars" class="hidden w-full h-full max-w-5xl flex flex-col justify-between p-2 sm:p-4 overflow-y-auto">
+            <div class="relative text-center mb-2">
+                <button onclick="window.goToCover()" class="absolute left-0 top-1 bg-indigo-900/80 hover:bg-indigo-800 text-indigo-200 px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-500/40 transition">
+                    <i class="fa-solid fa-arrow-left"></i> <span class="hidden sm:inline">Volver</span>
+                </button>
+                <h2 class="font-fun text-2xl sm:text-3xl font-bold text-amber-400">Selección de Avatares</h2>
+                <p id="avatar-subtitle" class="text-xs sm:text-sm text-indigo-200">Selecciona tu avatar para la partida:</p>
+            </div>
+
+            <div id="avatars-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-6 max-w-4xl mx-auto w-full my-auto p-1 sm:p-2"></div>
+
+            <!-- Sala online -->
+            <div id="online-room-container" class="hidden max-w-lg mx-auto w-full bg-indigo-950/90 border-2 border-emerald-500/50 p-4 rounded-3xl shadow-2xl mb-2 backdrop-blur">
+                <div id="online-notice" class="hidden p-2.5 mb-3 rounded-xl text-xs font-bold text-center"></div>
+
+                <!-- Paso A: crear o unirse -->
+                <div id="online-actions-block" class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-fun text-base text-emerald-400 font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-users"></i> Sala Multijugador Online
+                        </h3>
+                        <button onclick="window.openFirebaseConfigModal()" class="text-[11px] bg-indigo-900/80 hover:bg-indigo-800 text-indigo-300 hover:text-white px-2.5 py-1 rounded-xl border border-indigo-500/40 transition flex items-center gap-1" title="Solo para el administrador">
+                            <i class="fa-solid fa-gear"></i><span>Ajustes</span>
+                        </button>
+                    </div>
+
+                    <ol class="text-[11px] sm:text-xs text-indigo-100 bg-indigo-900/40 border border-indigo-700/50 rounded-2xl p-2.5 space-y-1 list-none">
+                        <li><b class="text-amber-300">1.</b> Cada jugador, en su móvil, toca <b>su foto</b> arriba.</li>
+                        <li><b class="text-amber-300">2.</b> Una persona pulsa <b>«Crear Nueva Sala»</b> y será el anfitrión 👑.</li>
+                        <li><b class="text-amber-300">3.</b> Los demás escriben el <b>código</b> (basta con los 4 números) y pulsan <b>«Entrar»</b>.</li>
+                        <li><b class="text-amber-300">4.</b> Cuando estéis todos, el anfitrión pulsa <b>«¡Comenzar Partida!»</b>.</li>
+                    </ol>
+
+                    <button id="btn-rejoin-room" onclick="window.rejoinLastRoom()" class="hidden w-full bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/50 p-2.5 rounded-2xl text-xs font-bold transition">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> <span id="btn-rejoin-text">Volver a mi sala</span>
+                    </button>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button id="btn-create-room" onclick="window.createNewRoom()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white p-3 rounded-2xl shadow-lg font-fun font-bold text-sm flex flex-col items-center justify-center gap-1 border border-emerald-400/50 active:scale-95 transition disabled:opacity-60">
+                            <i class="fa-solid fa-plus-circle text-2xl"></i>
+                            <span id="btn-create-room-text">Crear Nueva Sala</span>
+                            <span class="text-[10px] text-emerald-100 font-normal">Genera un código y QR</span>
+                        </button>
+                        <div class="bg-indigo-900/60 p-2.5 rounded-2xl border border-indigo-500/40 flex flex-col justify-between">
+                            <span class="text-xs text-indigo-200 font-bold mb-1 text-center">Unirse con Código</span>
+                            <div class="flex gap-1.5">
+                                <input id="room-code-input" type="text" inputmode="text" autocomplete="off" placeholder="Ej: 1234" maxlength="12"
+                                    onkeydown="if(event.key==='Enter') window.joinExistingRoom()"
+                                    class="w-full px-2 py-1.5 bg-indigo-950 border border-indigo-400/50 rounded-xl text-white text-center font-bold tracking-wider text-xs focus:outline-none uppercase focus:border-emerald-400">
+                                <button id="btn-join-room" onclick="window.joinExistingRoom()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 shadow border border-emerald-400/40 active:scale-95 transition disabled:opacity-60">
+                                    Entrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paso B: sala de espera -->
+                <div id="online-lobby-block" class="hidden space-y-3 text-center">
+                    <div class="bg-indigo-900/70 border-2 border-emerald-400/60 p-3 rounded-2xl flex flex-col items-center justify-center">
+                        <span class="text-xs text-emerald-300 font-bold uppercase tracking-wider">Código de la Sala</span>
+                        <div class="flex flex-wrap items-center justify-center gap-2 mt-1 mb-2">
+                            <div id="lobby-room-code" class="font-fun text-2xl sm:text-3xl font-bold text-amber-300 tracking-widest select-all">--</div>
+                            <button onclick="window.copyRoomCode()" title="Copiar código" class="bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 px-3 py-1.5 rounded-xl border border-amber-400/40 transition active:scale-90 flex items-center gap-1.5">
+                                <i id="copy-icon" class="fa-solid fa-copy text-sm"></i>
+                                <span id="copy-text" class="text-xs font-bold">Copiar</span>
+                            </button>
+                            <button id="btn-share-room" onclick="window.shareRoom()" class="hidden bg-emerald-400/20 hover:bg-emerald-400/30 text-emerald-200 px-3 py-1.5 rounded-xl border border-emerald-400/40 transition active:scale-90 items-center gap-1.5">
+                                <i class="fa-solid fa-share-nodes text-sm"></i><span class="text-xs font-bold">Compartir</span>
+                            </button>
+                        </div>
+                        <div id="qr-wrap" class="flex flex-col items-center justify-center bg-white p-2 rounded-2xl border-2 border-amber-400 shadow-md my-1">
+                            <img id="room-qr-code" src="" alt="Código QR de la sala" class="w-32 h-32 object-contain rounded-lg">
+                            <span class="text-[10px] text-indigo-950 font-bold mt-1">Escanea para abrir el juego</span>
+                        </div>
+                        <p class="text-[11px] text-indigo-200 mt-1">Comparte el código o enseña el QR. Al abrir el juego, cada uno elige su foto, va a «Multijugador Online» y escribe el código.</p>
+                    </div>
+
+                    <div class="text-left">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-signal text-emerald-400 animate-pulse"></i> Jugadores en la Sala:
+                            </span>
+                            <span id="lobby-player-count" class="text-xs text-amber-300 font-bold">1/4</span>
+                        </div>
+                        <div id="lobby-players-list" class="grid grid-cols-2 gap-2 min-h-[60px] p-2 bg-indigo-900/40 rounded-2xl border border-indigo-700/50"></div>
+                        <p class="text-[10px] text-indigo-300 mt-1.5 text-center">¿Quieres cambiar de foto? Toca otra que esté libre.</p>
+                    </div>
+
+                    <div class="flex gap-2 pt-1">
+                        <button onclick="window.leaveOnlineRoom()" class="w-1/3 bg-red-900/60 hover:bg-red-800 text-red-200 border border-red-500/40 font-fun text-xs font-bold py-2.5 rounded-xl transition">
+                            <i class="fa-solid fa-door-open mr-1"></i> Salir
+                        </button>
+                        <button id="btn-start-game-online" onclick="window.startOnlineMatch()" class="w-2/3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-fun text-base font-bold py-2.5 rounded-xl shadow-lg transition active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50">
+                            <i class="fa-solid fa-play"></i><span>¡Comenzar Partida!</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón modo local -->
+            <div id="local-start-container" class="max-w-md mx-auto w-full pb-3">
+                <p class="text-[11px] text-indigo-300 text-center mb-2">Toca las fotos de quienes vais a jugar (si no eliges ninguna, jugaréis los cuatro).</p>
+                <button id="btn-start-game" onclick="window.handleStartAction()" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-fun text-lg sm:text-xl font-bold py-3.5 sm:py-4 px-6 rounded-2xl shadow-xl transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-play"></i><span>¡Entrar al Juego!</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- PANTALLA 4: TABLERO -->
+        <section id="screen-game" class="hidden w-full h-full max-w-7xl flex flex-col items-center justify-center p-1 sm:p-2 overflow-hidden flex-1">
+            <div class="w-full h-full flex items-center justify-center overflow-hidden my-auto">
+                <div id="game-grid" class="cards-grid w-full items-center justify-center"></div>
+            </div>
+        </section>
+
+        <!-- MODAL PAREJA / CALAVERA -->
+        <div id="modal-match" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 pointer-events-none">
+            <div id="modal-box-card" class="bg-gradient-to-b from-indigo-900 to-indigo-950 border-4 border-amber-400 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+                <div class="w-32 h-32 sm:w-40 sm:h-40 rounded-full border-4 border-amber-400 overflow-hidden mx-auto mb-4 shadow-2xl relative bg-slate-950 flex items-center justify-center">
+                    <img id="match-modal-img" src="" alt="Carta" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+                    <div id="match-modal-skull-icon" class="hidden text-red-500 text-6xl sm:text-7xl animate-pulse">
+                        <i class="fa-solid fa-skull-crossbones"></i>
+                    </div>
+                </div>
+                <h3 id="match-modal-title" class="font-fun text-2xl font-bold text-amber-300 mb-1">¡Pareja!</h3>
+                <div id="match-modal-points" class="font-fun text-xl font-bold text-emerald-400 mb-4">+1 Punto</div>
+                <div class="w-full bg-indigo-950 rounded-full h-2 overflow-hidden border border-amber-400/40">
+                    <div id="timer-bar" class="bg-amber-400 h-full w-full"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 5: RESULTADOS -->
+        <section id="screen-results" class="hidden fixed inset-0 w-full h-full bg-slate-950 z-40 flex flex-col justify-between items-center p-4 sm:p-6 overflow-y-auto cursor-pointer" onclick="window.showFinalSurpriseScreen()">
+            <div class="text-center my-auto w-full max-w-3xl flex flex-col items-center">
+                <div class="mb-6 flex flex-col items-center animate-bounce">
+                    <div class="relative">
+                        <div class="text-5xl sm:text-6xl absolute -top-8 left-1/2 transform -translate-x-1/2 z-10 drop-shadow-lg">👑</div>
+                        <div class="w-40 h-40 sm:w-56 sm:h-56 rounded-full border-8 border-amber-400 overflow-hidden shadow-2xl relative">
+                            <img id="winner-avatar-img" src="" alt="Ganador" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <span id="winner-label" class="bg-amber-400 text-indigo-950 text-xs sm:text-sm font-bold uppercase tracking-widest px-4 py-1 rounded-full shadow">¡GRAN CAMPEÓN/A!</span>
+                        <h2 id="winner-name-text" class="font-fun text-3xl sm:text-5xl font-bold text-amber-300 mt-2">--</h2>
+                        <p id="winner-score-text" class="font-fun text-2xl sm:text-3xl font-bold text-emerald-400">0 Puntos</p>
+                    </div>
+                </div>
+
+                <div class="w-full bg-indigo-950/80 border-2 border-indigo-500/40 rounded-3xl p-4 sm:p-6 backdrop-blur shadow-2xl mb-4">
+                    <h3 class="font-fun text-lg sm:text-xl font-bold text-amber-400 mb-4 border-b border-indigo-500/30 pb-2">Clasificación General</h3>
+                    <div id="podium-list" class="flex flex-wrap items-center justify-center gap-4"></div>
+                </div>
+
+                <div class="bg-amber-400/20 border border-amber-400/40 px-6 py-2.5 rounded-full text-amber-300 font-fun text-sm sm:text-base animate-pulse mb-4">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> Toca en cualquier parte para ver la sorpresa final 📸
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2" onclick="event.stopPropagation()">
+                    <button id="btn-rematch" onclick="window.playAgain()" class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-fun font-bold text-sm px-5 py-2.5 rounded-2xl shadow-lg transition active:scale-95">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> Revancha
+                    </button>
+                    <span id="rematch-wait" class="hidden text-xs text-indigo-300">El anfitrión puede iniciar la revancha</span>
+                    <button onclick="window.goToSplash()" class="bg-indigo-800 hover:bg-indigo-700 text-white font-fun font-bold text-sm px-5 py-2.5 rounded-2xl shadow-lg transition active:scale-95 border border-indigo-500/50">
+                        <i class="fa-solid fa-house mr-1"></i> Inicio
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANTALLA 6: SORPRESA FINAL -->
+        <section id="screen-surprise" class="hidden fixed inset-0 w-full h-full bg-black z-50 overflow-hidden flex items-center justify-center">
+            <img src="https://lh3.googleusercontent.com/d/1xpFcO21Koaww7La5nCC3RV0OjuUzdLsb" referrerpolicy="no-referrer"
+                 onerror="this.onerror=null; this.src='https://placehold.co/1200x800/000/fff?text=Fuego+en+Benicassim'"
+                 alt="Sorpresa Final" class="w-full h-full object-cover sm:object-contain">
+            <div class="absolute bottom-4 left-0 right-0 flex justify-center gap-2 px-4">
+                <button onclick="window.backToResults()" class="bg-black/60 hover:bg-black/80 backdrop-blur text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full border border-white/30">
+                    <i class="fa-solid fa-trophy mr-1"></i> Resultados
+                </button>
+                <button onclick="window.goToSplash()" class="bg-black/60 hover:bg-black/80 backdrop-blur text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full border border-white/30">
+                    <i class="fa-solid fa-house mr-1"></i> Inicio
+                </button>
+            </div>
+        </section>
+
+        <!-- MODAL DE CONFIRMACIÓN -->
+        <div id="modal-confirm" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[60] flex items-center justify-center p-4">
+            <div class="bg-indigo-950 border-2 border-amber-400 rounded-3xl p-5 max-w-sm w-full shadow-2xl text-center space-y-3">
+                <h3 id="confirm-title" class="font-fun text-lg font-bold text-amber-400">¿Seguro?</h3>
+                <p id="confirm-text" class="text-sm text-indigo-100"></p>
+                <div class="flex gap-2 pt-1">
+                    <button id="confirm-cancel" class="w-1/2 bg-indigo-800 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-sm">Cancelar</button>
+                    <button id="confirm-ok" class="w-1/2 bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold py-2.5 rounded-xl text-sm">Sí</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL CONFIGURACIÓN FIREBASE (solo administrador) -->
+        <div id="modal-firebase-config" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[60] flex items-center justify-center p-4">
+            <div class="bg-indigo-950 border-2 border-amber-400 rounded-3xl p-5 max-w-md w-full shadow-2xl text-left space-y-3">
+                <div class="flex items-center justify-between border-b border-indigo-800 pb-2">
+                    <h3 class="font-fun text-lg font-bold text-amber-400 flex items-center gap-2">
+                        <i class="fa-solid fa-gear"></i> Configuración de Firebase
+                    </h3>
+                    <button onclick="window.closeFirebaseConfigModal()" class="text-indigo-400 hover:text-white p-1" aria-label="Cerrar">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-indigo-200">
+                    Normalmente no hace falta tocar nada. Solo si quieres usar otro proyecto: copia en Firebase Console el bloque <code class="text-amber-300">firebaseConfig = { ... }</code> completo y pégalo aquí. Se guarda solo en este dispositivo.
+                </p>
+                <p class="text-[11px] text-emerald-300">Proyecto actual: <b id="cfg-current-project">--</b></p>
+                <textarea id="cfg-textarea" rows="7" placeholder='{ apiKey: "AIza...", authDomain: "...", projectId: "...", appId: "..." }' class="w-full p-2 rounded-xl bg-indigo-900/80 border border-indigo-700 text-[11px] text-white font-mono"></textarea>
+                <p id="cfg-error" class="hidden text-xs text-red-300 font-bold"></p>
+                <div class="flex gap-2">
+                    <button onclick="window.resetFirebaseConfig()" class="w-1/2 bg-indigo-800 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Restaurar predeterminada</button>
+                    <button onclick="window.saveCustomFirebaseConfig()" class="w-1/2 bg-amber-400 hover:bg-amber-300 text-indigo-950 font-fun font-bold py-2.5 rounded-xl text-sm transition">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        /* =====================================================================
+           MEMORY FAMILIAR MONFE
+           - Modo local: todos en el mismo dispositivo.
+           - Modo online: Firestore con transacciones (un único estado de partida
+             compartido; cada jugada se valida en la transacción, así nunca hay
+             dos jugadas a la vez ni estados que se pisan).
+           ===================================================================== */
+
+        const $ = (id) => document.getElementById(id);
+        const makeStore = (kind) => ({
+            get(k) { try { return window[kind].getItem(k); } catch (e) { return null; } },
+            set(k, v) { try { window[kind].setItem(k, v); } catch (e) {} },
+            del(k) { try { window[kind].removeItem(k); } catch (e) {} }
+        });
+        const LS = makeStore('localStorage');
+        const SS = makeStore('sessionStorage');
+        const esc = (str) => String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        const clone = (o) => JSON.parse(JSON.stringify(o));
+
+        /* ---------- Configuración ---------- */
+        const PASSWORD = 'MONFETOYS';
+        const GAME_WEB_URL = "https://www.diegomonferrer.uji.es/el-mundo-de-los-monfetoys/el-memory";
+        const FIREBASE_VERSION = '10.8.0';
+        const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'monfe-memory';
+        const TRAP_ID = 'calavera_trap';
+        const MAX_PLAYERS = 4;
+        const DELAY_MISS = 2000;      // tiempo que se ven dos cartas distintas
+        const DELAY_TRAP = 1800;      // tiempo que se ve la calavera
+        const MODAL_MS = 1600;        // duración de la ventana de pareja/calavera
+        const FALLBACK_EXTRA = 3500;  // si el jugador del turno no cierra la jugada, otro la cierra
+        const SKIP_AFTER_MS = 45000;  // tras 45 s sin movimientos aparece «Saltar turno»
+        const STALE_ROOM_MS = 12 * 60 * 60 * 1000;
+
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBCRIGwHZ-ra6z8WDJuWNUkRwvjLYkPc9I",
+            authDomain: "monfe-memory.firebaseapp.com",
+            databaseURL: "https://monfe-memory-default-rtdb.firebaseio.com",
+            projectId: "monfe-memory",
+            storageBucket: "monfe-memory.firebasestorage.app",
+            messagingSenderId: "971908611548",
+            appId: "1:971908611548:web:5db46e2a5ee9b554072319"
+        };
+
+        const AVATARS = [
+            { name: 'Diego', url: 'https://lh3.googleusercontent.com/d/1OyCE3YvAZsMGllGYk9ogIAPiubpXloua' },
+            { name: 'Noa', url: 'https://lh3.googleusercontent.com/d/1Jc9kd6dXdr9ceL1WjTjwzzk9B79wXRHt' },
+            { name: 'Clara', url: 'https://lh3.googleusercontent.com/d/1GW0O32XSo4J36EZqqGxv-guiReW1bpDc' },
+            { name: 'Mía', url: 'https://lh3.googleusercontent.com/d/1nOMG5Z9x_LfT7nZyffx2vTyfFv4akx64' }
+        ];
+        const AVATAR_URL = Object.fromEntries(AVATARS.map((a) => [a.name, a.url]));
+
+        /* 17 parejas familiares (34 cartas) + 1 calavera = 35 cartas (5x7) */
+        const CARDS_DATA = [
+            { id: 'paco', name: 'Abuelo Paco', url: 'https://lh3.googleusercontent.com/d/141ebTD33uIHkp0YMg4li3H0WRCpYlCHd', points: 3 },
+            { id: 'elvira', name: 'Abuela Elvira', url: 'https://lh3.googleusercontent.com/d/1RlPV8zHHeLjl5LmMa-HGyTMP8H_y6ZcI', points: 1 },
+            { id: 'fran', name: 'Tío Fran', url: 'https://lh3.googleusercontent.com/d/1N7XpNSH5mtniA-7nPgkosWTNU5jUDKKw', points: 1 },
+            { id: 'bea', name: 'Tía Bea', url: 'https://lh3.googleusercontent.com/d/1VvtvShqQnpRSb8XRUp4S2vKmsn_tjB48', points: 1 },
+            { id: 'nacho', name: 'Tío Nacho', url: 'https://lh3.googleusercontent.com/d/1Gq99Hx0c1VYha4jtxOWdbV2FZbpCQ8Zp', points: 1 },
+            { id: 'maria', name: 'Tía María', url: 'https://lh3.googleusercontent.com/d/1rZPugm_SLI0wIIj4y7fNt9HKC8KyMq-B', points: 1 },
+            { id: 'carlos', name: 'Carlos', url: 'https://lh3.googleusercontent.com/d/183D2jdRIWrn28aItxf5-EL8RKx4KsMV1', points: 1 },
+            { id: 'marcos', name: 'Marcos', url: 'https://lh3.googleusercontent.com/d/10NMSDpHgzu8hhtTDpwJ6TV8jHEGlDAUB', points: 1 },
+            { id: 'sergio', name: 'Sergio', url: 'https://lh3.googleusercontent.com/d/1SnJEZLtAM0dmOXXsIqrR0-scQwg85PBk', points: 1 },
+            { id: 'sara', name: 'Sara', url: 'https://lh3.googleusercontent.com/d/1YANtksGWkrY2ZJAARb2HthTxgpbDkWOm', points: 1 },
+            { id: 'adrian', name: 'Adrián', url: 'https://lh3.googleusercontent.com/d/14J9BM-crAYzF5K6pbZWsF3NrBZ9h52ig', points: 1 },
+            { id: 'amadeo', name: 'Yayo Amadeo', url: 'https://lh3.googleusercontent.com/d/1QuqEEpu4IWRsdJo0eQvmhOqK6hL9pN67', points: 1 },
+            { id: 'maricarmen', name: 'Yaya Mari Carmen', url: 'https://lh3.googleusercontent.com/d/1TUKcsxnCpv4yi68nOVLBn_co3_kfE-4N', points: 1 },
+            { id: 'diego', name: 'Diego', url: 'https://lh3.googleusercontent.com/d/1OyCE3YvAZsMGllGYk9ogIAPiubpXloua', points: 1 },
+            { id: 'noa', name: 'Noa', url: 'https://lh3.googleusercontent.com/d/1Jc9kd6dXdr9ceL1WjTjwzzk9B79wXRHt', points: 1 },
+            { id: 'clara', name: 'Clara', url: 'https://lh3.googleusercontent.com/d/1GW0O32XSo4J36EZqqGxv-guiReW1bpDc', points: 1 },
+            { id: 'mia', name: 'Mía', url: 'https://lh3.googleusercontent.com/d/1nOMG5Z9x_LfT7nZyffx2vTyfFv4akx64', points: 1 }
+        ];
+        const CARD_BY_ID = Object.fromEntries(CARDS_DATA.map((c) => [c.id, c]));
+        const TOTAL_PAIRS = CARDS_DATA.length;
+
+        /* ---------- Estado de la interfaz ---------- */
+        function getPlayerId() {
+            let id = SS.get('monfe_player_id');
+            if (!id) { id = 'p-' + rid(); SS.set('monfe_player_id', id); }
+            return id;
+        }
+
+        const ui = {
+            mode: 'local',
+            localSelection: [],
+            myAvatar: SS.get('monfe_my_avatar') || null,
+            myPlayerId: getPlayerId(),
+            roomCode: null,
+            unsubscribe: null,
+            online: false,
+            state: null,
+            session: 0,
+            firstSnapshot: true,
+            lastEventShown: null,
+            resultsShownRound: null,
+            renderedDeckKey: null,
+            optimistic: new Set(),
+            myRecentFlips: new Map(),
+            pendingTimer: null,
+            pendingTimerFor: null,
+            modalUntil: 0,
+            modalTimer: null,
+            lastSnapshotAt: 0,
+            currentScreen: 'auth',
+            musicTrack: 'bg',
+            volume: 0.5,
+            ducked: false,
+            busy: false
+        };
+        window.__monfe = ui; // útil para depurar desde la consola
+
+        /* ---------- Pantallas ---------- */
+        const SCREENS = { auth: 'screen-auth', splash: 'screen-splash', cover: 'screen-cover', avatars: 'screen-avatars', game: 'screen-game', results: 'screen-results', surprise: 'screen-surprise' };
+        function showScreen(name) {
+            Object.entries(SCREENS).forEach(([k, id]) => $(id).classList.toggle('hidden', k !== name));
+            ui.currentScreen = name;
+            $('global-header').classList.toggle('hidden', !(name === 'avatars' || name === 'game'));
+            $('game-header-center').classList.toggle('invisible', name !== 'game');
+            if (name !== 'game') hideModal();
+            if (name !== 'surprise' && ui.musicTrack === 'victory') switchToBgMusic();
+        }
+
+        /* ---------- Avisos ---------- */
+        let toastTimer = null;
+        function toast(msg, type = 'error', ms = 3500) {
+            const t = $('toast');
+            const styles = {
+                error: 'bg-red-900/95 border-red-400/60 text-red-100',
+                info: 'bg-indigo-900/95 border-indigo-400/60 text-indigo-100',
+                ok: 'bg-emerald-900/95 border-emerald-400/60 text-emerald-100',
+                warn: 'bg-amber-900/95 border-amber-400/60 text-amber-100'
+            };
+            t.className = `fixed top-16 left-1/2 -translate-x-1/2 z-[70] max-w-sm w-[92%] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-center shadow-2xl border ${styles[type] || styles.error}`;
+            t.textContent = msg;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.add('hidden'), ms);
+        }
+
+        let noticeTimer = null;
+        function showOnlineNotice(msg, type = 'error', persistent = false) {
+            const n = $('online-notice');
+            const styles = {
+                error: 'bg-red-900/60 border-red-400/60 text-red-200',
+                warn: 'bg-amber-900/60 border-amber-400/60 text-amber-200',
+                info: 'bg-indigo-900/60 border-indigo-400/60 text-indigo-100',
+                ok: 'bg-emerald-900/60 border-emerald-400/60 text-emerald-100'
+            };
+            n.className = `p-2.5 mb-3 rounded-xl text-xs font-bold text-center border ${styles[type] || styles.error}`;
+            n.textContent = msg;
+            clearTimeout(noticeTimer);
+            if (!persistent) noticeTimer = setTimeout(() => n.classList.add('hidden'), 6000);
+        }
+        function hideOnlineNotice() { $('online-notice').classList.add('hidden'); }
+
+        function askConfirm(title, text, okLabel = 'Sí') {
+            return new Promise((resolve) => {
+                $('confirm-title').textContent = title;
+                $('confirm-text').textContent = text;
+                $('confirm-ok').textContent = okLabel;
+                const modal = $('modal-confirm');
+                modal.classList.remove('hidden');
+                const done = (v) => { modal.classList.add('hidden'); $('confirm-ok').onclick = null; $('confirm-cancel').onclick = null; resolve(v); };
+                $('confirm-ok').onclick = () => { playSound('click'); done(true); };
+                $('confirm-cancel').onclick = () => { playSound('click'); done(false); };
+            });
+        }
+
+        /* ---------- Sonidos sintetizados ---------- */
+        function playSound(type) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!window.audioCtx) window.audioCtx = new AudioCtx();
+                const ctx = window.audioCtx;
+                if (ctx.state === 'suspended') ctx.resume();
+                const now = ctx.currentTime;
+                const tone = (f, start, dur, wave, vol, endF) => {
+                    const o = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    o.connect(g); g.connect(ctx.destination);
+                    o.type = wave;
+                    o.frequency.setValueAtTime(f, now + start);
+                    if (endF) o.frequency.exponentialRampToValueAtTime(endF, now + start + dur);
+                    g.gain.setValueAtTime(vol, now + start);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+                    o.start(now + start); o.stop(now + start + dur);
+                };
+                if (type === 'click') tone(600, 0, 0.05, 'sine', 0.15, 200);
+                else if (type === 'flip') tone(300, 0, 0.08, 'triangle', 0.2, 500);
+                else if (type === 'trap') tone(180, 0, 0.35, 'sawtooth', 0.3, 70);
+                else if (type === 'start') [392, 523.25, 659.25].forEach((f, i) => tone(f, i * 0.08, 0.18, 'sine', 0.2));
+                else if (type === 'match') [523.25, 659.25, 783.99].forEach((f, i) => tone(f, i * 0.08, 0.2, 'triangle', 0.25));
+                else if (type === 'paco') [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.1, 0.25, 'square', 0.12));
+                else if (type === 'win') [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => tone(f, i * 0.1, 0.3, 'sine', 0.25));
+            } catch (e) { /* sin sonido */ }
+        }
+        window.playSound = playSound;
+
+        /* ---------- Música ---------- */
+        const bgMusic = $('bg-music');
+        const victoryMusic = $('victory-music');
+        function currentAudio() { return ui.musicTrack === 'victory' ? victoryMusic : bgMusic; }
+        function setMusicIcons() {
+            const playing = !currentAudio().paused;
+            const i1 = $('music-icon'), i2 = $('screen1-music-icon');
+            i1.className = `fa-solid ${playing ? 'fa-volume-high' : 'fa-volume-xmark'} text-sm sm:text-lg`;
+            i2.className = `fa-solid ${playing ? 'fa-volume-high' : 'fa-volume-xmark'} text-sm sm:text-base`;
+        }
+        [bgMusic, victoryMusic].forEach((a) => {
+            a.addEventListener('play', setMusicIcons);
+            a.addEventListener('pause', setMusicIcons);
+        });
+        function applyVolumes() {
+            bgMusic.volume = ui.ducked ? Math.min(0.08, ui.volume) : ui.volume;
+            victoryMusic.volume = ui.volume;
+        }
+        window.toggleMusic = function () {
+            playSound('click');
+            const a = currentAudio();
+            if (a.paused) { applyVolumes(); a.play().catch(() => toast('El navegador ha bloqueado la música. Toca otra vez el altavoz.', 'warn')); }
+            else a.pause();
+        };
+        window.changeVolume = function (val) {
+            ui.volume = Math.max(0, Math.min(1, parseFloat(val) || 0));
+            applyVolumes();
+            $('volume-control').value = ui.volume;
+            $('screen1-volume-control').value = ui.volume;
+            LS.set('monfe_volume', String(ui.volume));
+        };
+        function switchToBgMusic() {
+            const wasPlaying = !victoryMusic.paused;
+            victoryMusic.pause();
+            ui.musicTrack = 'bg';
+            if (wasPlaying) { applyVolumes(); bgMusic.play().catch(() => {}); }
+            setMusicIcons();
+        }
+        function playVictoryMusic() {
+            bgMusic.pause();
+            ui.musicTrack = 'victory';
+            victoryMusic.currentTime = 0;
+            applyVolumes();
+            victoryMusic.play().catch(() => {});
+            setMusicIcons();
+        }
+
+        /* ---------- Locución de reglas ---------- */
+        window.speakRules = function () {
+            playSound('click');
+            if (!('speechSynthesis' in window)) { toast('Este navegador no puede leer en voz alta.', 'warn'); return; }
+            const icon = $('speak-icon'), textElem = $('speak-text');
+            const reset = () => {
+                ui.ducked = false; applyVolumes();
+                icon.className = 'fa-solid fa-volume-high';
+                textElem.textContent = 'Escuchar Reglas';
+            };
+            if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); reset(); return; }
+            ui.ducked = true; applyVolumes();
+            icon.className = 'fa-solid fa-circle-stop text-red-400';
+            textElem.textContent = 'Detener Locución';
+            const text = "Reglas del juego de Memory Familiar Monfe: Da la vuelta a las cartas de dos en dos y encuentra las 17 parejas de la familia. Cada pareja correcta suma un punto y sigues tirando. ¡Encontrar la pareja del Abuelo Paco vale tres puntos! Pero cuidado con la bola extra de la Calavera: si la destapas, te restará un punto y perderás el turno. Quien obtenga la mayor puntuación al despejar todas las parejas será el campeón.";
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'es-ES';
+            const voice = window.speechSynthesis.getVoices().find((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
+            if (voice) u.voice = voice;
+            u.onend = reset; u.onerror = reset;
+            window.speechSynthesis.speak(u);
+        };
+        function stopSpeech() {
+            if ('speechSynthesis' in window && window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+            ui.ducked = false; applyVolumes();
+            $('speak-icon').className = 'fa-solid fa-volume-high';
+            $('speak-text').textContent = 'Escuchar Reglas';
+        }
+
+        /* ---------- Navegación ---------- */
+        window.checkPassword = function () {
+            const input = $('password-input');
+            const err = $('auth-error-msg');
+            if (input.value.trim().toUpperCase() === PASSWORD) {
+                playSound('start');
+                LS.set('monfe_auth_ok', '1');
+                err.classList.add('hidden');
+                input.value = '';
+                showScreen('splash');
+            } else {
+                playSound('click');
+                err.classList.remove('hidden');
+                const card = $('auth-card');
+                card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+                input.select();
+            }
+        };
+
+        window.goToRulesFromSplash = function () {
+            playSound('start');
+            if (bgMusic.paused && ui.musicTrack === 'bg') { applyVolumes(); bgMusic.play().catch(() => {}); }
+            showScreen('cover');
+        };
+
+        window.goToAvatarSelection = function () {
+            playSound('click');
+            stopSpeech();
+            showScreen('avatars');
+            refreshAvatarScreen();
+            if (ui.mode === 'online') initFirebase().catch(() => {}); // precarga
+        };
+
+        async function leaveEverything() {
+            stopSpeech();
+            endLocalGame();
+            if (ui.roomCode) await leaveRoom();
+        }
+
+        window.goToCover = async function () {
+            playSound('click');
+            if (ui.roomCode && ui.state && ui.state.status === 'playing') {
+                const ok = await askConfirm('¿Salir de la partida?', 'Si sales, abandonarás la partida online y tus puntos se perderán.', 'Salir');
+                if (!ok) return;
+            }
+            await leaveEverything();
+            showScreen('cover');
+        };
+
+        window.goToSplash = async function () {
+            playSound('click');
+            const inOnlineGame = ui.roomCode && ui.state && ui.state.status === 'playing';
+            const inLocalGame = !ui.roomCode && ui.state && ui.state.status === 'playing' && ui.currentScreen === 'game';
+            if (inOnlineGame || inLocalGame) {
+                const ok = await askConfirm('¿Salir al inicio?', inOnlineGame ? 'Abandonarás la partida online y tus puntos se perderán.' : 'Se perderá la partida en curso.', 'Salir');
+                if (!ok) return;
+            }
+            await leaveEverything();
+            showScreen('splash');
+        };
+
+        window.selectGameMode = function (mode) {
+            playSound('click');
+            ui.mode = mode;
+            paintModeButtons();
+            if (mode === 'online') initFirebase().catch(() => {});
+        };
+        function paintModeButtons() {
+            const on = 'bg-indigo-600 hover:bg-indigo-500';
+            const off = 'bg-indigo-950/50 border-indigo-500/40 hover:bg-indigo-800';
+            const base = 'p-3 sm:p-4 rounded-2xl border-2 transition flex flex-col items-center gap-1 shadow-lg ';
+            $('btn-mode-local').className = base + (ui.mode === 'local' ? on + ' border-indigo-300' : off);
+            $('btn-mode-online').className = base + (ui.mode === 'online' ? on + ' border-emerald-400' : off);
+        }
+
+        /* ---------- Avatares ---------- */
+        function buildAvatarGrid() {
+            $('avatars-grid').innerHTML = AVATARS.map((a) => `
+                <div id="avatar-card-${esc(a.name)}" data-avatar="${esc(a.name)}" role="button" tabindex="0" class="avatar-card cursor-pointer bg-indigo-900/50 hover:bg-indigo-800/80 border-2 sm:border-4 border-transparent p-2.5 sm:p-4 rounded-2xl sm:rounded-3xl transition transform hover:scale-105 flex flex-col items-center text-center relative shadow-xl">
+                    <div class="w-20 h-20 sm:w-36 sm:h-36 md:w-48 md:h-48 rounded-full overflow-hidden border-2 sm:border-4 border-amber-400 shadow-2xl mb-1.5 sm:mb-3 relative bg-indigo-950">
+                        <img src="${esc(a.url)}" referrerpolicy="no-referrer" alt="${esc(a.name)}" class="w-full h-full object-cover">
+                    </div>
+                    <span class="font-fun text-base sm:text-2xl font-bold text-white">${esc(a.name)}</span>
+                    <span class="taken-badge hidden absolute bottom-1.5 left-1/2 -translate-x-1/2 bg-slate-900/90 text-[10px] sm:text-xs text-amber-200 font-bold px-2 py-0.5 rounded-full border border-amber-400/40 whitespace-nowrap">Ocupado</span>
+                    <div class="check-badge hidden absolute top-1.5 right-1.5 sm:top-3 sm:right-3 bg-emerald-500 text-white w-6 h-6 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shadow-lg border-2 border-white text-xs sm:text-sm">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                </div>`).join('');
+            document.querySelectorAll('.avatar-card').forEach((el) => {
+                const go = () => window.selectAvatar(el.dataset.avatar);
+                el.addEventListener('click', go);
+                el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+            });
+        }
+
+        function paintAvatars() {
+            const inRoom = ui.mode === 'online' && ui.roomCode && ui.state;
+            AVATARS.forEach((a) => {
+                const card = $(`avatar-card-${a.name}`);
+                if (!card) return;
+                let selected, taken = false;
+                if (ui.mode === 'local') selected = ui.localSelection.includes(a.name);
+                else if (inRoom) {
+                    const me = ui.state.players.find((p) => p.id === ui.myPlayerId);
+                    selected = me ? me.avatar === a.name : false;
+                    taken = ui.state.players.some((p) => p.avatar === a.name && p.id !== ui.myPlayerId);
+                } else selected = ui.myAvatar === a.name;
+                card.classList.toggle('border-emerald-400', !!selected);
+                card.classList.toggle('bg-indigo-900/80', !!selected);
+                card.classList.toggle('border-transparent', !selected);
+                card.classList.toggle('opacity-40', taken);
+                card.querySelector('.check-badge').classList.toggle('hidden', !selected);
+                card.querySelector('.taken-badge').classList.toggle('hidden', !taken);
+            });
+        }
+
+        window.selectAvatar = function (name) {
+            if (!AVATAR_URL[name]) return;
+            playSound('click');
+            if (ui.mode === 'local') {
+                const i = ui.localSelection.indexOf(name);
+                if (i > -1) ui.localSelection.splice(i, 1); else ui.localSelection.push(name);
+            } else if (ui.roomCode && ui.state) {
+                if (ui.state.status !== 'waiting') return;
+                changeAvatarInRoom(name);
+                return;
+            } else {
+                ui.myAvatar = name;
+                SS.set('monfe_my_avatar', name);
+                hideOnlineNotice();
+            }
+            paintAvatars();
+        };
+
+        function refreshAvatarScreen() {
+            const online = ui.mode === 'online';
+            $('online-room-container').classList.toggle('hidden', !online);
+            $('local-start-container').classList.toggle('hidden', online);
+            $('avatar-subtitle').textContent = online
+                ? 'Toca TU foto (cada jugador en su propio móvil):'
+                : 'Toca las fotos de quienes vais a jugar en este dispositivo:';
+            $('online-actions-block').classList.toggle('hidden', !!ui.roomCode);
+            $('online-lobby-block').classList.toggle('hidden', !ui.roomCode);
+            const last = SS.get('monfe_last_room');
+            const showRejoin = online && !ui.roomCode && !!last;
+            $('btn-rejoin-room').classList.toggle('hidden', !showRejoin);
+            if (showRejoin) $('btn-rejoin-text').textContent = `Volver a mi sala ${last}`;
+            paintAvatars();
+        }
+
+        /* ---------- Baraja y reglas (funciones puras) ---------- */
+        function buildDeck() {
+            const deck = [];
+            CARDS_DATA.forEach((c) => {
+                deck.push({ pairId: c.id, isFlipped: false, isMatched: false });
+                deck.push({ pairId: c.id, isFlipped: false, isMatched: false });
+            });
+            deck.push({ pairId: TRAP_ID, isFlipped: false, isMatched: false });
+            for (let i = deck.length - 1; i > 0; i--) { // Fisher-Yates
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            return deck;
+        }
+        const nextIndex = (s) => (s.players.length ? (s.currentPlayerIndex + 1) % s.players.length : 0);
+
+        function resetRound(s) {
+            s.status = 'playing';
+            s.deck = buildDeck();
+            s.players.forEach((p) => { p.score = 0; });
+            s.currentPlayerIndex = 0;
+            s.matchedPairsCount = 0;
+            s.flippedCards = [];
+            s.pending = null;
+            s.lastEvent = null;
+            s.turnStartedAt = Date.now();
+            return s;
+        }
+
+        /* Voltear una carta. Devuelve el nuevo estado o null si la jugada no es válida. */
+        function applyFlip(s, index, actorId) {
+            if (!s || s.status !== 'playing' || s.pending) return null;
+            const actor = s.players[s.currentPlayerIndex];
+            if (!actor || actor.id !== actorId) return null;
+            if (!Array.isArray(s.flippedCards) || s.flippedCards.length >= 2) return null;
+            const card = s.deck[index];
+            if (!card || card.isFlipped || card.isMatched) return null;
+
+            card.isFlipped = true;
+            s.flippedCards.push(index);
+
+            if (card.pairId === TRAP_ID) {
+                actor.score -= 1;
+                const id = rid();
+                s.pending = { id, type: 'trap', playerId: actor.id };
+                s.lastEvent = { id, type: 'trap', pairId: TRAP_ID, playerId: actor.id, points: -1 };
+                return s;
+            }
+
+            if (s.flippedCards.length === 2) {
+                const [a, b] = s.flippedCards;
+                const c1 = s.deck[a], c2 = s.deck[b];
+                if (c1.pairId === c2.pairId) {
+                    c1.isMatched = c2.isMatched = true;
+                    const pts = (CARD_BY_ID[c1.pairId] || {}).points || 1;
+                    actor.score += pts;
+                    s.matchedPairsCount += 1;
+                    s.flippedCards = [];
+                    s.lastEvent = { id: rid(), type: 'match', pairId: c1.pairId, playerId: actor.id, points: pts };
+                    if (s.matchedPairsCount >= TOTAL_PAIRS) { s.status = 'finished'; s.finishedAt = Date.now(); }
+                } else {
+                    s.pending = { id: rid(), type: 'miss', playerId: actor.id };
+                }
+            }
+            return s;
+        }
+
+        /* Cerrar una jugada fallida (dos distintas o calavera): se tapan y pasa el turno. */
+        function resolvePending(s, pendingId) {
+            if (!s || !s.pending || s.pending.id !== pendingId) return null;
+            (s.flippedCards || []).forEach((i) => { const c = s.deck[i]; if (c && !c.isMatched) c.isFlipped = false; });
+            s.flippedCards = [];
+            s.pending = null;
+            s.currentPlayerIndex = nextIndex(s);
+            s.turnStartedAt = Date.now();
+            return s;
+        }
+
+        function skipTurn(s, expectedIndex) {
+            if (!s || s.status !== 'playing' || s.currentPlayerIndex !== expectedIndex) return null;
+            (s.flippedCards || []).forEach((i) => { const c = s.deck[i]; if (c && !c.isMatched) c.isFlipped = false; });
+            s.flippedCards = [];
+            s.pending = null;
+            s.currentPlayerIndex = nextIndex(s);
+            s.turnStartedAt = Date.now();
+            return s;
+        }
+
+        function removePlayer(s, playerId) {
+            if (!s) return null;
+            const idx = s.players.findIndex((p) => p.id === playerId);
+            if (idx === -1) return null;
+            const wasCurrent = idx === s.currentPlayerIndex;
+            s.players.splice(idx, 1);
+            if (s.players.length === 0) return { __delete: true };
+            if (s.hostId === playerId) s.hostId = s.players[0].id;
+            if (idx < s.currentPlayerIndex) s.currentPlayerIndex -= 1;
+            if (wasCurrent && s.status === 'playing') {
+                (s.flippedCards || []).forEach((i) => { const c = s.deck[i]; if (c && !c.isMatched) c.isFlipped = false; });
+                s.flippedCards = [];
+                s.pending = null;
+                s.turnStartedAt = Date.now();
+            }
+            if (s.currentPlayerIndex >= s.players.length) s.currentPlayerIndex = 0;
+            return s;
+        }
+
+        /* ---------- Firebase (carga diferida: si falla, el modo local sigue funcionando) ---------- */
+        let fb = null;
+        let fbPromise = null;
+
+        function getFirebaseConfig() {
+            try {
+                const raw = LS.get('monfe_firebase_config');
+                if (raw) {
+                    const cfg = JSON.parse(raw);
+                    if (cfg && cfg.apiKey && cfg.projectId) return cfg;
+                }
+            } catch (e) {}
+            return DEFAULT_FIREBASE_CONFIG;
+        }
+
+        function withTimeout(promise, ms, code = 'timeout') {
+            let t;
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => { t = setTimeout(() => { const e = new Error('timeout'); e.code = code; reject(e); }, ms); })
+            ]).finally(() => clearTimeout(t));
+        }
+
+        function initFirebase() {
+            if (fb) return Promise.resolve(fb);
+            if (fbPromise) return fbPromise;
+            fbPromise = withTimeout((async () => {
+                const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+                const [appMod, fsMod, authMod] = await Promise.all([
+                    import(`${base}/firebase-app.js`),
+                    import(`${base}/firebase-firestore.js`),
+                    import(`${base}/firebase-auth.js`)
+                ]);
+                const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(getFirebaseConfig());
+                const db = fsMod.getFirestore(app);
+                let auth;
+                try {
+                    auth = authMod.initializeAuth(app, {
+                        persistence: [authMod.indexedDBLocalPersistence, authMod.browserLocalPersistence, authMod.inMemoryPersistence]
+                    });
+                } catch (e) {
+                    auth = authMod.getAuth(app);
+                }
+                if (!auth.currentUser) await authMod.signInAnonymously(auth);
+                fb = { db, fs: fsMod, auth };
+                return fb;
+            })(), 15000, 'connect-timeout');
+            fbPromise.catch(() => { fbPromise = null; });
+            return fbPromise;
+        }
+
+        function friendlyError(err) {
+            const code = (err && err.code) || '';
+            const msg = (err && err.message) || '';
+            if (code === 'room-not-found') return 'Esa sala no existe. Revisa el código (son 4 números).';
+            if (code === 'avatar-taken') return 'Esa foto ya la tiene otro jugador de la sala. Elige otra foto y vuelve a pulsar «Entrar».';
+            if (code === 'room-full') return 'La sala ya está completa (máximo 4 jugadores).';
+            if (code === 'game-started') return 'Esa partida ya ha empezado. Pide al anfitrión que cree una sala nueva o espera a la revancha.';
+            if (code === 'need-avatar') return 'Primero toca tu foto arriba y luego vuelve a intentarlo.';
+            if (code === 'no-free-code') return 'No se ha podido generar un código libre. Inténtalo otra vez.';
+            if (code === 'permission-denied' || /permission/i.test(msg)) return 'Firebase ha rechazado el acceso: hay que revisar las reglas de seguridad de Firestore.';
+            if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') return 'Hay que activar el inicio de sesión «Anónimo» en Firebase Authentication.';
+            if (/requests-from-referer|api-key-not-valid|invalid-api-key/i.test(code + msg)) return 'La clave de Firebase no admite esta web. Revisa la configuración del proyecto.';
+            if (code === 'connect-timeout' || code === 'timeout' || code === 'unavailable' || code === 'auth/network-request-failed' || /Failed to fetch|dynamically imported/i.test(msg)) return 'No hay conexión con el servidor online. Comprueba Internet e inténtalo de nuevo.';
+            return 'Algo ha fallado al conectar. Inténtalo de nuevo en unos segundos.';
+        }
+        function codedError(code) { const e = new Error(code); e.code = code; return e; }
+
+        const roomRef = (code) => fb.fs.doc(fb.db, 'artifacts', APP_ID, 'public', 'data', 'memory_rooms', code);
+
+        /* Ejecuta una jugada sobre la sala dentro de una transacción. */
+        async function runRoomTx(code, fn) {
+            const ref = roomRef(code);
+            return fb.fs.runTransaction(fb.db, async (tx) => {
+                const snap = await tx.get(ref);
+                if (!snap.exists()) return false;
+                const next = fn(clone(snap.data()));
+                if (!next) return false;
+                if (next.__delete) { tx.delete(ref); return true; }
+                next.updatedAt = Date.now();
+                tx.set(ref, next);
+                return true;
+            });
+        }
+
+        let txQueue = Promise.resolve();
+        function enqueue(task) {
+            const run = txQueue.then(task);
+            txQueue = run.catch(() => {});
+            return run;
+        }
+
+        /* Aplica un cambio de estado (local o en la sala online). */
+        function commit(fn) {
+            if (!ui.online) {
+                if (!ui.state) return Promise.resolve(false);
+                const next = fn(clone(ui.state));
+                if (next) applyState(next);
+                return Promise.resolve(!!next);
+            }
+            const code = ui.roomCode;
+            if (!code || !fb) return Promise.resolve(false);
+            return enqueue(() => runRoomTx(code, fn)).catch((err) => {
+                console.warn('Transacción fallida:', err);
+                toast(friendlyError(err));
+                return false;
+            });
+        }
+
+        /* ---------- Sala online ---------- */
+        function normalizeRoomCode(raw) {
+            let c = String(raw || '').toUpperCase().replace(/\s+/g, '');
+            if (/^\d{4}$/.test(c)) return 'MONFE-' + c;
+            const m = c.match(/^MONFE-?(\d{4})$/);
+            if (m) return 'MONFE-' + m[1];
+            return /^[A-Z0-9-]{3,20}$/.test(c) ? c : '';
+        }
+
+        function setBusy(on) {
+            ui.busy = on;
+            $('btn-create-room').disabled = on;
+            $('btn-join-room').disabled = on;
+            $('btn-create-room-text').textContent = on ? 'Conectando...' : 'Crear Nueva Sala';
+            $('btn-join-room').textContent = on ? '...' : 'Entrar';
+        }
+
+        function highlightAvatarSelection() {
+            document.querySelectorAll('.avatar-card').forEach((card) => {
+                card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+            });
+        }
+
+        window.createNewRoom = async function () {
+            playSound('click');
+            if (ui.busy) return;
+            if (!ui.myAvatar) {
+                highlightAvatarSelection();
+                showOnlineNotice('Primero toca tu foto arriba para elegir tu avatar.', 'warn');
+                return;
+            }
+            setBusy(true);
+            showOnlineNotice('Conectando con el servidor...', 'info', true);
+            try {
+                await initFirebase();
+                let createdCode = null;
+                for (let attempt = 0; attempt < 8 && !createdCode; attempt++) {
+                    const code = 'MONFE-' + Math.floor(1000 + Math.random() * 9000);
+                    const ref = roomRef(code);
+                    const ok = await withTimeout(fb.fs.runTransaction(fb.db, async (tx) => {
+                        const snap = await tx.get(ref);
+                        if (snap.exists()) {
+                            const d = snap.data();
+                            if (Date.now() - (d.updatedAt || 0) < STALE_ROOM_MS) return false;
+                        }
+                        const now = Date.now();
+                        tx.set(ref, {
+                            roomCode: code, status: 'waiting', hostId: ui.myPlayerId,
+                            players: [{ id: ui.myPlayerId, avatar: ui.myAvatar, score: 0 }],
+                            deck: buildDeck(), currentPlayerIndex: 0, matchedPairsCount: 0,
+                            flippedCards: [], pending: null, lastEvent: null, round: 1,
+                            turnStartedAt: now, createdAt: now, updatedAt: now
+                        });
+                        return true;
+                    }), 12000);
+                    if (ok) createdCode = code;
+                }
+                if (!createdCode) throw codedError('no-free-code');
+                hideOnlineNotice();
+                enterRoom(createdCode);
+            } catch (err) {
+                console.warn('Error creando sala:', err);
+                showOnlineNotice(friendlyError(err), 'error', true);
+            } finally {
+                setBusy(false);
+            }
+        };
+
+        async function joinRoom(code, { rejoin = false } = {}) {
+            if (ui.busy) return;
+            if (!rejoin && !ui.myAvatar) {
+                highlightAvatarSelection();
+                showOnlineNotice('Primero toca tu foto arriba para elegir tu avatar.', 'warn');
+                return;
+            }
+            setBusy(true);
+            showOnlineNotice('Conectando con la sala...', 'info', true);
+            try {
+                await initFirebase();
+                const ref = roomRef(code);
+                await withTimeout(fb.fs.runTransaction(fb.db, async (tx) => {
+                    const snap = await tx.get(ref);
+                    if (!snap.exists()) throw codedError('room-not-found');
+                    const d = snap.data();
+                    const players = d.players || [];
+                    const me = players.find((p) => p.id === ui.myPlayerId);
+                    if (me) {
+                        if (d.status === 'waiting' && ui.myAvatar && me.avatar !== ui.myAvatar &&
+                            !players.some((p) => p.avatar === ui.myAvatar && p.id !== ui.myPlayerId)) {
+                            me.avatar = ui.myAvatar;
+                        }
+                    } else {
+                        if (!ui.myAvatar) throw codedError('need-avatar');
+                        if (d.status !== 'waiting') throw codedError('game-started');
+                        if (players.some((p) => p.avatar === ui.myAvatar)) throw codedError('avatar-taken');
+                        if (players.length >= MAX_PLAYERS) throw codedError('room-full');
+                        players.push({ id: ui.myPlayerId, avatar: ui.myAvatar, score: 0 });
+                    }
+                    tx.update(ref, { players, updatedAt: Date.now() });
+                }), 12000);
+                hideOnlineNotice();
+                enterRoom(code);
+            } catch (err) {
+                console.warn('Error al unirse:', err);
+                if (rejoin && err.code === 'room-not-found') SS.del('monfe_last_room');
+                showOnlineNotice(friendlyError(err), 'error', true);
+                refreshAvatarScreen();
+            } finally {
+                setBusy(false);
+            }
+        }
+
+        window.joinExistingRoom = function () {
+            playSound('click');
+            const code = normalizeRoomCode($('room-code-input').value);
+            if (!code) { showOnlineNotice('Escribe el código de la sala (por ejemplo 1234).', 'warn'); return; }
+            joinRoom(code);
+        };
+
+        window.rejoinLastRoom = function () {
+            playSound('click');
+            const code = SS.get('monfe_last_room');
+            if (code) joinRoom(code, { rejoin: true });
+        };
+
+        function enterRoom(code) {
+            resetRoomUiState();
+            ui.roomCode = code;
+            ui.online = true;
+            SS.set('monfe_last_room', code);
+            showLobbyHeader();
+            refreshAvatarScreen();
+            subscribeRoom(code);
+        }
+
+        function resetRoomUiState() {
+            ui.session++;
+            if (ui.unsubscribe) { try { ui.unsubscribe(); } catch (e) {} }
+            ui.unsubscribe = null;
+            ui.state = null;
+            ui.firstSnapshot = true;
+            ui.lastEventShown = null;
+            ui.resultsShownRound = null;
+            ui.renderedDeckKey = null;
+            ui.optimistic.clear();
+            ui.myRecentFlips.clear();
+            clearPendingTimer();
+            hideModal();
+        }
+
+        function subscribeRoom(code) {
+            const token = ui.session;
+            ui.unsubscribe = fb.fs.onSnapshot(roomRef(code), (snap) => {
+                if (token !== ui.session) return;
+                if (!snap.exists()) { roomClosed('La sala se ha cerrado.'); return; }
+                const d = snap.data();
+                if (!(d.players || []).some((p) => p.id === ui.myPlayerId)) { roomClosed('Ya no estás en esta sala.'); return; }
+                if (ui.myAvatar !== (d.players.find((p) => p.id === ui.myPlayerId) || {}).avatar) {
+                    ui.myAvatar = d.players.find((p) => p.id === ui.myPlayerId).avatar;
+                    SS.set('monfe_my_avatar', ui.myAvatar);
+                }
+                ui.lastSnapshotAt = Date.now();
+                applyState(d);
+            }, (err) => {
+                console.warn('Error de escucha:', err);
+                toast(friendlyError(err));
+            });
+        }
+
+        function roomClosed(msg) {
+            SS.del('monfe_last_room');
+            resetRoomUiState();
+            ui.roomCode = null;
+            ui.online = false;
+            if (ui.currentScreen === 'game' || ui.currentScreen === 'results' || ui.currentScreen === 'surprise') showScreen('avatars');
+            refreshAvatarScreen();
+            showOnlineNotice(msg, 'warn');
+        }
+
+        async function leaveRoom() {
+            const code = ui.roomCode;
+            const myId = ui.myPlayerId;
+            resetRoomUiState();
+            ui.roomCode = null;
+            ui.online = false;
+            SS.del('monfe_last_room');
+            refreshAvatarScreen();
+            if (code && fb) {
+                try { await withTimeout(runRoomTx(code, (s) => removePlayer(s, myId)), 6000); }
+                catch (e) { console.warn('No se pudo salir limpiamente:', e); }
+            }
+        }
+
+        window.leaveOnlineRoom = async function () {
+            playSound('click');
+            await leaveRoom();
+        };
+
+        async function changeAvatarInRoom(name) {
+            const me = ui.myPlayerId;
+            const ok = await commit((s) => {
+                if (s.status !== 'waiting') return null;
+                if (s.players.some((p) => p.avatar === name && p.id !== me)) return null;
+                const p = s.players.find((x) => x.id === me);
+                if (!p || p.avatar === name) return null;
+                p.avatar = name;
+                return s;
+            });
+            if (!ok && ui.state && ui.state.players.some((p) => p.avatar === name && p.id !== me)) {
+                showOnlineNotice('Esa foto ya está ocupada. Elige otra libre.', 'warn');
+            }
+        }
+
+        window.kickPlayer = async function (playerId) {
+            playSound('click');
+            if (!ui.state || ui.state.hostId !== ui.myPlayerId || playerId === ui.myPlayerId) return;
+            const p = ui.state.players.find((x) => x.id === playerId);
+            const ok = await askConfirm('¿Quitar jugador?', `Se quitará a ${p ? p.avatar : 'este jugador'} de la sala.`, 'Quitar');
+            if (ok) commit((s) => (s.hostId === ui.myPlayerId ? removePlayer(s, playerId) : null));
+        };
+
+        window.startOnlineMatch = function () {
+            playSound('click');
+            if (!ui.state || ui.state.hostId !== ui.myPlayerId) return;
+            const me = ui.myPlayerId;
+            commit((s) => (s.status === 'waiting' && s.hostId === me ? resetRound(s) : null));
+        };
+
+        function showLobbyHeader() {
+            $('lobby-room-code').textContent = ui.roomCode;
+            const roomUrl = `${GAME_WEB_URL}?room=${encodeURIComponent(ui.roomCode)}`;
+            const qr = $('room-qr-code');
+            $('qr-wrap').classList.remove('hidden');
+            qr.onerror = () => $('qr-wrap').classList.add('hidden');
+            qr.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(roomUrl)}&color=1e1b4b&bgcolor=ffffff`;
+            const shareBtn = $('btn-share-room');
+            shareBtn.classList.toggle('hidden', !navigator.share);
+            shareBtn.classList.toggle('flex', !!navigator.share);
+        }
+
+        function updateLobbyUI(s) {
+            const players = s.players || [];
+            $('lobby-player-count').textContent = `${players.length}/${MAX_PLAYERS} conectados`;
+            const iAmHost = s.hostId === ui.myPlayerId;
+            $('lobby-players-list').innerHTML = players.map((p) => `
+                <div class="flex items-center gap-2 bg-indigo-950 p-2 rounded-xl border ${p.id === ui.myPlayerId ? 'border-emerald-400/70' : 'border-amber-400/40'} shadow relative">
+                    <img src="${esc(AVATAR_URL[p.avatar] || '')}" referrerpolicy="no-referrer" alt="" class="w-8 h-8 rounded-full border border-white object-cover bg-indigo-900">
+                    <div class="text-left overflow-hidden flex-1">
+                        <span class="text-xs text-white font-fun font-bold block truncate">${esc(p.avatar)}${p.id === ui.myPlayerId ? ' (tú)' : ''}</span>
+                        <span class="text-[10px] text-amber-300 font-bold">${p.id === s.hostId ? '👑 Anfitrión' : 'Jugador'}</span>
+                    </div>
+                    ${iAmHost && p.id !== ui.myPlayerId && s.status === 'waiting' ? `<button onclick="window.kickPlayer('${esc(p.id)}')" class="text-red-300 hover:text-red-200 text-xs px-1" title="Quitar de la sala" aria-label="Quitar de la sala"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                </div>`).join('');
+            const startBtn = $('btn-start-game-online');
+            if (iAmHost) {
+                startBtn.innerHTML = `<i class="fa-solid fa-play"></i><span>¡Comenzar Partida!${players.length === 1 ? ' (solo tú)' : ''}</span>`;
+                startBtn.disabled = s.status !== 'waiting';
+            } else {
+                startBtn.innerHTML = `<i class="fa-solid fa-hourglass-half animate-spin"></i><span>Esperando al anfitrión...</span>`;
+                startBtn.disabled = true;
+            }
+            paintAvatars();
+        }
+
+        window.copyRoomCode = async function () {
+            playSound('click');
+            const code = ui.roomCode;
+            if (!code) return;
+            let ok = false;
+            try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(code); ok = true; } } catch (e) {}
+            if (!ok) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta); ta.select();
+                    ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                } catch (e) {}
+            }
+            const icon = $('copy-icon'), text = $('copy-text');
+            icon.className = ok ? 'fa-solid fa-check text-emerald-400 text-sm' : 'fa-solid fa-circle-exclamation text-amber-300 text-sm';
+            text.textContent = ok ? '¡Copiado!' : 'Cópialo a mano';
+            setTimeout(() => { icon.className = 'fa-solid fa-copy text-sm'; text.textContent = 'Copiar'; }, 2000);
+        };
+
+        window.shareRoom = async function () {
+            playSound('click');
+            if (!navigator.share || !ui.roomCode) return;
+            const num = ui.roomCode.replace('MONFE-', '');
+            try {
+                await navigator.share({
+                    title: 'Memory Familiar Monfe',
+                    text: `¡Únete a mi partida de Memory Monfe! Elige tu foto, entra en «Multijugador Online» y escribe el código ${num}.`,
+                    url: `${GAME_WEB_URL}?room=${encodeURIComponent(ui.roomCode)}`
+                });
+            } catch (e) {}
+        };
+
+        /* ---------- Modo local ---------- */
+        window.handleStartAction = function () {
+            playSound('click');
+            if (ui.mode !== 'local') return;
+            if (ui.localSelection.length === 0) { ui.localSelection = AVATARS.map((a) => a.name); paintAvatars(); }
+            startLocalGame(ui.localSelection.map((name) => ({ id: 'local-' + name, avatar: name, score: 0 })), 1);
+        };
+
+        function startLocalGame(players, round) {
+            ui.session++;
+            clearPendingTimer();
+            ui.online = false;
+            ui.roomCode = null;
+            ui.firstSnapshot = false;
+            ui.lastEventShown = null;
+            ui.resultsShownRound = null;
+            ui.renderedDeckKey = null;
+            ui.optimistic.clear();
+            const s = resetRound({ players: players.map((p) => ({ ...p, score: 0 })), round, hostId: players[0].id });
+            ui.state = null;
+            applyState(s);
+        }
+
+        function endLocalGame() {
+            if (ui.roomCode) return;
+            ui.session++;
+            clearPendingTimer();
+            hideModal();
+            ui.state = null;
+        }
+
+        /* ---------- Aplicar estado y pintar ---------- */
+        function applyState(s) {
+            const prev = ui.state;
+            const roundChanged = !!prev && (s.round !== prev.round || (prev.status === 'finished' && s.status === 'playing'));
+            ui.state = s;
+
+            if (roundChanged) {
+                ui.resultsShownRound = null;
+                ui.renderedDeckKey = null;
+                ui.optimistic.clear();
+                hideModal();
+            }
+
+            if (ui.online) {
+                // Las cartas que el servidor ya confirma dejan de ser «provisionales»
+                for (const i of [...ui.optimistic]) {
+                    const c = s.deck && s.deck[i];
+                    if (!c || c.isFlipped || c.isMatched || s.status !== 'playing') ui.optimistic.delete(i);
+                }
+                updateLobbyUI(s);
+            }
+
+            if (s.status === 'waiting') {
+                if (ui.currentScreen === 'game' || ui.currentScreen === 'results' || ui.currentScreen === 'surprise') showScreen('avatars');
+                refreshAvatarScreen();
+                clearPendingTimer();
+                return;
+            }
+
+            if (s.status === 'playing' && ui.currentScreen !== 'game') {
+                if (!prev || prev.status !== 'playing' || roundChanged) playSound('start');
+                showScreen('game');
+            }
+            if (s.status === 'finished' && ui.firstSnapshot && ui.currentScreen !== 'game') showScreen('game');
+
+            // Sonido de volteo para cartas que destapan otros jugadores
+            if (ui.online && prev && prev.deck && prev.round === s.round && prev.deck.length === s.deck.length) {
+                const now = Date.now();
+                for (const [i, t] of ui.myRecentFlips) if (now - t > 4000) ui.myRecentFlips.delete(i);
+                const remote = s.deck.some((c, i) => c.isFlipped && !prev.deck[i].isFlipped && !ui.myRecentFlips.has(i));
+                if (remote) playSound('flip');
+            }
+
+            renderBoard();
+
+            // Ventana de pareja / calavera (la ven todos los jugadores)
+            let eventShownNow = false;
+            if (ui.firstSnapshot) {
+                ui.lastEventShown = s.lastEvent ? s.lastEvent.id : null;
+            } else if (s.lastEvent && s.lastEvent.id !== ui.lastEventShown) {
+                ui.lastEventShown = s.lastEvent.id;
+                showEventModal(s.lastEvent, s);
+                eventShownNow = true;
+            }
+            const wasFirst = ui.firstSnapshot;
+            ui.firstSnapshot = false;
+
+            schedulePending(s);
+
+            if (s.status === 'finished' && ui.resultsShownRound !== s.round) {
+                ui.resultsShownRound = s.round;
+                const token = ui.session;
+                const round = s.round;
+                setTimeout(() => {
+                    if (token !== ui.session || !ui.state || ui.state.round !== round || ui.state.status !== 'finished') return;
+                    showResults();
+                }, wasFirst ? 100 : (eventShownNow ? MODAL_MS + 300 : 600));
+            }
+        }
+
+        function clearPendingTimer() {
+            clearTimeout(ui.pendingTimer);
+            ui.pendingTimer = null;
+            ui.pendingTimerFor = null;
+        }
+
+        function schedulePending(s) {
+            const p = s.status === 'playing' ? s.pending : null;
+            if (!p) { clearPendingTimer(); return; }
+            if (ui.pendingTimerFor === p.id) return;
+            clearPendingTimer();
+            ui.pendingTimerFor = p.id;
+            const base = p.type === 'trap' ? DELAY_TRAP : DELAY_MISS;
+            const iAmActor = !ui.online || p.playerId === ui.myPlayerId;
+            const token = ui.session;
+            ui.pendingTimer = setTimeout(() => {
+                if (token !== ui.session) return;
+                commit((st) => resolvePending(st, p.id));
+            }, iAmActor ? base : base + FALLBACK_EXTRA);
+        }
+
+        function renderBoard() {
+            renderScoreboard();
+            renderTurnBanner();
+            renderCards();
+            updateSkipButton();
+        }
+
+        function renderScoreboard() {
+            const s = ui.state;
+            if (!s) return;
+            $('scoreboard').innerHTML = s.players.map((p, idx) => {
+                const isCurrent = idx === s.currentPlayerIndex && s.status === 'playing';
+                const isMe = ui.online && p.id === ui.myPlayerId;
+                return `
+                    <div class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full border transition-all duration-300 shrink-0 ${isCurrent ? 'bg-amber-400 text-indigo-950 border-amber-300 font-bold shadow-md scale-105 pulse-active' : 'bg-white/10 text-white border-white/20'}">
+                        <img src="${esc(AVATAR_URL[p.avatar] || '')}" referrerpolicy="no-referrer" alt="" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-white object-cover shrink-0 bg-indigo-900">
+                        <div class="flex items-center gap-1 leading-none">
+                            <span class="text-xs sm:text-sm font-fun font-bold truncate max-w-[70px] sm:max-w-[100px]">${esc(p.avatar)}${isMe ? ' ★' : ''}</span>
+                            <span class="text-xs font-extrabold ${isCurrent ? 'text-indigo-950' : 'text-amber-300'} bg-black/20 px-1.5 py-0.5 rounded-full">${p.score}pt</span>
+                        </div>
+                    </div>`;
+            }).join('');
+            const cur = s.players[s.currentPlayerIndex];
+            $('current-player-name').textContent = cur ? cur.avatar : '--';
+        }
+
+        function renderTurnBanner() {
+            const banner = $('turn-banner');
+            const s = ui.state;
+            if (!ui.online || !s || s.status !== 'playing') { banner.classList.add('hidden'); return; }
+            banner.classList.remove('hidden');
+            const active = s.players[s.currentPlayerIndex];
+            const mine = active && active.id === ui.myPlayerId;
+            banner.textContent = mine ? '🎯 ¡TU TURNO!' : `⏳ Turno de ${active ? active.avatar : '...'}`;
+            banner.className = `${mine ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'} text-indigo-950 text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap shrink-0 shadow`;
+        }
+
+        function updateSkipButton() {
+            const btn = $('btn-skip-turn');
+            const s = ui.state;
+            let show = false;
+            if (ui.online && s && s.status === 'playing' && ui.currentScreen === 'game') {
+                const active = s.players[s.currentPlayerIndex];
+                show = !!active && active.id !== ui.myPlayerId && Date.now() - ui.lastSnapshotAt > SKIP_AFTER_MS;
+            }
+            btn.classList.toggle('hidden', !show);
+        }
+
+        window.skipStalledTurn = async function () {
+            playSound('click');
+            const s = ui.state;
+            if (!s) return;
+            const active = s.players[s.currentPlayerIndex];
+            const ok = await askConfirm('¿Saltar turno?', `Úsalo solo si ${active ? active.avatar : 'el jugador'} se ha desconectado o no puede seguir.`, 'Saltar');
+            if (!ok) return;
+            const idx = s.currentPlayerIndex;
+            commit((st) => skipTurn(st, idx));
+        };
+
+        function canClickCard(i) {
+            const s = ui.state;
+            if (!s || s.status !== 'playing' || s.pending) return false;
+            if (Date.now() < ui.modalUntil) return false;
+            const card = s.deck[i];
+            if (!card || card.isFlipped || card.isMatched || ui.optimistic.has(i)) return false;
+            const active = s.players[s.currentPlayerIndex];
+            if (!active) return false;
+            if (ui.online && active.id !== ui.myPlayerId) return false;
+            if ([...ui.optimistic].some((k) => s.deck[k] && s.deck[k].pairId === TRAP_ID)) return false;
+            return s.flippedCards.length + ui.optimistic.size < 2;
+        }
+
+        function buildGrid(s) {
+            const grid = $('game-grid');
+            grid.innerHTML = '';
+            s.deck.forEach((card, index) => {
+                const box = document.createElement('div');
+                box.className = 'card-container w-full aspect-square';
+                box.setAttribute('role', 'button');
+                box.setAttribute('aria-label', `Carta ${index + 1}`);
+                const inner = document.createElement('div');
+                inner.className = 'card-inner';
+                inner.innerHTML = `<div class="card-back flex flex-col items-center justify-center p-1"><i class="fa-solid fa-star text-indigo-900 text-lg sm:text-2xl"></i></div>`;
+                const front = document.createElement('div');
+                if (card.pairId === TRAP_ID) {
+                    front.className = 'card-front trap-front p-0.5';
+                    front.innerHTML = `
+                        <div class="w-full h-full rounded-full bg-slate-950 border-2 border-red-500 flex flex-col items-center justify-center p-1 text-center">
+                            <i class="fa-solid fa-skull-crossbones text-red-500 text-2xl sm:text-4xl"></i>
+                            <span class="font-fun text-[9px] sm:text-xs text-red-400 font-bold leading-tight mt-0.5">-1 PT</span>
+                        </div>`;
+                } else {
+                    const data = CARD_BY_ID[card.pairId] || { name: '?', url: '' };
+                    front.className = 'card-front p-0.5';
+                    const wrap = document.createElement('div');
+                    wrap.className = 'w-full h-full rounded-full overflow-hidden border-2 border-indigo-400 relative bg-indigo-100 flex items-center justify-center';
+                    const img = document.createElement('img');
+                    img.src = data.url;
+                    img.alt = data.name;
+                    img.referrerPolicy = 'no-referrer';
+                    img.draggable = false;
+                    img.className = 'w-full h-full object-cover';
+                    img.onerror = () => {
+                        img.remove();
+                        const t = document.createElement('span');
+                        t.className = 'font-fun text-[9px] sm:text-sm text-indigo-900 font-bold text-center leading-tight px-1';
+                        t.textContent = data.name;
+                        wrap.appendChild(t);
+                    };
+                    wrap.appendChild(img);
+                    front.appendChild(wrap);
+                }
+                inner.appendChild(front);
+                box.appendChild(inner);
+                box.addEventListener('click', () => onCardClick(index));
+                grid.appendChild(box);
+            });
+        }
+
+        function renderCards() {
+            const s = ui.state;
+            if (!s || !s.deck) return;
+            const key = `${s.round}|${s.deck.map((c) => c.pairId).join(',')}`;
+            if (ui.renderedDeckKey !== key) { buildGrid(s); ui.renderedDeckKey = key; }
+            const grid = $('game-grid');
+            s.deck.forEach((c, i) => {
+                const el = grid.children[i];
+                if (!el) return;
+                el.classList.toggle('flipped', !!(c.isFlipped || c.isMatched || ui.optimistic.has(i)));
+                el.classList.toggle('matched', !!c.isMatched);
+                el.classList.toggle('clickable', canClickCard(i));
+            });
+        }
+
+        function nudgeTurnBanner() {
+            const b = $('turn-banner');
+            b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+        }
+
+        function onCardClick(index) {
+            const s = ui.state;
+            if (!s || s.status !== 'playing') return;
+            const active = s.players[s.currentPlayerIndex];
+            if (ui.online && active && active.id !== ui.myPlayerId) {
+                const c = s.deck[index];
+                if (c && !c.isFlipped && !c.isMatched) nudgeTurnBanner();
+                return;
+            }
+            if (!canClickCard(index)) return;
+            const actorId = active.id;
+            playSound('flip');
+
+            if (!ui.online) {
+                commit((st) => applyFlip(st, index, actorId));
+                return;
+            }
+
+            // Online: se muestra la carta al instante y se confirma en el servidor
+            ui.optimistic.add(index);
+            ui.myRecentFlips.set(index, Date.now());
+            renderCards();
+            const token = ui.session;
+            const drop = () => { if (token === ui.session) { ui.optimistic.delete(index); renderCards(); } };
+            enqueue(() => runRoomTx(ui.roomCode, (st) => applyFlip(st, index, actorId)))
+                .then((ok) => {
+                    // Si se aceptó, la carta sigue visible hasta que llegue el estado del servidor
+                    if (ok) setTimeout(drop, 2500); else drop();
+                })
+                .catch((err) => { console.warn('Jugada no enviada:', err); toast(friendlyError(err)); drop(); });
+        }
+
+        /* ---------- Ventanas de evento ---------- */
+        function hideModal() {
+            clearTimeout(ui.modalTimer);
+            ui.modalUntil = 0;
+            $('modal-match').classList.add('hidden');
+        }
+
+        function showEventModal(ev, s) {
+            const player = s.players.find((p) => p.id === ev.playerId);
+            const name = player ? player.avatar : '';
+            const box = $('modal-box-card'), img = $('match-modal-img'), skull = $('match-modal-skull-icon');
+            const title = $('match-modal-title'), pts = $('match-modal-points'), bar = $('timer-bar');
+
+            if (ev.type === 'trap') {
+                playSound('trap');
+                box.className = 'bg-gradient-to-b from-red-950 to-indigo-950 border-4 border-red-500 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl shake';
+                img.classList.add('hidden'); skull.classList.remove('hidden');
+                title.className = 'font-fun text-2xl font-bold text-red-400 mb-1';
+                title.textContent = '¡OH NO! ¡LA CALAVERA!';
+                pts.className = 'font-fun text-lg font-bold text-red-300 mb-4';
+                pts.innerHTML = `<span class="text-white font-bold">-1 PUNTO</span> para ${esc(name)}<br><span class="text-xs text-red-200">Pierde el turno</span>`;
+                bar.className = 'bg-red-500 h-full w-full';
+            } else {
+                const data = CARD_BY_ID[ev.pairId] || { name: '', url: '' };
+                box.className = 'bg-gradient-to-b from-indigo-900 to-indigo-950 border-4 border-amber-400 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl';
+                img.classList.remove('hidden'); skull.classList.add('hidden');
+                img.src = data.url; img.alt = data.name;
+                if (ev.points >= 3) {
+                    playSound('paco');
+                    title.className = 'font-fun text-2xl font-bold text-amber-300 mb-1';
+                    title.textContent = `¡${data.name.toUpperCase()}! 🎉`;
+                    pts.className = 'font-fun text-xl font-bold text-amber-400 mb-4';
+                    pts.innerHTML = `+${ev.points} PUNTOS ESPECIALES para ${esc(name)}`;
+                } else {
+                    playSound('match');
+                    title.className = 'font-fun text-2xl font-bold text-emerald-300 mb-1';
+                    title.textContent = `¡PAREJA! ${data.name}`;
+                    pts.className = 'font-fun text-xl font-bold text-emerald-400 mb-4';
+                    pts.innerHTML = `+${ev.points} PUNTO para ${esc(name)}`;
+                }
+                bar.className = 'bg-amber-400 h-full w-full';
+                if (typeof confetti === 'function' && ev.points >= 3) confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+            }
+
+            bar.style.transition = 'none';
+            bar.style.width = '100%';
+            $('modal-match').classList.remove('hidden');
+            ui.modalUntil = Date.now() + MODAL_MS;
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                bar.style.transition = `width ${MODAL_MS / 1000}s linear`;
+                bar.style.width = '0%';
+            }));
+            clearTimeout(ui.modalTimer);
+            const token = ui.session;
+            ui.modalTimer = setTimeout(() => {
+                if (token !== ui.session) return;
+                hideModal();
+                renderCards();
+            }, MODAL_MS);
+            renderCards();
+        }
+
+        /* ---------- Resultados ---------- */
+        function showResults() {
+            const s = ui.state;
+            if (!s) return;
+            playSound('win');
+            if (typeof confetti === 'function') confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 } });
+
+            const sorted = [...s.players].sort((a, b) => b.score - a.score);
+            const top = sorted.length ? sorted[0].score : 0;
+            const winners = sorted.filter((p) => p.score === top);
+            const ptsLabel = (n) => `${n} Punto${Math.abs(n) === 1 ? '' : 's'}`;
+
+            $('winner-avatar-img').src = winners[0] ? AVATAR_URL[winners[0].avatar] : '';
+            $('winner-label').textContent = winners.length > 1 ? '¡EMPATE DE CAMPEONES!' : '¡GRAN CAMPEÓN/A!';
+            $('winner-name-text').textContent = winners.length > 1
+                ? winners.map((w) => w.avatar).join(winners.length === 2 ? ' y ' : ', ')
+                : (winners[0] ? winners[0].avatar : '--');
+            $('winner-score-text').textContent = ptsLabel(top);
+
+            let rank = 0, lastScore = null;
+            $('podium-list').innerHTML = sorted.map((p, idx) => {
+                if (p.score !== lastScore) { rank = idx + 1; lastScore = p.score; }
+                return `
+                    <div class="flex flex-col items-center p-3 rounded-2xl bg-indigo-900/60 border ${rank === 1 ? 'border-amber-400/70' : 'border-indigo-500/30'} min-w-[100px]">
+                        <span class="text-xs font-bold text-amber-300 mb-1">${rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : ''} #${rank}</span>
+                        <img src="${esc(AVATAR_URL[p.avatar] || '')}" referrerpolicy="no-referrer" alt="" class="w-12 h-12 rounded-full border-2 border-white object-cover mb-1 bg-indigo-900">
+                        <span class="font-fun text-sm font-bold text-white">${esc(p.avatar)}</span>
+                        <span class="text-xs text-emerald-400 font-bold">${p.score} pts</span>
+                    </div>`;
+            }).join('');
+
+            const canRematch = !ui.online || s.hostId === ui.myPlayerId;
+            $('btn-rematch').classList.toggle('hidden', !canRematch);
+            $('rematch-wait').classList.toggle('hidden', canRematch);
+            showScreen('results');
+        }
+
+        window.showFinalSurpriseScreen = function () {
+            playSound('win');
+            playVictoryMusic();
+            showScreen('surprise');
+        };
+
+        window.backToResults = function () {
+            playSound('click');
+            switchToBgMusic();
+            if (ui.state && ui.state.status === 'finished') showScreen('results');
+            else window.goToSplash();
+        };
+
+        window.playAgain = function () {
+            playSound('click');
+            const s = ui.state;
+            if (!s) return;
+            if (!ui.online) { startLocalGame(s.players, (s.round || 1) + 1); return; }
+            if (s.hostId !== ui.myPlayerId) return;
+            const me = ui.myPlayerId;
+            commit((st) => {
+                if (st.hostId !== me || st.status !== 'finished') return null;
+                resetRound(st);
+                st.round = (st.round || 1) + 1;
+                return st;
+            });
+        };
+
+        /* ---------- Ajustes de Firebase ---------- */
+        window.openFirebaseConfigModal = function () {
+            playSound('click');
+            const cfg = getFirebaseConfig();
+            $('cfg-current-project').textContent = cfg.projectId + (cfg === DEFAULT_FIREBASE_CONFIG ? ' (predeterminado)' : ' (personalizado)');
+            $('cfg-textarea').value = '';
+            $('cfg-error').classList.add('hidden');
+            $('modal-firebase-config').classList.remove('hidden');
+        };
+        window.closeFirebaseConfigModal = function () {
+            playSound('click');
+            $('modal-firebase-config').classList.add('hidden');
+        };
+        function parseFirebaseConfig(text) {
+            const t = String(text || '').trim();
+            if (!t) return null;
+            try { const j = JSON.parse(t); if (j && typeof j === 'object') return j; } catch (e) {}
+            const out = {};
+            const re = /([A-Za-z]+)\s*:\s*["'`]([^"'`]+)["'`]/g;
+            let m;
+            while ((m = re.exec(t))) out[m[1]] = m[2];
+            return Object.keys(out).length ? out : null;
+        }
+        window.saveCustomFirebaseConfig = function () {
+            playSound('click');
+            const cfg = parseFirebaseConfig($('cfg-textarea').value);
+            const err = $('cfg-error');
+            if (!cfg || !cfg.apiKey || !cfg.projectId || !cfg.appId) {
+                err.textContent = 'Falta algún dato: el bloque debe incluir al menos apiKey, projectId y appId.';
+                err.classList.remove('hidden');
+                return;
+            }
+            if (!cfg.authDomain) cfg.authDomain = `${cfg.projectId}.firebaseapp.com`;
+            LS.set('monfe_firebase_config', JSON.stringify(cfg));
+            $('modal-firebase-config').classList.add('hidden');
+            toast('Configuración guardada. Recargando...', 'ok');
+            setTimeout(() => window.location.reload(), 1000);
+        };
+        window.resetFirebaseConfig = function () {
+            playSound('click');
+            LS.del('monfe_firebase_config');
+            $('modal-firebase-config').classList.add('hidden');
+            toast('Configuración predeterminada restaurada. Recargando...', 'ok');
+            setTimeout(() => window.location.reload(), 1000);
+        };
+
+        /* ---------- Arranque ---------- */
+        function readRoomParam() {
+            const fromSearch = (search) => { try { return new URLSearchParams(search).get('room'); } catch (e) { return null; } };
+            let code = fromSearch(window.location.search);
+            if (!code && document.referrer) { try { code = fromSearch(new URL(document.referrer).search); } catch (e) {} }
+            return code ? normalizeRoomCode(code) : '';
+        }
+
+        function init() {
+            const savedVol = parseFloat(LS.get('monfe_volume'));
+            window.changeVolume(Number.isFinite(savedVol) ? savedVol : 0.5);
+            buildAvatarGrid();
+
+            const roomParam = readRoomParam();
+            if (roomParam) {
+                ui.mode = 'online';
+                $('room-code-input').value = roomParam.replace('MONFE-', '');
+                showOnlineNotice(`Te han invitado a la sala ${roomParam}. Toca tu foto y pulsa «Entrar».`, 'ok', true);
+            }
+            paintModeButtons();
+            setMusicIcons();
+            showScreen(LS.get('monfe_auth_ok') === '1' ? 'splash' : 'auth');
+            if (ui.currentScreen === 'auth') setTimeout(() => $('password-input').focus(), 100);
+
+            setInterval(() => { if (ui.currentScreen === 'game') { updateSkipButton(); renderCards(); } }, 3000);
+        }
+
+        init();
+    </script>
+</body>
+</html>

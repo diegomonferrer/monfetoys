@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¡El Gran Desafío Familiar!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #020617;
+      background-image: url('https://lh3.googleusercontent.com/d/1mALaMenPJ8aBzsEQNY7qWDsxPfow_eSs');
+      background-size: cover; background-position: center; background-repeat: no-repeat; background-attachment: fixed;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+    .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.6)); }
+      50% { transform: scale(1.04); filter: drop-shadow(0 0 16px rgba(245, 158, 11, 0.9)); }
+    }
+    .pulse-glow { animation: pulseGlow 2s infinite ease-in-out; }
+    .avatar-circle { border-radius: 9999px; object-fit: cover; aspect-ratio: 1/1; }
+    #blackboard-canvas { background-color: #0f172a; cursor: crosshair; touch-action: none; }
+    @keyframes speakingWave { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
+    .wave-bar { animation: speakingWave 0.8s infinite ease-in-out; }
+    .blackboard-fullscreen {
+      position: fixed !important; inset: 0 !important; z-index: 60 !important; width: 100vw !important; height: 100vh !important;
+      max-width: 100vw !important; max-height: 100vh !important; border-radius: 0 !important; border: none !important;
+      padding: 0.75rem !important; background-color: #020617 !important; display: flex !important; flex-direction: column !important;
+      justify-content: space-between !important; gap: 0.5rem;
+    }
+    @keyframes diceShake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+    .dice-shake { animation: diceShake 0.15s infinite; }
+  </style>
+</head>
+<body class="min-h-screen text-white flex flex-col justify-between p-2 md:p-4 select-none relative overflow-x-hidden">
+
+  <!-- SINTONÍA DE FONDO (GitHub: diegomonferrer/ruleta-de-las-monfe) -->
+  <audio id="bg-music" src="https://github.com/diegomonferrer/ruleta-de-las-monfe/raw/refs/heads/main/So%20Happy%20(Full%20Track)%20(online-audio-converter.com).mp3" loop preload="auto"></audio>
+
+  <div id="host-app">
+  <!-- PANTALLA DE ACCESO POR CONTRASEÑA -->
+  <div id="login-screen" class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-xl transition-all duration-500">
+    <div class="max-w-md w-full bg-slate-900 border-2 border-amber-400/80 rounded-3xl p-6 md:p-8 shadow-2xl text-center flex flex-col items-center gap-5 animate-fade-in">
+      <div class="w-20 h-20 bg-amber-500/20 border-2 border-amber-400 rounded-full flex items-center justify-center text-4xl shadow-lg">🔒</div>
+      <div>
+        <h2 class="text-2xl md:text-3xl font-black text-amber-300 tracking-wide uppercase mb-1">Acceso restringido</h2>
+        <p class="text-xs md:text-sm text-slate-300">Introduce la contraseña secreta para acceder al juego</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="w-full flex flex-col gap-3">
+        <input type="password" id="password-input" placeholder="Escribe la contraseña..." autocomplete="off" required
+          class="w-full bg-slate-950 border-2 border-slate-700 focus:border-amber-400 rounded-2xl px-4 py-3 text-center text-amber-300 font-extrabold text-lg uppercase tracking-widest outline-none transition shadow-inner placeholder:text-slate-600 placeholder:normal-case placeholder:font-normal placeholder:text-sm">
+        <div id="login-error" class="hidden text-rose-400 text-xs font-bold bg-rose-950/50 border border-rose-500/40 rounded-xl py-1.5 px-3">❌ Contraseña incorrecta. Inténtalo de nuevo.</div>
+        <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-base rounded-2xl shadow-xl border border-amber-300 transition transform hover:scale-[1.02] active:scale-95">🔑 ENTRAR AL DESAFÍO</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PORTADA -->
+  <div id="cover-screen" class="fixed inset-0 z-[65] flex flex-col justify-between p-4 md:p-8 bg-black/90 transition-all duration-500 hidden">
+    <img src="https://lh3.googleusercontent.com/d/1mALaMenPJ8aBzsEQNY7qWDsxPfow_eSs" alt="Portada El Gran Desafío Familiar" class="absolute inset-0 w-full h-full object-cover object-center z-0">
+    <div class="relative z-10 flex items-center justify-between w-full pt-2 px-2 md:pt-4 md:px-4">
+      <span class="bg-black/80 backdrop-blur-md text-amber-300 font-black px-4 py-2 rounded-full border-2 border-amber-400/80 text-sm md:text-lg shadow-xl">🎲 ¡EL GRAN DESAFÍO FAMILIAR!</span>
+      <button onclick="startFromCover()" class="px-5 py-3 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-black text-sm md:text-lg rounded-2xl shadow-2xl border-2 border-amber-300 pulse-glow flex items-center gap-2 transition transform hover:scale-105 active:scale-95">🚀 ¡EMPEZAR JUEGO!</button>
+    </div>
+    <div></div>
+  </div>
+
+  <!-- BARRA SUPERIOR -->
+  <div class="fixed top-3 right-3 z-30 flex items-center gap-2 flex-wrap justify-end">
+    <button id="net-badge" onclick="playClickSFX(); showNetLobby(true);" class="hidden p-2 px-3 bg-emerald-950/90 text-emerald-200 rounded-xl font-extrabold border-2 border-emerald-500 text-xs shadow-xl">📱 SALA <span id="net-badge-code" class="text-amber-300">-----</span> · <span id="net-badge-count">0</span> móviles</button>
+    <button id="music-toggle-btn" onclick="playClickSFX(); toggleMusic();" class="p-2 px-3 bg-slate-950/90 hover:bg-slate-900 text-amber-300 backdrop-blur-md rounded-xl font-extrabold border-2 border-amber-400/60 flex items-center gap-1.5 transition shadow-xl text-xs">
+      <span id="music-icon">🔇</span> <span id="music-label">Música: OFF</span>
+    </button>
+    <button onclick="playClickSFX(); openRulesModal();" class="p-2 px-3 bg-slate-950/90 hover:bg-slate-900 text-amber-300 backdrop-blur-md rounded-xl font-extrabold border-2 border-amber-400/60 transition shadow-xl text-xs">📖 Reglas e instrucciones</button>
+    <button onclick="playClickSFX(); openSetupModal();" class="p-2 px-3 bg-slate-950/90 hover:bg-slate-900 text-white backdrop-blur-md rounded-xl font-extrabold border-2 border-white/40 transition shadow-xl text-xs">⚙️ Nueva partida</button>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-6xl mx-auto w-full my-auto py-2 flex flex-col gap-3 pt-14 md:pt-10">
+    <div id="turn-card" class="bg-slate-950/90 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl p-4 md:p-5 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <img id="current-team-avatar" src="" alt="" class="w-16 h-16 md:w-20 md:h-20 avatar-circle border-4 border-amber-400 shadow-lg bg-slate-800">
+        <div>
+          <span class="text-xs uppercase font-bold text-amber-400 tracking-widest block">Turno activo</span>
+          <h2 id="current-team-name" class="text-2xl md:text-3xl font-black text-white">Equipo 1</h2>
+          <p id="current-team-status" class="text-xs md:text-sm text-slate-300">Posición actual: casilla 0</p>
+        </div>
+      </div>
+      <div id="turn-action-container" class="flex items-center gap-3"></div>
+    </div>
+
+    <div id="board-container" class="bg-slate-950/85 backdrop-blur-md border-2 border-white/20 rounded-2xl p-3 md:p-4 shadow-2xl">
+      <div id="board-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 md:gap-3"></div>
+    </div>
+
+    <div id="categories-selector-container" class="hidden bg-slate-950/90 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl p-4 shadow-2xl text-center">
+      <h3 class="text-base md:text-lg font-black text-amber-300 mb-1 uppercase tracking-wider">🎯 Elige la categoría de este turno</h3>
+      <p class="text-[11px] text-slate-400 mb-3">Las insignias que ya tiene el equipo aparecen bloqueadas. El primer equipo en conseguir las 5 gana.</p>
+      <div id="categories-buttons-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+    </div>
+
+    <div id="teams-bar" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"></div>
+    <p class="text-center text-[10px] text-white/60">Creado por <a href="https://diegomonferrer.uji.es" target="_blank" class="underline">Diego Monferrer</a></p>
+  </main>
+
+  <!-- MODAL DE CONFIGURACIÓN -->
+  <div id="setup-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden items-center justify-center z-50 p-3 md:p-6">
+    <div class="max-w-5xl w-full bg-slate-950 border-2 border-amber-400 rounded-3xl p-4 md:p-6 shadow-2xl animate-fade-in text-slate-100 flex flex-col justify-between max-h-[95vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-3">
+        <h2 class="text-xl md:text-2xl font-black text-amber-300 flex items-center gap-2">⚙️ Configuración de la partida</h2>
+        <button onclick="playClickSFX(); openRulesModal();" class="px-3 py-1.5 bg-amber-500/20 hover:bg-amber-400/30 text-amber-300 font-bold rounded-xl border border-amber-400/50 text-xs transition">📖 Reglas e instrucciones</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-1">
+        <div class="bg-slate-900/90 p-3.5 md:p-4 rounded-2xl border border-amber-400/30">
+          <label class="block text-xs uppercase font-black text-amber-400 mb-2 tracking-wider">1. Modo de juego</label>
+          <div class="grid grid-cols-1 gap-2">
+            <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950 border border-amber-400/40 cursor-pointer hover:border-amber-400 transition">
+              <input type="radio" name="game-mode-option" value="points" checked class="accent-amber-500 w-4 h-4 mt-1">
+              <div><div class="font-extrabold text-xs md:text-sm text-white">🏆 Victoria por puntos (tablero y dado)</div>
+              <div class="text-[11px] text-slate-400">Prueba +2 · Duelo +3 · Pista −1 · Llegar a la meta +5. Termina cuando un equipo llega a la meta.</div></div>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950 border border-amber-400/40 cursor-pointer hover:border-amber-400 transition">
+              <input type="radio" name="game-mode-option" value="collection" class="accent-amber-500 w-4 h-4 mt-1">
+              <div><div class="font-extrabold text-xs md:text-sm text-amber-300">⭐ Colección de las 5 categorías</div>
+              <div class="text-[11px] text-slate-400">Sin dado: cada turno elegís categoría. Gana quien consiga antes las 5 insignias.</div></div>
+            </label>
+          </div>
+        </div>
+        <div class="bg-slate-900/90 p-3.5 md:p-4 rounded-2xl border border-amber-400/30">
+          <label class="block text-xs uppercase font-black text-amber-400 mb-2 tracking-wider">2. Número de equipos</label>
+          <p class="text-[11px] text-slate-400 mb-3">Mezclad adultos y niños en cada equipo.</p>
+          <div class="flex gap-2.5">
+            <button type="button" onclick="playClickSFX(); setTeamCount(2);" id="btn-count-2" class="flex-1 py-3 rounded-xl font-black border text-xs md:text-sm transition">2</button>
+            <button type="button" onclick="playClickSFX(); setTeamCount(3);" id="btn-count-3" class="flex-1 py-3 rounded-xl font-black border text-xs md:text-sm transition">3</button>
+            <button type="button" onclick="playClickSFX(); setTeamCount(4);" id="btn-count-4" class="flex-1 py-3 rounded-xl font-black border text-xs md:text-sm transition">4</button>
+          </div>
+        </div>
+        <div class="bg-slate-900/90 p-3.5 md:p-4 rounded-2xl border border-emerald-400/40">
+          <label class="block text-xs uppercase font-black text-emerald-300 mb-2 tracking-wider">3. ¿Cómo jugáis?</label>
+          <div class="grid grid-cols-1 gap-2">
+            <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950 border border-emerald-400/40 cursor-pointer">
+              <input type="radio" name="play-mode-option" value="uno" checked class="accent-emerald-500 w-4 h-4 mt-1">
+              <div><div class="font-extrabold text-xs md:text-sm text-white">📺 Todo en esta pantalla</div><div class="text-[11px] text-slate-400">Para ver el secreto, el resto se da la vuelta.</div></div>
+            </label>
+            <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950 border border-emerald-400/40 cursor-pointer">
+              <input type="radio" name="play-mode-option" value="red" class="accent-emerald-500 w-4 h-4 mt-1">
+              <div><div class="font-extrabold text-xs md:text-sm text-emerald-300">📱 Con móviles</div><div class="text-[11px] text-slate-400">Cada equipo escanea un QR: el reto secreto se ve en el móvil de quien actúa, y desde ahí se lanza el dado.</div></div>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="bg-slate-900/90 p-3.5 md:p-4 rounded-2xl border border-amber-400/30 my-2">
+        <label class="block text-xs uppercase font-black text-amber-400 mb-2.5 tracking-wider">4. Nombres y personajes de los equipos</label>
+        <div id="setup-teams-list"></div>
+      </div>
+      <p id="setup-warning" class="hidden text-xs text-amber-300 bg-amber-950/60 border border-amber-400/40 rounded-xl p-2 mb-2">⚠️ Hay una partida en curso: al empezar una nueva se borrarán los puntos, las insignias y las posiciones.</p>
+      <div class="flex gap-3 pt-3 border-t border-white/10 mt-1">
+        <button onclick="playClickSFX(); closeSetupModal();" class="w-1/3 py-3 bg-slate-800 hover:bg-slate-700 font-extrabold rounded-xl text-slate-300 border border-white/10 text-xs md:text-sm transition">Cancelar</button>
+        <button onclick="playClickSFX(); saveSetup();" class="w-2/3 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 font-black rounded-xl text-slate-950 text-xs md:text-sm shadow-lg transition">¡Empezar la partida! 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE REGLAS -->
+  <div id="rules-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md hidden items-center justify-center z-[66] p-3 md:p-5 overflow-hidden">
+    <div class="w-full max-w-7xl h-full max-h-[96vh] bg-slate-950 border-2 border-amber-400 rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-2xl animate-fade-in text-slate-100 flex flex-col overflow-y-auto">
+      <div class="flex flex-col sm:flex-row items-center justify-between border-b border-amber-400/40 pb-3 gap-2 shrink-0">
+        <h2 class="text-xl sm:text-2xl md:text-3xl font-black text-amber-300">📖 REGLAS E INSTRUCCIONES</h2>
+        <div class="flex items-center gap-2 bg-slate-900 border border-amber-400/60 p-1.5 px-3 rounded-2xl">
+          <button id="tts-play-btn" onclick="toggleCheerfulSpeech()" class="px-3 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-black text-xs md:text-sm rounded-xl shadow flex items-center gap-1.5"><span id="tts-icon">🔊</span> <span id="tts-label">Escuchar resumen</span></button>
+          <button onclick="stopCheerfulSpeech()" class="px-2 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-extrabold text-xs rounded-xl border border-white/20">⏹️ Detener</button>
+          <div id="tts-wave-indicator" class="hidden flex items-center gap-1 h-4 px-1">
+            <span class="w-1 h-full bg-amber-400 rounded wave-bar"></span><span class="w-1 h-full bg-emerald-400 rounded wave-bar" style="animation-delay:.2s"></span><span class="w-1 h-full bg-orange-400 rounded wave-bar" style="animation-delay:.4s"></span>
+          </div>
+        </div>
+        <button onclick="playClickSFX(); closeRulesModal();" class="text-slate-400 hover:text-white font-bold text-2xl px-2.5 py-0.5 rounded-lg hover:bg-white/10">✕</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 my-3 text-xs md:text-sm">
+        <div class="md:col-span-6 flex flex-col gap-4">
+          <div class="bg-slate-900/90 border-2 border-emerald-400/50 rounded-2xl p-4">
+            <h3 class="font-black text-emerald-300 text-base md:text-lg uppercase mb-2">🧭 Cómo se juega, paso a paso</h3>
+            <ol class="list-decimal pl-5 space-y-1.5 text-slate-200">
+              <li>Pulsad <strong>⚙️ Nueva partida</strong>, elegid el modo, el número de equipos y si jugáis con móviles.</li>
+              <li>En su turno, el equipo <strong>lanza el dado</strong> (modo puntos) o <strong>elige una categoría</strong> (modo colección).</li>
+              <li>Aparece la pantalla del secreto: <strong>solo quien actúa</strong> lo mira (el resto se da la vuelta, o se mira en el móvil).</li>
+              <li>Pulsad <strong>🚀 Empezar prueba</strong> y luego <strong>▶️ Iniciar</strong> el cronómetro.</li>
+              <li>Si el equipo se atasca, puede pedir una <strong>💡 pista</strong> (cuesta 1 punto).</li>
+              <li>Al terminar, el resto de equipos decide: <strong>✅ Superado</strong> o <strong>❌ Fallado</strong>. En los duelos se elige el equipo ganador.</li>
+              <li>Se muestra el marcador y pasa el turno al siguiente equipo.</li>
+            </ol>
+          </div>
+          <div class="bg-slate-900/90 border-2 border-amber-400/50 rounded-2xl p-4">
+            <h3 class="font-black text-amber-300 text-base md:text-lg uppercase mb-2">🏆 Modo victoria por puntos</h3>
+            <ul class="list-disc pl-5 space-y-1 text-slate-300">
+              <li>Prueba superada: <strong>+2</strong>. Duelo ganado: <strong>+3</strong> (para el equipo ganador, sea cual sea).</li>
+              <li>Pista: <strong>−1</strong> (nunca se baja de 0).</li>
+              <li>⭐ <strong>Estrella comodín</strong> (casilla 11): +1 comodín y prueba al azar.</li>
+              <li>🔥 <strong>Puntos dobles</strong> (casilla 17): la prueba vale el doble, gratis.</li>
+              <li>El primer equipo que llega a la <strong>META</strong> suma <strong>+5</strong> y la partida termina. Gana quien tenga más puntos.</li>
+            </ul>
+          </div>
+          <div class="bg-slate-900/90 border-2 border-amber-400/50 rounded-2xl p-4">
+            <h3 class="font-black text-amber-300 text-base md:text-lg uppercase mb-2">⭐ Modo colección</h3>
+            <p class="text-slate-300">No hay dado. Cada turno el equipo elige una categoría que aún no tenga. Si supera la prueba, gana su insignia. El primero con las 5 insignias gana.</p>
+          </div>
+          <div class="bg-slate-900/90 border-2 border-purple-400/50 rounded-2xl p-4">
+            <h3 class="font-black text-purple-300 text-base md:text-lg uppercase mb-2">🃏 Ayudas de cada equipo (una vez por partida)</h3>
+            <ul class="list-disc pl-5 space-y-1 text-slate-300">
+              <li><strong>Comodín:</strong> cambia la prueba por otra de la misma categoría.</li>
+              <li><strong>Puntos x2:</strong> la prueba actual vale el doble.</li>
+              <li><strong>+15 s:</strong> añade tiempo al cronómetro.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="md:col-span-6 flex flex-col gap-4">
+          <div class="bg-slate-900/90 border-2 border-amber-400/40 rounded-2xl p-4 space-y-3">
+            <h3 class="font-black text-amber-300 text-base md:text-lg uppercase">🎭 Las 5 categorías</h3>
+            <div class="p-3 rounded-xl bg-purple-950/60 border border-purple-400/40"><strong class="text-purple-300">🎬 Mímica:</strong> personajes, películas y escenas sin hablar, a veces a cámara lenta, rápida o en cadena.</div>
+            <div class="p-3 rounded-xl bg-amber-950/60 border border-amber-400/40"><strong class="text-amber-300">🎨 Creatividad:</strong> dibujos en la pizarra digital (ojos cerrados, mano no dominante…) o esculturas exprés.</div>
+            <div class="p-3 rounded-xl bg-blue-950/60 border border-blue-400/40"><strong class="text-blue-300">🧠 Ingenio y música:</strong> tararear canciones, tabú, palabras encadenadas y ¿quién soy?</div>
+            <div class="p-3 rounded-xl bg-emerald-950/60 border border-emerald-400/40"><strong class="text-emerald-300">⚡ Pruebas físicas:</strong> habilidad con objetos de casa (vasos, cucharas, globos…). Algunas incluyen un diagrama.</div>
+            <div class="p-3 rounded-xl bg-rose-950/60 border border-rose-400/40"><strong class="text-rose-300">💥 Duelo directo:</strong> un representante de cada equipo compite a la vez; los puntos son para quien gane.</div>
+            <p class="text-slate-400">🔀 Las pruebas se generan combinando miles de posibilidades y el juego recuerda las que ya han salido, así que cambian de una partida a otra.</p>
+          </div>
+          <div class="bg-slate-900/90 border-2 border-emerald-400/50 rounded-2xl p-4">
+            <h3 class="font-black text-emerald-300 text-base md:text-lg uppercase mb-2">📱 Jugar con móviles</h3>
+            <ol class="list-decimal pl-5 space-y-1 text-slate-300">
+              <li>En <strong>Nueva partida</strong>, marcad «Con móviles».</li>
+              <li>Escanead el QR que aparece. Cada móvil elige su equipo (puede haber varios móviles por equipo).</li>
+              <li>En vuestro turno, el móvil muestra los botones para <strong>lanzar el dado</strong> o <strong>elegir categoría</strong>.</li>
+              <li>Quien actúa toca <strong>«Ver el reto secreto»</strong> en su móvil: así nadie tiene que darse la vuelta.</li>
+              <li>La decisión de superado o fallado se toma en la pantalla principal.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <button onclick="playClickSFX(); closeRulesModal();" class="w-full shrink-0 mt-2 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 font-black rounded-xl text-slate-950 text-sm md:text-base shadow-lg">¡Entendido, a jugar! 🚀</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE PRUEBA -->
+  <div id="challenge-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden items-center justify-center z-50 p-2 md:p-6">
+    <div id="challenge-card-wrapper" class="w-[95vw] md:w-[92vw] h-[95vh] md:h-[92vh] max-w-6xl bg-slate-900 border-4 border-amber-400 rounded-3xl p-3 md:p-6 shadow-2xl flex flex-col justify-between relative overflow-y-auto animate-fade-in">
+      <!-- MÁSCARA DEL SECRETO -->
+      <div id="challenge-secret-mask" class="absolute inset-0 bg-slate-950/[.98] backdrop-blur-xl z-30 flex flex-col items-center justify-center p-4 md:p-6 text-center">
+        <div class="w-16 h-16 md:w-20 md:h-20 bg-amber-500/20 border-2 border-amber-400 rounded-full flex items-center justify-center text-3xl md:text-4xl mb-3 animate-bounce">🙈</div>
+        <p id="mask-cat" class="text-xs md:text-sm font-black uppercase tracking-widest text-amber-400 mb-1"></p>
+        <h3 id="mask-team-title" class="text-xl md:text-4xl font-black text-amber-300 mb-2">¡Turno del equipo!</h3>
+        <p id="mask-team-desc" class="text-xs md:text-base text-slate-300 max-w-xl mb-4 leading-relaxed"></p>
+        <div id="secret-preview-box" class="hidden mb-6 p-4 bg-slate-900 border-2 border-amber-400/80 rounded-2xl max-w-lg w-full shadow-2xl animate-fade-in">
+          <span class="text-xs uppercase font-extrabold text-amber-400 tracking-wider block mb-1">El secreto es:</span>
+          <p id="secret-target-text" class="text-base md:text-2xl text-amber-200 font-black tracking-wide break-words">---</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="toggle-secret-btn" onclick="toggleSecretPreview()" class="px-5 py-3 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-sm md:text-base rounded-2xl shadow-xl border border-amber-400/50">👁️ VER EL SECRETO</button>
+          <button onclick="startChallengeScreen()" class="px-6 py-3 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-base md:text-xl rounded-2xl shadow-2xl border-2 border-white pulse-glow">🚀 EMPEZAR PRUEBA</button>
+        </div>
+      </div>
+
+      <div id="challenge-header-bar" class="flex items-center justify-between border-b border-amber-400/30 pb-2 shrink-0 gap-2 flex-wrap">
+        <div id="challenge-badge" class="px-3 py-1 bg-amber-500/20 border border-amber-400/40 rounded-full text-amber-300 font-extrabold text-xs md:text-sm tracking-wider uppercase">🎯 PRUEBA</div>
+        <div class="flex items-center gap-1.5 md:gap-2 flex-wrap">
+          <button onclick="playClickSFX(); showSecretAgain();" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs rounded-xl border border-amber-400/50">🙈 Volver a ver el secreto</button>
+          <button id="btn-joker-change" onclick="changeChallengeWithJoker()" class="px-2.5 py-1 text-xs rounded-xl">🃏 Comodín</button>
+          <button id="btn-multiplier-x2" onclick="toggleDoublePoints()" class="px-2.5 py-1 text-xs rounded-xl">⚡ x2</button>
+          <button id="btn-extra-time" onclick="addExtraTime()" class="px-2.5 py-1 text-xs rounded-xl">⏳ +15s</button>
+        </div>
+      </div>
+
+      <div id="challenge-content-area" class="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 my-2 overflow-y-auto flex-1 items-stretch">
+        <div id="challenge-text-col" class="md:col-span-12 flex flex-col justify-between gap-3 bg-slate-950/80 border border-white/10 rounded-2xl p-3 md:p-4">
+          <div class="flex flex-col gap-2">
+            <div id="challenge-category-clue" class="inline-block px-3 py-1 bg-amber-400/20 border border-amber-400 rounded-lg text-amber-300 font-black text-xs uppercase tracking-widest self-start">📌 TIPO DE PRUEBA</div>
+            <span class="text-xs uppercase font-extrabold text-amber-400 tracking-wider block">Instrucciones del reto:</span>
+            <div class="w-full rounded-xl bg-slate-900/60 p-2 md:p-3 border border-slate-800">
+              <p id="challenge-desc" class="text-sm md:text-xl text-amber-100 font-extrabold leading-snug break-words">...</p>
+            </div>
+            <div id="double-banner" class="hidden text-xs font-black text-slate-950 bg-amber-400 rounded-lg px-3 py-1 self-start animate-pulse">🔥 ¡ESTA PRUEBA VALE EL DOBLE!</div>
+          </div>
+          <div id="challenge-materials-hint" class="text-xs text-amber-300/90 font-medium italic border-t border-white/10 pt-2 hidden">🛠️ Materiales: <span id="materials-text"></span></div>
+        </div>
+        <div id="physical-diagram-container" class="hidden md:col-span-6 bg-slate-950/90 border border-emerald-400/40 rounded-2xl p-3 flex flex-col items-center justify-center">
+          <span class="text-xs font-black text-emerald-300 uppercase tracking-widest mb-1">📐 Diagrama de la prueba</span>
+          <div id="svg-diagram-wrapper" class="w-full h-36 md:h-44 flex items-center justify-center"></div>
+        </div>
+        <div id="art-blackboard-container" class="hidden md:col-span-6 bg-slate-950 border-2 border-amber-400/50 rounded-2xl p-2.5 flex-1 flex flex-col justify-between">
+          <div class="flex items-center justify-between px-2 mb-2 shrink-0 flex-wrap gap-1">
+            <span class="text-xs font-black text-amber-300 uppercase tracking-widest">🎨 Pizarra digital</span>
+            <div class="flex items-center gap-2">
+              <button onclick="setBlackboardColor('#f59e0b')" class="w-6 h-6 rounded-full bg-amber-400 border-2 border-white" title="Naranja"></button>
+              <button onclick="setBlackboardColor('#06b6d4')" class="w-6 h-6 rounded-full bg-cyan-400 border-2 border-white" title="Azul"></button>
+              <button onclick="setBlackboardColor('#ec4899')" class="w-6 h-6 rounded-full bg-pink-500 border-2 border-white" title="Rosa"></button>
+              <button onclick="setBlackboardColor('#22c55e')" class="w-6 h-6 rounded-full bg-green-500 border-2 border-white" title="Verde"></button>
+              <button onclick="setBlackboardColor('#ffffff')" class="w-6 h-6 rounded-full bg-white border-2 border-white" title="Blanco"></button>
+              <button onclick="clearBlackboard()" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl">🗑️ Limpiar</button>
+            </div>
+          </div>
+          <div class="w-full flex-1 relative min-h-[220px] rounded-xl overflow-hidden bg-slate-900 border border-slate-700">
+            <canvas id="blackboard-canvas" class="w-full h-full absolute inset-0 block"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="timer-bar-container" class="bg-slate-950/95 p-2.5 md:p-3 rounded-2xl border-2 border-amber-400 flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0 shadow-2xl z-20">
+        <div class="flex items-center gap-3 flex-wrap justify-center">
+          <span class="text-xs md:text-sm uppercase tracking-widest text-slate-400 font-extrabold">Tiempo:</span>
+          <span id="timer-display" class="text-3xl md:text-5xl font-black text-amber-400 tracking-wider font-mono">60s</span>
+          <button id="timer-toggle-btn" onclick="toggleChallengeTimer()" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs md:text-sm shadow">▶️ Iniciar</button>
+          <button onclick="playClickSFX(); resetChallengeTimer();" class="px-3 py-2 bg-slate-800 text-slate-300 font-bold rounded-xl text-xs border border-white/10 hover:bg-slate-700">🔄 Reiniciar</button>
+        </div>
+        <div id="hint-container" class="hidden text-xs md:text-sm text-amber-200 bg-amber-950/60 p-2 rounded-xl border border-amber-400/40">💡 <strong>Pista (−1 punto):</strong> <span id="hint-text"></span></div>
+      </div>
+
+      <div id="resolution-buttons-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 shrink-0 mt-2 z-20"></div>
+    </div>
+  </div>
+
+  <!-- MARCADOR TRAS CADA TURNO -->
+  <div id="big-scoreboard-modal" class="fixed inset-0 bg-slate-950/[.98] backdrop-blur-2xl hidden flex-col justify-between z-50 p-4 md:p-8 overflow-hidden h-screen w-screen">
+    <div class="flex flex-col items-center justify-center shrink-0 gap-1">
+      <div class="inline-block px-4 py-1 bg-amber-500/20 border border-amber-400/40 rounded-full text-amber-300 font-extrabold text-xs md:text-sm tracking-wider uppercase">📊 Clasificación</div>
+      <h2 id="scoreboard-heading" class="text-2xl md:text-4xl font-black text-white tracking-tight text-center">🏆 MARCADOR 🏆</h2>
+      <p id="scoreboard-subtext" class="text-slate-300 text-xs md:text-sm text-center"></p>
+    </div>
+    <div id="big-scoreboard-list" class="flex-1 my-3 flex flex-col justify-center gap-2 md:gap-3 w-full max-w-4xl mx-auto overflow-y-auto"></div>
+    <button id="scoreboard-continue-btn" onclick="playClickSFX(); closeBigScoreboard();" class="shrink-0 w-full max-w-2xl mx-auto py-3 md:py-4 px-8 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-base md:text-xl rounded-2xl shadow-xl">Continuar al siguiente turno ➡️</button>
+  </div>
+
+  <!-- PANTALLA DE CAMPEÓN -->
+  <div id="victory-modal" class="fixed inset-0 bg-slate-950/[.98] hidden flex-col items-center justify-center z-[60] p-4 md:p-8 text-center gap-4">
+    <div class="text-6xl animate-bounce">👑</div>
+    <h2 id="victory-title" class="text-3xl md:text-5xl font-black text-amber-300">¡TENEMOS CAMPEÓN!</h2>
+    <p id="victory-sub" class="text-slate-300 text-sm md:text-base"></p>
+    <div id="victory-podium" class="flex items-end justify-center gap-3 md:gap-6 w-full max-w-4xl mt-2"></div>
+    <div class="flex gap-3 mt-4 flex-wrap justify-center">
+      <button onclick="playClickSFX(); rematch();" class="px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black rounded-2xl shadow-xl">🔁 Revancha con los mismos equipos</button>
+      <button onclick="playClickSFX(); closeVictory(); openSetupModal();" class="px-6 py-3 bg-slate-800 text-white font-black rounded-2xl border border-white/20">⚙️ Configurar otra partida</button>
+    </div>
+  </div>
+
+  <!-- SALA DEL MODO CON MÓVILES -->
+  <div id="net-lobby" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden items-center justify-center z-[58] p-3">
+    <div class="max-w-4xl w-full bg-slate-950 border-2 border-emerald-400 rounded-3xl p-5 md:p-6 shadow-2xl flex flex-col md:flex-row gap-5 max-h-[95vh] overflow-y-auto">
+      <div class="flex flex-col items-center justify-center md:w-[280px] shrink-0">
+        <p class="text-[10px] text-emerald-300 font-bold uppercase tracking-widest mb-2">Escanead con el móvil</p>
+        <div class="bg-white p-2 rounded-2xl"><img id="net-qr" src="" alt="QR de la sala" class="w-[220px] h-[220px]"></div>
+        <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-3">Código</p>
+        <p id="net-code" class="text-4xl font-black text-amber-300 tracking-[0.2em]">-----</p>
+        <p id="net-link" class="text-[9px] text-slate-500 break-all text-center mt-1"></p>
+      </div>
+      <div class="flex-1 flex flex-col">
+        <h2 class="text-2xl font-black text-emerald-300">📱 Jugar con móviles</h2>
+        <ol class="text-xs md:text-sm text-slate-300 space-y-1 mt-2 mb-4 list-decimal list-inside">
+          <li>Escanead el QR (o abrid el enlace) con uno o varios móviles por equipo.</li>
+          <li>En el móvil, tocad el nombre de vuestro equipo.</li>
+          <li>En vuestro turno, desde el móvil podréis lanzar el dado o elegir categoría.</li>
+          <li>Quien actúa toca «Ver el reto secreto» en su móvil, y nadie tiene que darse la vuelta.</li>
+        </ol>
+        <div id="net-teams" class="grid grid-cols-2 gap-2 mb-3"></div>
+        <p class="text-[11px] text-amber-300 mb-3">💡 Esta pantalla sigue funcionando como siempre: si algún móvil falla, se puede jugar desde aquí.</p>
+        <p id="net-error" class="hidden text-rose-400 text-xs font-bold mb-3"></p>
+        <div class="mt-auto flex gap-3">
+          <button id="net-back" onclick="playClickSFX(); cancelNetLobby();" class="px-4 py-3 bg-slate-800 text-slate-300 font-black rounded-xl text-xs">← Jugar sin móviles</button>
+          <button id="net-start" onclick="playClickSFX(); hideNetLobby();" class="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-amber-500 text-slate-950 font-black rounded-xl">¡Empezar! 🚀</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div><!-- /host-app -->
+
+  <!-- ===================== VISTA DEL MÓVIL ===================== -->
+  <div id="remote-app" class="hidden w-full min-h-screen bg-slate-950/95 text-slate-100">
+    <div class="max-w-md mx-auto p-3 pb-10 flex flex-col gap-3">
+      <header class="flex items-center gap-3 bg-slate-900 border border-amber-400/50 rounded-2xl px-3 py-2">
+        <span class="text-2xl">🎲</span>
+        <div class="flex-1 min-w-0">
+          <p class="font-black text-amber-300 text-sm leading-tight">EL GRAN DESAFÍO FAMILIAR</p>
+          <p id="r-sub" class="text-[10px] text-slate-400 font-bold uppercase tracking-widest truncate">Conectando…</p>
+        </div>
+        <img id="r-me-av" class="hidden w-10 h-10 avatar-circle border-2 border-amber-400" alt="">
+      </header>
+      <div id="r-main"></div>
+      <div id="r-scores"></div>
+      <div id="r-foot" class="text-center text-[11px] text-slate-400"></div>
+    </div>
+  </div>
+
+  <!-- GENERADOR DE RETOS -->
+  <script>
+// ===================== GENERADOR DE RETOS VARIADOS =====================
+// Combina bancos de piezas para que las pruebas cambien de una partida a otra.
+// El historial (claves ya jugadas, la más antigua primero) se guarda fuera.
+var RETOS = (function () {
+    const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+    const pick = (a, n) => { const c = a.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c.slice(0, n); };
+    const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+    // ---------------- MÍMICA ----------------
+    const SUJETOS = ["UN PINGÜINO", "UNA ABUELA", "UN ASTRONAUTA", "UN PIRATA", "UN DINOSAURIO", "UNA BAILARINA", "UN ROBOT", "UN BEBÉ",
+        "UN SUPERHÉROE", "UN MAGO", "UN CAMARERO", "UN BOMBERO", "UN CANGURO", "UN GATO", "UN PERRO", "UNA GALLINA", "UN MONO",
+        "UN FUTBOLISTA", "UN COCINERO", "UNA PROFESORA", "UNA PRINCESA", "UN VAMPIRO", "UN ZOMBI", "UN CABALLERO MEDIEVAL", "UN SURFISTA",
+        "UN ESQUIADOR", "UN DETECTIVE", "UN PAYASO", "UN FONTANERO", "UNA SIRENA", "UN ESPANTAPÁJAROS", "UN ELEFANTE", "UN PULPO",
+        "UN TURISTA", "UN DIRECTOR DE ORQUESTA", "UN CONDUCTOR DE AUTOBÚS", "UNA TENISTA", "UN PELUQUERO", "UNA BRUJA", "UN CAVERNÍCOLA"];
+    const ACCIONES = ["SE ATA LOS CORDONES", "COME ESPAGUETIS", "HACE LA COMPRA", "MONTA EN BICICLETA", "SE DUCHA CON AGUA FRÍA",
+        "BAILA FLAMENCO", "HACE YOGA", "PIERDE LAS LLAVES", "SE QUEDA ENCERRADO EN UN ASCENSOR", "PRUEBA UN LIMÓN", "PINTA UNA PARED",
+        "PESCA UN PEZ ENORME", "ESCALA UNA MONTAÑA", "PREPARA UNA TARTA", "LAVA UN COCHE", "CAMBIA UN PAÑAL", "INFLA UN GLOBO",
+        "SE HACE UN SELFI", "JUEGA AL TENIS", "CRUZA UN RÍO SALTANDO PIEDRAS", "SE PONE UNOS PANTALONES MUY ESTRECHOS",
+        "ABRE UN REGALO SORPRESA", "VE UNA PELÍCULA DE MIEDO", "MONTA UN MUEBLE SIN INSTRUCCIONES", "PERSIGUE UNA MOSCA",
+        "HACE MALABARES", "TOCA LA BATERÍA", "CONDUCE EN UN ATASCO", "SE DESPIERTA TARDE", "PIERDE EL AUTOBÚS", "PLANCHA UNA CAMISA",
+        "CORTA CEBOLLA Y LLORA", "BUSCA EL MANDO DE LA TELE", "SALTA DE UN TRAMPOLÍN", "PATINA SOBRE HIELO",
+        "COME UN HELADO QUE SE DERRITE", "HACE LA MALETA", "INTENTA ATRAPAR UNA GALLINA", "SOPLA LAS VELAS DE CUMPLEAÑOS",
+        "ESCRIBE MUY DEPRISA EN EL ORDENADOR", "SE PRUEBA ZAPATOS", "PASEA A UN PERRO MUY FUERTE", "SE COME UNA GUINDILLA",
+        "RIEGA LAS PLANTAS", "ESPERA EN LA COLA DEL MÉDICO", "HACE PALOMITAS", "SE ENCUENTRA UNA ARAÑA EN LA CAMA"];
+    const MODOS_MIMICA = [
+        { m: "", t: 60, txt: "Represéntalo sin hablar ni hacer ruidos." },
+        { m: "A CÁMARA LENTA", t: 60, txt: "Represéntalo sin hablar y TODO a cámara lenta." },
+        { m: "A CÁMARA RÁPIDA", t: 45, txt: "Represéntalo sin hablar y TODO a cámara superrápida." },
+        { m: "SIN MOVER LOS PIES", t: 60, txt: "Represéntalo sin hablar y sin despegar los pies del suelo." },
+        { m: "SOLO CON LA CARA", t: 60, txt: "Represéntalo sin hablar usando solo gestos de la cara (manos quietas)." }
+    ];
+    const PELIS = ["TITANIC", "EL REY LEÓN", "TIBURÓN", "PARQUE JURÁSICO", "HARRY POTTER", "FROZEN", "LA GUERRA DE LAS GALAXIAS",
+        "EL MAGO DE OZ", "SPIDER-MAN", "BUSCANDO A NEMO", "SHREK", "TOY STORY", "PINOCHO", "BLANCANIEVES", "LA SIRENITA", "ALADDÍN",
+        "KARATE KID", "ROCKY", "INDIANA JONES", "MARY POPPINS", "EL LIBRO DE LA SELVA", "PETER PAN", "LA CENICIENTA",
+        "LA BELLA Y LA BESTIA", "CARS", "UP", "MADAGASCAR", "EL GATO CON BOTAS", "SOLO EN CASA", "REGRESO AL FUTURO",
+        "LOS INCREÍBLES", "DUMBO", "BAMBI", "RATATOUILLE", "COCO", "ENCANTO", "VAIANA", "MULÁN", "TARZÁN", "HÉRCULES", "SUPERMAN",
+        "LOS PITUFOS", "MATILDA", "PADDINGTON", "CHARLIE Y LA FÁBRICA DE CHOCOLATE"];
+    function mimica() {
+        const r = Math.random();
+        if (r < 0.2) {
+            const p = rnd(PELIS); const nw = p.split(/\s+/).length;
+            return { key: "M:P:" + p, target: "PELÍCULA: " + p, clue: "PELÍCULA", time: 75,
+                text: `🎬 Representa la PELÍCULA secreta sin hablar. Puedes indicar con los dedos cuántas palabras tiene el título y cuál estás representando.`,
+                hint: `El título tiene ${nw} palabra${nw > 1 ? "s" : ""} y empieza por «${p[0]}».`, materials: "Ninguno" };
+        }
+        if (r < 0.35) {
+            const [a1, a2] = pick(ACCIONES, 2); const s = rnd(SUJETOS);
+            return { key: `M:C:${s}|${a1}|${a2}`, target: `MÍMICA EN CADENA: ${s} QUE ${a1} Y LUEGO ${a2}`, clue: "MÍMICA EN CADENA", time: 75,
+                text: `🎬 Dos miembros del equipo ven el secreto. El primero se lo representa al segundo (sin hablar) y el segundo lo representa al resto del equipo, que debe adivinarlo.`,
+                hint: `Es ${s.toLowerCase()}.`, materials: "Ninguno" };
+        }
+        const s = rnd(SUJETOS), a = rnd(ACCIONES), mo = rnd(MODOS_MIMICA);
+        return { key: `M:${s}|${a}|${mo.m}`, target: `${s} QUE ${a}${mo.m ? " (" + mo.m + ")" : ""}`, clue: mo.m ? `MÍMICA ${mo.m}` : "PERSONAJE EN ACCIÓN",
+            time: mo.t, text: `🎬 ${mo.txt} Tu equipo debe adivinar quién eres y qué haces.`, hint: `El personaje es ${s.toLowerCase()}.`, materials: "Ninguno" };
+    }
+
+    // ---------------- CREATIVIDAD Y PIZARRA ----------------
+    const DIBUJOS = ["UN ELEFANTE", "UN CASTILLO", "UN COHETE", "UNA JIRAFA", "UN DRAGÓN", "UNA TORTUGA", "UN ROBOT", "UNA SIRENA",
+        "UN BARCO PIRATA", "UN UNICORNIO", "UN DINOSAURIO", "UN AVIÓN", "UNA CASA", "UN ÁRBOL", "UN PULPO", "UNA BICICLETA",
+        "UN PAYASO", "UN TREN", "UN MUÑECO DE NIEVE", "UNA SANDÍA", "UN FANTASMA", "UN BÚHO", "UN CARACOL", "UNA MARIPOSA",
+        "UN PERRO", "UN GATO", "UN TIBURÓN", "UN CAMELLO", "UNA PIZZA", "UN COCODRILO", "UN PINGÜINO", "UNA VACA", "UN OVNI",
+        "UN FARO", "UN HELICÓPTERO", "UNA TARTA DE CUMPLEAÑOS", "UN CERDITO", "UN LEÓN", "UNA BALLENA", "UN ESPANTAPÁJAROS"];
+    const ESCENAS = ["CON GAFAS DE SOL", "EN LA PLAYA", "COMIENDO UN HELADO", "CON SOMBRERO DE COPA", "MONTANDO EN BICICLETA",
+        "BAJO LA LLUVIA", "EN LA LUNA", "CON UNA CORONA", "JUGANDO AL FÚTBOL", "EN UN CUMPLEAÑOS", "CON BUFANDA",
+        "TOCANDO LA GUITARRA", "DENTRO DE UNA TAZA", "VOLANDO CON GLOBOS", "EN LA NIEVE", "LEYENDO UN LIBRO", "CON BOTAS DE AGUA",
+        "EN UNA ISLA DESIERTA", "DURMIENDO EN UNA HAMACA", "CON UN PARAGUAS", "HACIENDO SURF", "EN UN COHETE", "CON PIJAMA",
+        "COCINANDO UNA PAELLA", "BAILANDO EN UNA DISCOTECA", "EN UN TOBOGÁN"];
+    const MODOS_DIBUJO = [
+        { m: "CON LOS OJOS CERRADOS", t: 60 }, { m: "CON LA MANO NO DOMINANTE", t: 50 }, { m: "SIN LEVANTAR EL DEDO", t: 50 },
+        { m: "EN SOLO 30 SEGUNDOS", t: 30 }, { m: "USANDO SOLO CÍRCULOS Y LÍNEAS RECTAS", t: 60 }, { m: "CON EL BRAZO POR DETRÁS DE LA CABEZA", t: 60 }, { m: "EN 20 SEGUNDOS", t: 20 }];
+    const ESCULTURAS = ["UNA CORONA", "UN TIBURÓN", "UNA GUITARRA", "UN CARACOL", "UNA SERPIENTE", "UNA ESTRELLA", "UN COHETE",
+        "UNA TAZA", "UNA FLOR", "UNAS GAFAS", "UN ANILLO", "UN BARCO", "UN PATITO", "UNA SETA", "UN DINOSAURIO", "UNA ESPADA",
+        "UN AVIÓN", "UNA MARIPOSA", "UN CORAZÓN", "UNA TORRE EIFFEL", "UNA ARAÑA", "UNA LLAVE", "UN HELADO", "UN SOMBRERO"];
+    function arte() {
+        if (Math.random() < 0.2) {
+            const e = rnd(ESCULTURAS);
+            return { key: "A:E:" + e, target: "ESCULTURA: " + e, clue: "ESCULTURA EXPRÉS", time: 60, modo: "escultura",
+                text: `🎨 Modela el objeto secreto con papel de aluminio o plastilina. Tu equipo debe adivinar qué es antes de que acabe el tiempo.`,
+                hint: `Empieza por «${e.replace(/^UNA?S? /, "")[0]}».`, materials: "Papel de aluminio o plastilina" };
+        }
+        const d = rnd(DIBUJOS), e = rnd(ESCENAS), mo = rnd(MODOS_DIBUJO);
+        return { key: `A:${d}|${e}|${mo.m}`, target: `${d} ${e}`, clue: `DIBUJO ${mo.m}`, time: mo.t, modo: "pizarra",
+            text: `🎨 Dibuja el secreto en la pizarra ${mo.m.toLowerCase()}. No puedes hablar, ni escribir letras o números. Tu equipo debe adivinarlo.`,
+            hint: `Lo principal es ${d.toLowerCase()}.`, materials: "Pizarra digital integrada" };
+    }
+
+    // ---------------- INGENIO Y MÚSICA ----------------
+    const CANCIONES = ["CUMPLEAÑOS FELIZ", "LA MACARENA", "ASEREJÉ", "DESPACITO", "EL TAMBORILERO", "LOS PECES EN EL RÍO",
+        "CAMPANA SOBRE CAMPANA", "NOCHE DE PAZ", "LA BAMBA", "LA CUCARACHA", "CINCO LOBITOS", "EL PATIO DE MI CASA", "SOY UNA TAZA",
+        "EL BARQUITO CHIQUITITO", "EL HIMNO DE LA ALEGRÍA", "LA PANTERA ROSA (TEMA)", "MISIÓN IMPOSIBLE (TEMA)",
+        "LA GUERRA DE LAS GALAXIAS (TEMA)", "HARRY POTTER (TEMA)", "PIRATAS DEL CARIBE (TEMA)", "EL CICLO SIN FIN (EL REY LEÓN)",
+        "SUÉLTALO (FROZEN)", "BAJO EL MAR (LA SIRENITA)", "CAZAFANTASMAS (TEMA)", "TIBURÓN (TEMA)", "INDIANA JONES (TEMA)",
+        "LOS SIMPSON (SINTONÍA)", "SUPER MARIO (MÚSICA)", "TETRIS (MÚSICA)", "PAQUITO EL CHOCOLATERO", "VIVIR ASÍ ES MORIR DE AMOR",
+        "MEDITERRÁNEO", "LA BICICLETA", "BAILA MORENA", "WAKA WAKA", "LA GOZADERA", "QUE VIVA ESPAÑA", "EL BAILE DEL GORILA",
+        "HAKUNA MATATA", "FELIZ NAVIDAD", "LA MARCHA RADETZKY", "EL LAGO DE LOS CISNES", "LA PRIMAVERA (VIVALDI)", "LIBRE",
+        "UN BESO Y UNA FLOR", "SOY UN TRUHÁN SOY UN SEÑOR", "LA VACA LECHERA", "AL CORRO DE LA PATATA", "LOS POLLITOS DICEN",
+        "EL COCHERITO LERÉ", "EL GATO QUE ESTÁ TRISTE Y AZUL", "BÉSAME MUCHO", "CIELITO LINDO", "LA RAJA DE TU FALDA"];
+    const SILABAS = ["LA-LA-LA", "TA-TA-TA", "MMM-MMM", "NA-NA-NA", "PA-PA-PA", "DUBI-DÚ", "PI-PO-PI", "BOM-BOM", "TURU-RÚ"];
+    const TABU = [["PLAYA", "MAR", "ARENA", "SOL"], ["PIZZA", "QUESO", "MASA", "ITALIA"], ["COLEGIO", "CLASE", "PROFESOR", "NIÑOS"],
+        ["NAVIDAD", "REGALOS", "PAPÁ NOEL", "DICIEMBRE"], ["CUMPLEAÑOS", "TARTA", "VELAS", "AÑOS"], ["HOSPITAL", "MÉDICO", "ENFERMO", "CAMA"],
+        ["AVIÓN", "VOLAR", "AEROPUERTO", "PILOTO"], ["PERRO", "LADRAR", "MASCOTA", "HUESO"], ["FÚTBOL", "BALÓN", "GOL", "PORTERÍA"],
+        ["DENTISTA", "DIENTES", "BOCA", "CARIES"], ["PAELLA", "ARROZ", "VALENCIA", "DOMINGO"], ["BIBLIOTECA", "LIBROS", "LEER", "SILENCIO"],
+        ["SUPERMERCADO", "COMPRA", "CARRO", "CAJA"], ["PARAGUAS", "LLUVIA", "AGUA", "ABRIR"], ["HELADO", "FRÍO", "VERANO", "CUCURUCHO"],
+        ["PISCINA", "AGUA", "NADAR", "BAÑADOR"], ["TELÉFONO MÓVIL", "LLAMAR", "PANTALLA", "MENSAJE"], ["CINE", "PELÍCULA", "PALOMITAS", "PANTALLA"],
+        ["ZOO", "ANIMALES", "JAULA", "LEÓN"], ["BICICLETA", "PEDALES", "RUEDAS", "MONTAR"], ["RELOJ", "HORA", "TIEMPO", "MUÑECA"],
+        ["ESPEJO", "REFLEJO", "MIRAR", "CRISTAL"], ["NIEVE", "FRÍO", "BLANCO", "INVIERNO"], ["DINOSAURIO", "EXTINTO", "REX", "JURÁSICO"],
+        ["PIRATA", "BARCO", "TESORO", "PARCHE"], ["BOMBERO", "FUEGO", "MANGUERA", "CAMIÓN"], ["CASTILLO", "REY", "PRINCESA", "TORRE"],
+        ["ARCO IRIS", "COLORES", "LLUVIA", "CIELO"], ["PALOMITAS", "MAÍZ", "CINE", "MICROONDAS"], ["VACACIONES", "VIAJE", "VERANO", "DESCANSAR"],
+        ["ABUELA", "MADRE", "MAYOR", "NIETOS"], ["LAVADORA", "ROPA", "LAVAR", "AGUA"], ["SOFÁ", "SENTARSE", "SALÓN", "COJÍN"],
+        ["CARNAVAL", "DISFRAZ", "FIESTA", "MÁSCARA"], ["HUEVO", "GALLINA", "YEMA", "TORTILLA"], ["LUNA", "NOCHE", "CIELO", "ESTRELLAS"],
+        ["VOLCÁN", "LAVA", "FUEGO", "MONTAÑA"], ["TIBURÓN", "MAR", "DIENTES", "PEZ"], ["PIJAMA", "DORMIR", "CAMA", "NOCHE"],
+        ["MAGO", "MAGIA", "VARITA", "CONEJO"], ["ROBOT", "MÁQUINA", "METAL", "PILAS"], ["FANTASMA", "SÁBANA", "MIEDO", "CASTILLO"],
+        ["SEMÁFORO", "ROJO", "VERDE", "COCHES"], ["GAFAS", "VER", "OJOS", "CRISTALES"], ["MOCHILA", "ESPALDA", "COLEGIO", "LLEVAR"],
+        ["CHURROS", "CHOCOLATE", "DESAYUNO", "AZÚCAR"], ["TORTILLA", "PATATA", "HUEVO", "SARTÉN"], ["ASTRONAUTA", "ESPACIO", "LUNA", "COHETE"],
+        ["CARTERO", "CARTAS", "BUZÓN", "CORREOS"], ["PELUQUERÍA", "PELO", "CORTAR", "TIJERAS"], ["NARANJA", "FRUTA", "ZUMO", "COLOR"],
+        ["CAMPING", "TIENDA", "ACAMPAR", "MONTAÑA"], ["MÚSICA", "CANCIÓN", "ESCUCHAR", "INSTRUMENTO"], ["TREN", "VÍAS", "ESTACIÓN", "VAGÓN"],
+        ["ABEJA", "MIEL", "PICAR", "FLORES"], ["GLOBO", "AIRE", "INFLAR", "FIESTA"], ["DUCHA", "AGUA", "JABÓN", "BAÑO"],
+        ["REYES MAGOS", "REGALOS", "CAMELLOS", "ENERO"], ["FERIA", "NORIA", "ATRACCIONES", "ALGODÓN"], ["OVEJA", "LANA", "BEE", "PASTOR"]];
+    const ENLAZADAS = ["ANIMALES DE GRANJA", "FRUTAS", "MARCAS DE COCHES", "PAÍSES DE EUROPA", "COLORES", "PROFESIONES",
+        "COSAS DE LA COCINA", "DEPORTES", "INSTRUMENTOS MUSICALES", "NOMBRES DE PERSONA QUE EMPIECEN POR M", "PELÍCULAS DE DIBUJOS",
+        "CIUDADES DE ESPAÑA", "PARTES DEL CUERPO", "PRENDAS DE ROPA", "COSAS QUE HAY EN UNA PLAYA", "PERSONAJES DE CUENTOS",
+        "POSTRES", "VERDURAS", "ANIMALES DEL MAR", "COSAS DE COLOR ROJO", "PALABRAS QUE RIMEN CON «-ÓN»", "PALABRAS QUE EMPIECEN POR P",
+        "JUGUETES", "MEDIOS DE TRANSPORTE", "ASIGNATURAS DEL COLE", "SUPERHÉROES", "CANTANTES ESPAÑOLES", "PLATOS TÍPICOS DE ESPAÑA",
+        "MUEBLES", "INSECTOS", "ÁRBOLES Y PLANTAS", "COSAS QUE SE ENCHUFAN", "COSAS REDONDAS", "ANIMALES CON ALAS",
+        "DEPORTES CON PELOTA", "COSAS QUE HAY EN UN COLEGIO", "PALABRAS QUE ACABEN EN «-ITO»", "ANIMALES DE LA SELVA",
+        "COSAS QUE SE LLEVAN A UN CAMPING", "OBJETOS DEL CUARTO DE BAÑO", "PALABRAS QUE EMPIECEN POR C", "COSAS FRÍAS",
+        "PERSONAJES DE DISNEY", "RÍOS DE ESPAÑA", "COMIDAS CON HUEVO", "COSAS QUE VUELAN", "HERRAMIENTAS", "FLORES",
+        "PALABRAS DE TRES LETRAS", "COSAS QUE HAY EN UN PARQUE", "ANIMALES QUE EMPIECEN POR G", "SABORES DE HELADO"];
+    const QUIEN = ["LEO MESSI", "SHREK", "MICKEY MOUSE", "BATMAN", "SPIDER-MAN", "CAPERUCITA ROJA", "PAPÁ NOEL", "MELCHOR (REY MAGO)",
+        "DON QUIJOTE", "CRISTÓBAL COLÓN", "ALBERT EINSTEIN", "CLEOPATRA", "NAPOLEÓN", "PABLO PICASSO", "RAFA NADAL", "PAU GASOL",
+        "ROSALÍA", "PINOCHO", "PETER PAN", "BLANCANIEVES", "CENICIENTA", "HARRY POTTER", "SUPERMAN", "BOB ESPONJA", "ELSA (FROZEN)",
+        "BUZZ LIGHTYEAR", "WOODY (TOY STORY)", "NEMO", "SIMBA", "TARZÁN", "ALADDÍN", "PEPPA PIG", "MARIO BROS", "SONIC",
+        "EL RATONCITO PÉREZ", "SHERLOCK HOLMES", "ROBIN HOOD", "CRISTIANO RONALDO", "ALEXIA PUTELLAS", "FERNANDO ALONSO",
+        "CARLOS ALCARAZ", "MOWGLI", "DUMBO", "LA BELLA DURMIENTE", "GARFIELD", "SNOOPY", "PIKACHU", "TINTÍN", "ASTÉRIX",
+        "MORTADELO", "LUCKY LUKE", "HEIDI", "MARCO", "DORA LA EXPLORADORA", "OLAF (FROZEN)", "MINION", "YODA", "DARTH VADER"];
+    function ingenio() {
+        const t = rnd([1, 1, 2, 2, 3, 3, 4]);
+        if (t === 1) {
+            const c = rnd(CANCIONES), s = rnd(SILABAS);
+            return { key: "I:T:" + c + "|" + s, target: "CANCIÓN: " + c, clue: "TARAREO MUSICAL", time: 45,
+                text: `🧠 Tararea la canción secreta usando ÚNICAMENTE la sílaba «${s}». Nada de letra ni palabras. Tu equipo debe adivinar qué canción es.`,
+                hint: `Empieza por «${c[0]}».`, materials: "Ninguno" };
+        }
+        if (t === 2) {
+            const [w, ...f] = rnd(TABU);
+            return { key: "I:B:" + w, target: `TABÚ: ${w} (prohibido decir: ${f.join(", ")})`, clue: "TABÚ FAMILIAR", time: 45,
+                text: `🧠 Explica la palabra secreta a tu equipo SIN decirla y SIN decir las palabras prohibidas que verás en el secreto. Si dices una, la prueba se pierde.`,
+                hint: `Tiene ${w.replace(/\s/g, "").length} letras.`, materials: "Ninguno" };
+        }
+        if (t === 3) {
+            const c = rnd(ENLAZADAS), n = rnd([6, 8, 10]);
+            return { key: "I:E:" + c + "|" + n, target: `PALABRAS ENLAZADAS: ${c}`, clue: "CONTRARRELOJ ENCADENADO", time: 45,
+                text: `🧠 Por turnos, cada miembro del equipo dice un elemento de la categoría «${c}», sin repetir y en menos de 3 segundos. Hay que llegar a ${n} seguidos.`,
+                hint: `Vale cualquier respuesta razonable: el resto de equipos hace de jurado.`, materials: "Ninguno" };
+        }
+        const p = rnd(QUIEN);
+        return { key: "I:Q:" + p, target: `¿QUIÉN SOY?: ${p}`, clue: "¿QUIÉN SOY?", time: 75,
+            text: `🧠 Quien adivina NO mira el secreto. Sus compañeros lo leen y le escriben el nombre en un papel pegado en la frente. Solo puede hacer preguntas de SÍ o NO hasta adivinarlo.`,
+            hint: `Empieza por «${p[0]}».`, materials: "Papel y celo (o pósit)" };
+    }
+
+    // ---------------- PRUEBAS FÍSICAS ----------------
+    function fisica() {
+        const t = ri(1, 14);
+        switch (t) {
+            case 1: { const n = rnd([6, 10]); const extra = rnd(["", " y después desmóntala apilando todos los vasos en una sola torre", " usando solo una mano"]);
+                return { key: "F:1:" + n + extra, target: `PIRÁMIDE DE ${n} VASOS`, clue: "RETO DE CONSTRUCCIÓN", time: n === 6 ? 30 : 45, diagram: "cups",
+                    text: `⚡ Construye una pirámide de ${n} vasos de plástico (${n === 6 ? "3-2-1" : "4-3-2-1"})${extra}.`, hint: "Coloca la base bien alineada antes de subir.", materials: `${n} vasos de plástico` }; }
+            case 2: { const o = rnd(["una pelota de ping-pong", "una bola de papel", "un tapón de corcho", "una bolita de algodón"]);
+                return { key: "F:2:" + o, target: "SOPLA CON PAJITA", clue: "RETO DE SOPLADO", time: 45, diagram: "straw",
+                    text: `⚡ Lleva ${o} de un extremo de la mesa al otro soplando SOLO por una pajita. Si se cae de la mesa, vuelve a empezar.`, hint: "Sopla flojito y apunta a la parte de abajo.", materials: `Pajita y ${o}` }; }
+            case 3: { const o = rnd(["un limón", "un huevo duro", "una pelota de ping-pong", "una patata pequeña", "una mandarina"]); const c = rnd(["sujetando la cuchara con la boca", "con la mano no dominante", "con los brazos detrás de la espalda y la cuchara en la boca"]); const r = rnd(["una vuelta completa a la mesa", "ir y volver por el pasillo", "ida y vuelta hasta la puerta"]);
+                return { key: `F:3:${o}|${c}|${r}`, target: "CARRERA DE CUCHARA", clue: "RETO DE EQUILIBRIO", time: 45, diagram: "spoon",
+                    text: `⚡ Lleva ${o} en una cuchara ${c}: ${r}. Si se cae, vuelve a la salida.`, hint: "Camina despacio y mira al frente, no a la cuchara.", materials: `Una cuchara y ${o}` }; }
+            case 4: { const v = rnd(["hasta los hombros", "entero, de los pies a la cabeza (deja libre la cara)", "solo las piernas y los brazos"]);
+                return { key: "F:4:" + v, target: "MOMIA EXPRÉS", clue: "RETO EN EQUIPO", time: 60, diagram: "mummy",
+                    text: `⚡ Envolved a un compañero como una momia con un rollo de papel higiénico, ${v}. Si se rompe, se anuda y se sigue.`, hint: "Uno sujeta el rollo y otro gira alrededor.", materials: "Un rollo de papel higiénico" }; }
+            case 5: { const n = rnd([8, 10, 12, 15]); const o = rnd(["monedas", "galletas", "tapones", "dados", "piezas de construcción"]); const m = rnd(["", " con la mano no dominante", " con los ojos cerrados"]);
+                return { key: `F:5:${n}|${o}|${m}`, target: `TORRE DE ${n} ${o.toUpperCase()}`, clue: "RETO DE PULSO", time: 45, diagram: "stack",
+                    text: `⚡ Apila ${n} ${o}${m} formando una torre que aguante en pie 5 segundos.`, hint: "Coloca cada pieza bien centrada.", materials: `${n} ${o}` }; }
+            case 6: { const p = rnd(["solo con la cabeza", "solo con las rodillas", "soplando", "con un solo dedo", "solo con los codos"]); const s = rnd([20, 30, 40]);
+                return { key: `F:6:${p}|${s}`, target: "GLOBO EN EL AIRE", clue: "RETO DE HABILIDAD", time: s + 15, diagram: "balloon",
+                    text: `⚡ Mantén un globo en el aire ${p} durante ${s} segundos sin que toque el suelo.`, hint: "Toques suaves y hacia arriba.", materials: "Un globo inflado" }; }
+            case 7: { const o = rnd(["bolas de papel", "calcetines enrollados", "pelotas de ping-pong"]); const n = rnd([3, 4, 5]); const d = rnd([3, 4, 5]);
+                return { key: `F:7:${o}|${n}|${d}`, target: `ENCESTA ${n} ${o.toUpperCase()}`, clue: "RETO DE PUNTERÍA", time: 45, diagram: "basket",
+                    text: `⚡ Encesta ${n} ${o} en una papelera o cubo desde ${d} pasos de distancia. Cada miembro del equipo puede tirar por turnos.`, hint: "Lanza en parábola, no en línea recta.", materials: `${o} y una papelera` }; }
+            case 8: { const c = rnd(["con un libro en la cabeza", "con los ojos cerrados", "tocándote la nariz con la mano contraria", "con los brazos en cruz"]); const s = rnd([15, 20, 30]);
+                return { key: `F:8:${c}|${s}`, target: "PATA COJA", clue: "RETO DE EQUILIBRIO", time: s + 10, diagram: "balance",
+                    text: `⚡ Aguanta a la pata coja ${c} durante ${s} segundos. Si apoyas el otro pie, vuelve a empezar.`, hint: "Fija la mirada en un punto (si tienes los ojos abiertos).", materials: c.includes("libro") ? "Un libro" : "Ninguno" }; }
+            case 9: { const n = rnd([5, 6, 8]);
+                return { key: "F:9:" + n, target: `${n} PINZAS CON UNA MANO`, clue: "RETO DE DESTREZA", time: 40,
+                    text: `⚡ Engancha ${n} pinzas de la ropa en la camiseta de un compañero usando una sola mano.`, hint: "Sujeta la pinza con el pulgar y el índice.", materials: `${n} pinzas de la ropa` }; }
+            case 10: return { key: "F:10", target: "GALLETA EN LA FRENTE", clue: "RETO SIN MANOS", time: 60,
+                text: "⚡ Coloca una galleta en la frente y llévala hasta la boca moviendo solo la cara, sin usar las manos.", hint: "Arruga la frente y mueve las cejas.", materials: "Una galleta" };
+            case 11: { const n = rnd([5, 8, 10]);
+                return { key: "F:11:" + n, target: `${n} CLIPS CON LÁPICES`, clue: "RETO DE PRECISIÓN", time: 45,
+                    text: `⚡ Pasa ${n} clips (o garbanzos) de un vaso a otro usando dos lápices como palillos chinos.`, hint: "Sujeta los lápices cerca de la punta.", materials: `${n} clips y dos lápices` }; }
+            case 12: { const n = rnd([2, 3]);
+                return { key: "F:12:" + n, target: `DOBLAR ${n} CAMISETAS`, clue: "RETO DOMÉSTICO", time: 45,
+                    text: `⚡ Dobla ${n} camisetas de forma perfecta, como en una tienda. El resto de equipos decide si están bien dobladas.`, hint: "Primero las mangas hacia dentro, luego a lo largo.", materials: `${n} camisetas` }; }
+            case 13: { const r = rnd(["ida y vuelta hasta la puerta", "una vuelta a la mesa"]);
+                return { key: "F:13:" + r, target: "CAMARERO SIN DERRAMAR", clue: "RETO DE PULSO", time: 45,
+                    text: `⚡ Lleva un vaso de plástico con agua sobre una bandeja o un plato, con una sola mano: ${r}, sin derramar ni una gota.`, hint: "Pasos cortos y la bandeja a la altura del pecho.", materials: "Bandeja o plato y vaso con agua" }; }
+            default: { const n = rnd([5, 8, 10]);
+                return { key: "F:14:" + n, target: `EMPAREJA ${n} PARES DE CALCETINES`, clue: "RETO DE RAPIDEZ", time: 40,
+                    text: `⚡ Mezclad ${n} pares de calcetines en un montón y emparejadlos todos antes de que acabe el tiempo.`, hint: "Separa primero por colores.", materials: `${n} pares de calcetines` }; }
+        }
+    }
+
+    // ---------------- DUELO DIRECTO ----------------
+    const TRABALENGUAS = ["TRES TRISTES TIGRES TRAGABAN TRIGO EN UN TRIGAL", "PABLITO CLAVÓ UN CLAVITO, ¿QUÉ CLAVITO CLAVÓ PABLITO?",
+        "EL PERRO DE SAN ROQUE NO TIENE RABO PORQUE RAMÓN RAMÍREZ SE LO HA ROBADO", "COMO POCO COCO COMO, POCO COCO COMPRO",
+        "EL CIELO ESTÁ ENLADRILLADO, ¿QUIÉN LO DESENLADRILLARÁ?", "PEPE PECAS PICA PAPAS CON UN PICO",
+        "ERRE CON ERRE CIGARRO, ERRE CON ERRE BARRIL", "CUANDO CUENTES CUENTOS, CUENTA CUÁNTOS CUENTOS CUENTAS",
+        "PANCHA PLANCHA CON CUATRO PLANCHAS", "MI MAMÁ ME MIMA MUCHO"];
+    function duelo() {
+        const t = ri(1, 9);
+        switch (t) {
+            case 1: return { key: "D:1", target: "MIRADAS DE ACERO", clue: "DUELO DE AGUANTE", time: 60,
+                text: "💥 Un representante de cada equipo, cara a cara. El primero que parpadee, se ría o aparte la mirada queda eliminado. Gana el último que aguante.", hint: "Mira al entrecejo del rival.", materials: "Ninguno" };
+            case 2: { const n = rnd([3, 5, 7]); return { key: "D:2:" + n, target: "PIEDRA, PAPEL O TIJERA", clue: "DUELO CLÁSICO", time: 60,
+                text: `💥 Piedra, papel o tijera al mejor de ${n} entre representantes de cada equipo (si sois más de dos equipos, por eliminatorias).`, hint: "La gente suele empezar con piedra.", materials: "Ninguno" }; }
+            case 3: { const c = rnd(ENLAZADAS); return { key: "D:3:" + c, target: `FLASH: ${c}`, clue: "DUELO DE VELOCIDAD", time: 45,
+                text: `💥 Un representante por equipo. El primero que golpee la mesa y diga 3 elementos de «${c}» sin equivocarse gana.`, hint: "Piensa en lo más fácil, no en lo más original.", materials: "Una mesa" }; }
+            case 4: { const n = rnd([3, 5]); return { key: "D:4:" + n, target: "LUCHA DE PULGARES", clue: "DUELO DE REFLEJOS", time: 60,
+                text: `💥 Lucha de pulgares al mejor de ${n}: gana quien atrape el pulgar del rival durante 3 segundos.`, hint: "Amaga antes de atacar.", materials: "Ninguno" }; }
+            case 5: return { key: "D:5", target: "PATA COJA CON OJOS CERRADOS", clue: "DUELO DE EQUILIBRIO", time: 90,
+                text: "💥 Todos los representantes a la pata coja con los ojos cerrados. Gana el último que no apoye el otro pie.", hint: "Brazos ligeramente abiertos.", materials: "Ninguno" };
+            case 6: {
+                const ops = []; const sol = [];
+                for (let i = 0; i < 5; i++) {
+                    const k = ri(1, 3); let a, b, q, r;
+                    if (k === 1) { a = ri(12, 60); b = ri(11, 40); q = `${a} + ${b}`; r = a + b; }
+                    else if (k === 2) { a = ri(30, 90); b = ri(5, a - 5); q = `${a} − ${b}`; r = a - b; }
+                    else { a = ri(3, 9); b = ri(3, 9); q = `${a} × ${b}`; r = a * b; }
+                    ops.push(q); sol.push(`${q} = ${r}`);
+                }
+                return { key: "D:6:" + ops.join(","), target: "SOLUCIONES: " + sol.join(" · "), clue: "CÁLCULO RELÁMPAGO", time: 60,
+                    text: `💥 Cálculo relámpago. Quien grite antes cada resultado gana la operación; gana el duelo quien consiga 3: ${ops.join("   |   ")}`, hint: "Las soluciones están en el secreto (para el árbitro).", materials: "Ninguno" };
+            }
+            case 7: { const tr = rnd(TRABALENGUAS); return { key: "D:7:" + tr, target: tr, clue: "DUELO DE TRABALENGUAS", time: 60,
+                text: `💥 Trabalenguas: gana quien lo diga antes 3 veces seguidas sin equivocarse: «${tr}»`, hint: "Primero despacio, luego más rápido.", materials: "Ninguno" }; }
+            case 8: return { key: "D:8", target: "PROHIBIDO REÍRSE", clue: "DUELO DE AGUANTE", time: 60,
+                text: "💥 Los representantes se sientan cara a cara y el resto de la familia intenta hacerles reír (sin tocarlos). Gana el último que aguante serio.", hint: "Piensa en algo aburrido.", materials: "Ninguno" };
+            default: { const l = rnd("BCDFGLMPRST".split("")); const c = rnd(["ANIMALES", "COMIDAS", "COSAS DE CASA", "NOMBRES DE PERSONA", "PAÍSES O CIUDADES", "CUALQUIER PALABRA"]);
+                return { key: "D:9:" + l + c, target: `PALABRAS CON ${l}: ${c}`, clue: "DUELO DE PALABRAS", time: 60,
+                    text: `💥 Por turnos, los representantes dicen ${c.toLowerCase()} que empiecen por «${l}». Pierde quien repita o tarde más de 3 segundos.`, hint: "Ten preparadas dos o tres de reserva.", materials: "Ninguno" }; }
+        }
+    }
+
+    const GEN = { mimic: mimica, art: arte, ingenuity: ingenio, skill: fisica, duel: duelo };
+    // hist: Map clave -> orden de uso
+    function generar(cat, hist) {
+        const g = GEN[cat] || ingenio;
+        let best = null, bestAge = Infinity;
+        for (let i = 0; i < 400; i++) {
+            const r = g(); r.cat = cat;
+            if (!hist.has(r.key)) return r;
+            const age = hist.get(r.key);
+            if (age < bestAge) { best = r; bestAge = age; }
+        }
+        return best;
+    }
+    return { generar, _gen: GEN };
+})();
+
+
+  </script>
+
+  <script>
+    window.IS_REMOTE = /[#&]sala=/.test(location.hash);
+    const SECRET_PASSWORD = "MONFETOYS";
+    const $id = (id) => document.getElementById(id);
+    const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const isVisible = (id) => { const el = $id(id); return !!el && !el.classList.contains("hidden"); };
+    function showFlex(id) { const el = $id(id); el.classList.remove("hidden"); el.classList.add("flex"); }
+    function hideFlex(id) { const el = $id(id); el.classList.add("hidden"); el.classList.remove("flex"); }
+
+    // ---------------- ACCESO ----------------
+    function handleLogin(event) {
+      event.preventDefault();
+      const input = $id("password-input");
+      if (input.value.trim().toUpperCase() === SECRET_PASSWORD) {
+        playSuccessSFX();
+        try { sessionStorage.setItem("gdf_ok", "1"); } catch (e) {}
+        const ls = $id("login-screen");
+        ls.classList.add("opacity-0", "pointer-events-none");
+        setTimeout(() => ls.style.display = "none", 500);
+        $id("cover-screen").classList.remove("hidden");
+      } else {
+        playFailSFX();
+        $id("login-error").classList.remove("hidden");
+        input.value = ""; input.focus();
+      }
+    }
+
+    // ---------------- SONIDOS ----------------
+    let audioCtx = null;
+    function initAudioContext() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+    function tone(freq, start, dur, vol, type) {
+      try {
+        initAudioContext(); if (!audioCtx) return;
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + start);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + start);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + start + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + start); osc.stop(audioCtx.currentTime + start + dur);
+      } catch (e) {}
+    }
+    function playClickSFX() { tone(700, 0, 0.05, 0.12, "sine"); }
+    function playDiceSFX() { tone(200 + Math.random() * 300, 0, 0.04, 0.1, "triangle"); }
+    function playSuccessSFX() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.09, 0.25, 0.2, "triangle")); }
+    function playFailSFX() { [300, 260, 220, 180].forEach((f, i) => tone(f, i * 0.1, 0.15, 0.15, "sawtooth")); }
+    function playTimerTickSFX() { tone(1000, 0, 0.03, 0.06, "sine"); }
+
+    // ---------------- MÚSICA ----------------
+    const bgMusic = $id("bg-music");
+    let isMusicMuted = false, fadeInterval = null;
+    const MUSIC_VOL = 0.35;
+    function fadeMusicVolume(target, ms = 800) {
+      if (!bgMusic) return;
+      clearInterval(fadeInterval);
+      const start = bgMusic.volume, steps = 20; let i = 0;
+      fadeInterval = setInterval(() => {
+        i++; bgMusic.volume = Math.max(0, Math.min(1, start + (target - start) * i / steps));
+        if (i >= steps) { clearInterval(fadeInterval); if (target === 0) bgMusic.pause(); updateMusicUI(); }
+      }, ms / steps);
+    }
+    function playMusic() {
+      if (!bgMusic || isMusicMuted || window.IS_REMOTE) return;
+      bgMusic.muted = false;
+      if (bgMusic.paused) { bgMusic.volume = 0; bgMusic.play().then(updateMusicUI).catch(() => {}); }
+      fadeMusicVolume(MUSIC_VOL, 800); updateMusicUI();
+    }
+    function toggleMusic() {
+      if (isMusicMuted || bgMusic.paused) { isMusicMuted = false; playMusic(); }
+      else { isMusicMuted = true; bgMusic.pause(); }
+      setTimeout(updateMusicUI, 100);
+    }
+    function updateMusicUI() {
+      const on = !isMusicMuted && !bgMusic.paused;
+      $id("music-icon").textContent = on ? "🔊" : "🔇";
+      $id("music-label").textContent = on ? "Música: ON" : "Música: OFF";
+    }
+
+    // ---------------- LOCUCIÓN ----------------
+    let isSpeaking = false;
+    function toggleCheerfulSpeech() {
+      if (!("speechSynthesis" in window)) return;
+      if (window.speechSynthesis.speaking) { stopCheerfulSpeech(); return; }
+      if (bgMusic && !bgMusic.paused) fadeMusicVolume(0.05, 300);
+      const u = new SpeechSynthesisUtterance(`¡Bienvenidos al Gran Desafío Familiar! Hay dos formas de jugar. En la victoria por puntos, lanzad el dado, superad las pruebas y sumad puntos: la partida termina cuando un equipo llega a la meta. En la colección de categorías no hay dado: elegid categoría en cada turno y sed los primeros en conseguir las cinco insignias. Si jugáis con móviles, quien actúa ve el reto secreto en su móvil. ¡Mucha suerte y a divertirse en familia!`);
+      u.lang = "es-ES"; u.pitch = 1.3; u.rate = 1.05;
+      const v = window.speechSynthesis.getVoices().find((x) => x.lang && x.lang.startsWith("es")); if (v) u.voice = v;
+      u.onstart = () => { isSpeaking = true; updateTTSUI(); };
+      u.onend = u.onerror = () => { isSpeaking = false; updateTTSUI(); if (!isMusicMuted && !bgMusic.paused) fadeMusicVolume(MUSIC_VOL, 500); };
+      window.speechSynthesis.speak(u);
+    }
+    function stopCheerfulSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      isSpeaking = false; updateTTSUI();
+      if (bgMusic && !isMusicMuted && !bgMusic.paused) fadeMusicVolume(MUSIC_VOL, 500);
+    }
+    function updateTTSUI() {
+      $id("tts-label").textContent = isSpeaking ? "Detener resumen" : "Escuchar resumen";
+      $id("tts-icon").textContent = isSpeaking ? "⏸️" : "🔊";
+      $id("tts-wave-indicator").classList.toggle("hidden", !isSpeaking);
+    }
+
+    // ---------------- PIZARRA ----------------
+    let canvas = null, ctx = null, isDrawing = false, strokeColor = "#f59e0b", isBlackboardFullscreen = false, boardInit = false;
+    function canvasXY(e) {
+      const r = canvas.getBoundingClientRect();
+      const p = (e.touches && e.touches.length) ? e.touches[0] : e;
+      return { x: (p.clientX - r.left) * (canvas.width / r.width), y: (p.clientY - r.top) * (canvas.height / r.height) };
+    }
+    function initBlackboard() {
+      canvas = $id("blackboard-canvas"); ctx = canvas.getContext("2d");
+      resizeBlackboard(true);
+      if (boardInit) return; boardInit = true;
+      const start = (e) => { const c = canvasXY(e); isDrawing = true; ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x + 0.1, c.y + 0.1); ctx.stroke(); e.preventDefault(); };
+      const move = (e) => { if (!isDrawing) return; const c = canvasXY(e); ctx.lineTo(c.x, c.y); ctx.stroke(); e.preventDefault(); };
+      const stop = () => { isDrawing = false; };
+      canvas.addEventListener("mousedown", start); canvas.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", stop); canvas.addEventListener("mouseleave", stop);
+      canvas.addEventListener("touchstart", start, { passive: false }); canvas.addEventListener("touchmove", move, { passive: false });
+      canvas.addEventListener("touchend", stop);
+    }
+    function applyPen() { if (ctx) { ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = strokeColor; } }
+    // Cambiar el tamaño del lienzo borra el dibujo: se copia y se vuelve a pintar
+    function resizeBlackboard(clear) {
+      if (!canvas) return;
+      const r = canvas.parentElement.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      let snap = null;
+      if (!clear && canvas.width && canvas.height) { snap = document.createElement("canvas"); snap.width = canvas.width; snap.height = canvas.height; snap.getContext("2d").drawImage(canvas, 0, 0); }
+      canvas.width = Math.round(r.width); canvas.height = Math.round(r.height);
+      if (snap) ctx.drawImage(snap, 0, 0, snap.width, snap.height, 0, 0, canvas.width, canvas.height);
+      applyPen();
+    }
+    window.addEventListener("resize", () => resizeBlackboard(false));
+    function setBlackboardColor(c) { strokeColor = c; applyPen(); }
+    function clearBlackboard() { if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    function enableBlackboardFullscreen() {
+      if (isBlackboardFullscreen) return;
+      const bb = $id("art-blackboard-container");
+      bb.classList.add("blackboard-fullscreen");
+      bb.appendChild($id("timer-bar-container")); bb.appendChild($id("resolution-buttons-grid"));
+      isBlackboardFullscreen = true; setTimeout(() => resizeBlackboard(false), 60);
+    }
+    function disableBlackboardFullscreen() {
+      if (!isBlackboardFullscreen) return;
+      const bb = $id("art-blackboard-container"), card = $id("challenge-card-wrapper");
+      bb.classList.remove("blackboard-fullscreen");
+      card.appendChild($id("timer-bar-container")); card.appendChild($id("resolution-buttons-grid"));
+      isBlackboardFullscreen = false; setTimeout(() => resizeBlackboard(false), 60);
+    }
+
+    // ---------------- DIAGRAMAS ----------------
+    const DIAGRAMS = {
+      cups: `<svg viewBox="0 0 200 120" class="w-full h-full max-h-40"><rect x="10" y="105" width="180" height="6" fill="#475569" rx="3"/><polygon points="30,105 35,80 55,80 60,105" fill="#f59e0b" stroke="#fbbf24" stroke-width="2"/><polygon points="70,105 75,80 95,80 100,105" fill="#f59e0b" stroke="#fbbf24" stroke-width="2"/><polygon points="110,105 115,80 135,80 140,105" fill="#f59e0b" stroke="#fbbf24" stroke-width="2"/><polygon points="150,105 155,80 175,80 180,105" fill="#f59e0b" stroke="#fbbf24" stroke-width="2"/><polygon points="50,80 55,55 75,55 80,80" fill="#10b981" stroke="#34d399" stroke-width="2"/><polygon points="90,80 95,55 115,55 120,80" fill="#10b981" stroke="#34d399" stroke-width="2"/><polygon points="130,80 135,55 155,55 160,80" fill="#10b981" stroke="#34d399" stroke-width="2"/><polygon points="70,55 75,30 95,30 100,55" fill="#06b6d4" stroke="#22d3ee" stroke-width="2"/><polygon points="110,55 115,30 135,30 140,55" fill="#06b6d4" stroke="#22d3ee" stroke-width="2"/><polygon points="90,30 95,5 115,5 120,30" fill="#ec4899" stroke="#f472b6" stroke-width="2"/></svg>`,
+      straw: `<svg viewBox="0 0 200 100" class="w-full h-full max-h-40"><rect x="10" y="85" width="180" height="5" fill="#64748b"/><line x1="25" y1="40" x2="65" y2="70" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/><circle cx="85" cy="75" r="10" fill="#ec4899" stroke="#fff" stroke-width="2"/><path d="M 60 62 Q 72 68 80 68" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="4,2"/><line x1="170" y1="50" x2="170" y2="85" stroke="#10b981" stroke-width="4" stroke-dasharray="3,3"/><text x="160" y="45" fill="#10b981" font-size="10">META</text></svg>`,
+      spoon: `<svg viewBox="0 0 200 100" class="w-full h-full max-h-40"><circle cx="40" cy="40" r="14" fill="#fed7aa"/><path d="M 52 44 L 110 50" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/><ellipse cx="120" cy="50" rx="14" ry="8" fill="#cbd5e1"/><ellipse cx="120" cy="42" rx="11" ry="9" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><path d="M 140 70 L 185 70" stroke="#34d399" stroke-width="3" stroke-dasharray="4,3"/><polygon points="185,70 177,65 177,75" fill="#34d399"/></svg>`,
+      mummy: `<svg viewBox="0 0 200 120" class="w-full h-full max-h-40"><circle cx="100" cy="25" r="12" fill="#fed7aa"/><rect x="88" y="40" width="24" height="60" fill="#fed7aa" rx="4"/><line x1="84" y1="48" x2="116" y2="52" stroke="#fff" stroke-width="6"/><line x1="84" y1="62" x2="116" y2="58" stroke="#fff" stroke-width="6"/><line x1="84" y1="76" x2="116" y2="80" stroke="#fff" stroke-width="6"/><line x1="84" y1="90" x2="116" y2="86" stroke="#fff" stroke-width="6"/><path d="M 55 60 Q 100 115 145 60" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="4,2"/></svg>`,
+      stack: `<svg viewBox="0 0 200 100" class="w-full h-full max-h-40"><rect x="20" y="88" width="160" height="5" fill="#64748b"/><rect x="78" y="76" width="44" height="12" rx="3" fill="#f59e0b"/><rect x="80" y="64" width="40" height="12" rx="3" fill="#10b981"/><rect x="82" y="52" width="36" height="12" rx="3" fill="#06b6d4"/><rect x="84" y="40" width="32" height="12" rx="3" fill="#ec4899"/><rect x="86" y="28" width="28" height="12" rx="3" fill="#a855f7"/><text x="130" y="35" fill="#fbbf24" font-size="10">5 s</text></svg>`,
+      balloon: `<svg viewBox="0 0 200 110" class="w-full h-full max-h-40"><ellipse cx="100" cy="30" rx="18" ry="22" fill="#ef4444"/><path d="M100 52 q-4 8 0 14" stroke="#fff" fill="none"/><circle cx="100" cy="85" r="9" fill="#fed7aa"/><path d="M100 78 L100 60" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3,3"/><rect x="20" y="104" width="160" height="4" fill="#64748b"/><text x="125" y="100" fill="#f87171" font-size="9">¡no toca el suelo!</text></svg>`,
+      basket: `<svg viewBox="0 0 200 100" class="w-full h-full max-h-40"><circle cx="30" cy="70" r="9" fill="#fed7aa"/><path d="M 40 60 Q 100 0 160 60" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="5,4"/><circle cx="100" cy="30" r="6" fill="#e2e8f0"/><path d="M 145 62 L 175 62 L 170 92 L 150 92 Z" fill="#334155" stroke="#94a3b8" stroke-width="2"/></svg>`,
+      balance: `<svg viewBox="0 0 200 120" class="w-full h-full max-h-40"><circle cx="100" cy="20" r="10" fill="#fed7aa"/><line x1="100" y1="30" x2="100" y2="70" stroke="#fed7aa" stroke-width="6"/><line x1="70" y1="45" x2="130" y2="45" stroke="#fed7aa" stroke-width="5"/><line x1="100" y1="70" x2="100" y2="110" stroke="#fed7aa" stroke-width="6"/><path d="M100 70 L120 85 L110 95" stroke="#fed7aa" stroke-width="6" fill="none"/><rect x="40" y="110" width="120" height="4" fill="#64748b"/></svg>`
+    };
+
+    // ---------------- ESTADO ----------------
+    const AVATAR_POOL = [
+      "https://lh3.googleusercontent.com/d/1OyCE3YvAZsMGllGYk9ogIAPiubpXloua",
+      "https://lh3.googleusercontent.com/d/1Jc9kd6dXdr9ceL1WjTjwzzk9B79wXRHt",
+      "https://lh3.googleusercontent.com/d/1GW0O32XSo4J36EZqqGxv-guiReW1bpDc",
+      "https://lh3.googleusercontent.com/d/1nOMG5Z9x_LfT7nZyffx2vTyfFv4akx64"
+    ];
+    const CATEGORIES = {
+      mimic: { key: "mimic", name: "Mímica y expresión", short: "Mímica", icon: "🎬", color: "bg-purple-600 border-purple-400 text-purple-100" },
+      art: { key: "art", name: "Creatividad y pizarra", short: "Arte", icon: "🎨", color: "bg-amber-600 border-amber-400 text-amber-100" },
+      ingenuity: { key: "ingenuity", name: "Ingenio y música", short: "Ingenio", icon: "🧠", color: "bg-blue-600 border-blue-400 text-blue-100" },
+      skill: { key: "skill", name: "Pruebas físicas", short: "Física", icon: "⚡", color: "bg-emerald-600 border-emerald-400 text-emerald-100" },
+      duel: { key: "duel", name: "Duelo directo", short: "Duelo", icon: "💥", color: "bg-rose-600 border-rose-400 text-rose-100" }
+    };
+    const CAT_KEYS = Object.keys(CATEGORIES);
+    const TOTAL_TILES = 24;
+    const boardTiles = (() => {
+      const seq = ["mimic", "art", "ingenuity", "skill", "duel"];
+      const t = [{ id: 0, type: "start", name: "Salida", icon: "🚀" }];
+      for (let i = 1; i < 23; i++) {
+        if (i === 11) t.push({ id: i, type: "star", name: "Estrella comodín", icon: "⭐" });
+        else if (i === 17) t.push({ id: i, type: "double", name: "Puntos dobles", icon: "🔥" });
+        else { const k = seq[(i - 1) % 5]; t.push({ id: i, type: k, name: CATEGORIES[k].short, icon: CATEGORIES[k].icon }); }
+      }
+      t.push({ id: 23, type: "finish", name: "META", icon: "👑" });
+      return t;
+    })();
+
+    function newTeam(id, name, avatar) {
+      return { id, name, avatar, score: 0, tile: 0, badges: { mimic: false, art: false, ingenuity: false, skill: false, duel: false }, powerups: { joker: 1, x2: 1, extraTime: 1 } };
+    }
+    let allTeamsPool = [newTeam(1, "Equipo Diego", AVATAR_POOL[0]), newTeam(2, "Equipo Noa", AVATAR_POOL[1]), newTeam(3, "Equipo Clara", AVATAR_POOL[2]), newTeam(4, "Equipo Mía", AVATAR_POOL[3])];
+    let selectedTeamCount = 4, gameMode = "points", playMode = "uno";
+    let activeTeams = [], currentTeamIndex = 0, gameStarted = false, gameOver = false, turnsPlayed = 0;
+    let isRolling = false, lastDice = 0;
+    let activeChallengeType = null, activeChallengeData = null, usedHintFlag = false, isDoublePoints = false, freeDouble = false, isSecretRevealed = false;
+    let timerInterval = null, currentTimerSeconds = 60, isTimerRunning = false;
+    let lastSummary = { heading: "", sub: "" };
+
+    // Historial de retos (las pruebas no se repiten mientras queden combinaciones)
+    let retoHist = [];
+    try { retoHist = JSON.parse(localStorage.getItem("gdf_hist_v3") || "[]"); if (!Array.isArray(retoHist)) retoHist = []; } catch (e) { retoHist = []; }
+    function nuevoReto(cat) {
+      const m = new Map(); retoHist.forEach((k, i) => m.set(k, i));
+      const r = RETOS.generar(cat, m);
+      retoHist.push(r.key); if (retoHist.length > 5000) retoHist = retoHist.slice(-5000);
+      try { localStorage.setItem("gdf_hist_v3", JSON.stringify(retoHist)); } catch (e) {}
+      return r;
+    }
+
+    // ---------------- CONFIGURACIÓN ----------------
+    function startFromCover() {
+      playClickSFX();
+      const cover = $id("cover-screen");
+      cover.classList.add("opacity-0", "pointer-events-none");
+      setTimeout(() => cover.style.display = "none", 500);
+      playMusic();
+      openSetupModal();
+    }
+    function setTeamCount(n) {
+      saveSetupNames();
+      selectedTeamCount = n;
+      [2, 3, 4].forEach((k) => {
+        $id(`btn-count-${k}`).className = "flex-1 py-3 rounded-xl font-black border text-xs md:text-sm transition " +
+          (k === n ? "bg-amber-500 text-slate-950 border-amber-300 shadow-md" : "bg-slate-800 text-slate-300 border-white/10 hover:bg-slate-700");
+      });
+      renderSetupTeamsList();
+    }
+    function saveSetupNames() {
+      for (let i = 0; i < 4; i++) { const inp = $id(`team-name-input-${i}`); if (inp && inp.value.trim()) allTeamsPool[i].name = inp.value.trim().slice(0, 30); }
+    }
+    function selectTeamAvatar(i, url) { saveSetupNames(); allTeamsPool[i].avatar = url; renderSetupTeamsList(); }
+    function renderSetupTeamsList() {
+      const cols = selectedTeamCount === 2 ? "grid-cols-1 sm:grid-cols-2" : selectedTeamCount === 3 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+      let html = `<div class="grid ${cols} gap-3 md:gap-4">`;
+      for (let i = 0; i < selectedTeamCount; i++) {
+        const t = allTeamsPool[i];
+        const opts = AVATAR_POOL.map((url, k) => `<button type="button" onclick="playClickSFX(); selectTeamAvatar(${i}, AVATAR_POOL[${k}]);" class="p-1 rounded-2xl border-2 transition ${t.avatar === url ? "border-amber-400 bg-amber-400/20 ring-2 ring-amber-400/60" : "border-transparent opacity-60 hover:opacity-100"}"><img src="${url}" class="w-8 h-8 md:w-9 md:h-9 avatar-circle" alt=""></button>`).join("");
+        html += `<div class="bg-slate-950/90 p-3 rounded-2xl border border-amber-400/50 shadow-xl flex flex-col items-center gap-2 text-center">
+          <div class="relative"><img src="${t.avatar}" class="w-16 h-16 md:w-20 md:h-20 avatar-circle border-4 border-amber-400 bg-slate-800" alt=""><span class="absolute -bottom-1 right-0 bg-amber-500 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-full">#${i + 1}</span></div>
+          <div class="w-full"><label class="block text-[10px] uppercase font-bold text-amber-300/80 mb-1">Nombre del equipo</label>
+          <input type="text" maxlength="30" id="team-name-input-${i}" value="${esc(t.name)}" class="bg-slate-800 text-white px-3 py-1 rounded-xl border border-slate-700 w-full text-center focus:outline-none focus:border-amber-400 font-black text-xs"></div>
+          <div class="w-full pt-1.5 border-t border-white/10 flex flex-col items-center gap-1"><span class="text-[9px] uppercase text-slate-400 font-bold">Personaje:</span><div class="flex items-center justify-center gap-1 flex-wrap">${opts}</div></div></div>`;
+      }
+      $id("setup-teams-list").innerHTML = html + "</div>";
+    }
+    function openSetupModal() {
+      document.getElementsByName("game-mode-option").forEach((r) => r.checked = r.value === gameMode);
+      document.getElementsByName("play-mode-option").forEach((r) => r.checked = r.value === playMode);
+      $id("setup-warning").classList.toggle("hidden", !(gameStarted && !gameOver));
+      setTeamCount(selectedTeamCount);
+      showFlex("setup-modal");
+    }
+    function closeSetupModal() { hideFlex("setup-modal"); }
+    function openRulesModal() { showFlex("rules-modal"); }
+    function closeRulesModal() { stopCheerfulSpeech(); hideFlex("rules-modal"); }
+
+    function saveSetup() {
+      saveSetupNames();
+      document.getElementsByName("game-mode-option").forEach((r) => { if (r.checked) gameMode = r.value; });
+      let pm = "uno"; document.getElementsByName("play-mode-option").forEach((r) => { if (r.checked) pm = r.value; });
+      closeSetupModal();
+      const prev = playMode; playMode = pm;
+      startNewGame();
+      if (pm === "red") openNetLobby(); else if (prev === "red") cancelNetLobby(true);
+    }
+    function startNewGame() {
+      activeTeams = allTeamsPool.slice(0, selectedTeamCount).map((t) => { const n = newTeam(t.id, t.name, t.avatar); return n; });
+      currentTeamIndex = 0; gameStarted = true; gameOver = false; turnsPlayed = 0; isRolling = false; lastDice = 0;
+      $id("board-container").classList.toggle("hidden", gameMode !== "points");
+      $id("categories-selector-container").classList.toggle("hidden", gameMode === "points");
+      renderAll();
+    }
+    function rematch() { closeVictory(); startNewGame(); }
+    function renderAll() { renderBoard(); renderCategoryButtons(); updateTurnUI(); }
+
+    // ---------------- TABLERO Y MARCADORES ----------------
+    function renderBoard() {
+      $id("board-grid").innerHTML = boardTiles.map((tile) => {
+        const tokens = activeTeams.filter((t) => t.tile === tile.id).map((t) => `<img src="${t.avatar}" class="w-5 h-5 md:w-6 md:h-6 avatar-circle border-2 border-white shadow-md -ml-1 inline-block" title="${esc(t.name)}" alt="">`).join("");
+        let bg = "bg-slate-900/90 border-slate-700/80";
+        if (tile.type === "start") bg = "bg-emerald-950/80 border-emerald-400";
+        else if (tile.type === "finish") bg = "bg-amber-950/90 border-amber-400 animate-pulse";
+        else if (tile.type === "star" || tile.type === "double") bg = "bg-purple-950/80 border-purple-400";
+        const cur = activeTeams[currentTeamIndex] && activeTeams[currentTeamIndex].tile === tile.id;
+        return `<div class="p-2 rounded-xl border-2 ${bg} ${cur ? "ring-2 ring-amber-300" : ""} flex flex-col items-center justify-between text-center min-h-[65px] md:min-h-[80px] shadow-md">
+          <span class="text-[10px] md:text-xs font-black text-amber-300/80">#${tile.id}</span><span class="text-lg md:text-2xl">${tile.icon}</span>
+          <span class="text-[9px] md:text-[11px] font-bold leading-tight text-slate-200">${tile.name}</span><div class="flex items-center justify-center mt-1 pl-1">${tokens}</div></div>`;
+      }).join("");
+    }
+    function renderCategoryButtons() {
+      const team = activeTeams[currentTeamIndex];
+      $id("categories-buttons-grid").innerHTML = Object.values(CATEGORIES).map((c) => {
+        const got = team && team.badges[c.key];
+        return `<button ${got || gameOver ? "disabled" : ""} onclick="playClickSFX(); startCollectionChallenge('${c.key}')" class="p-3 md:p-4 rounded-2xl ${c.color} border-2 font-black shadow-xl flex flex-col items-center justify-center gap-1.5 transition transform hover:scale-105 active:scale-95 disabled:opacity-30 disabled:hover:scale-100">
+          <span class="text-2xl md:text-3xl">${got ? "✅" : c.icon}</span><span class="text-xs md:text-sm text-center leading-tight">${c.name}</span></button>`;
+      }).join("");
+    }
+    function badgeIcons(team, small) {
+      return CAT_KEYS.map((k) => `<span class="px-1.5 py-0.5 rounded-lg text-xs ${team.badges[k] ? "bg-amber-400 text-slate-950 font-black shadow" : "bg-slate-800 text-slate-600 opacity-40"}" title="${CATEGORIES[k].short}">${CATEGORIES[k].icon}</span>`).join("");
+    }
+    function renderTeamsBar() {
+      $id("teams-bar").innerHTML = activeTeams.map((t, i) => {
+        const cur = i === currentTeamIndex && !gameOver;
+        const pw = t.powerups;
+        return `<div class="p-3 rounded-2xl bg-slate-950/90 border-2 ${cur ? "border-amber-400 ring-2 ring-amber-400/50 shadow-2xl" : "border-white/10 opacity-85"} transition flex items-center gap-3">
+          <img src="${t.avatar}" class="w-12 h-12 avatar-circle border-2 border-amber-400" alt="">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1"><h4 class="font-extrabold text-xs md:text-sm text-white truncate">${esc(t.name)}</h4><span class="text-xs font-black text-amber-300 shrink-0">${t.score} pts</span></div>
+            <div class="flex items-center gap-1 mt-1.5">${badgeIcons(t)}</div>
+            <div class="text-[10px] text-slate-400 mt-1">${gameMode === "points" ? `Casilla ${t.tile} · ` : ""}🃏${pw.joker} ⚡${pw.x2} ⏳${pw.extraTime}${netTeamPhones(i) ? ` · 📱${netTeamPhones(i)}` : ""}</div>
+          </div></div>`;
+      }).join("");
+    }
+    function updateTurnUI() {
+      const team = activeTeams[currentTeamIndex];
+      if (!team) return;
+      $id("current-team-avatar").src = team.avatar;
+      $id("current-team-name").textContent = team.name;
+      const ac = $id("turn-action-container");
+      if (gameOver) {
+        $id("current-team-status").textContent = "La partida ha terminado.";
+        ac.innerHTML = `<button onclick="playClickSFX(); showVictory();" class="px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black rounded-2xl shadow-xl">🏆 Ver campeón</button>`;
+      } else if (gameMode === "points") {
+        $id("current-team-status").textContent = `Posición: casilla ${team.tile} (${boardTiles[team.tile].name})${lastDice ? ` · último dado: ${lastDice}` : ""}`;
+        ac.innerHTML = `<button id="roll-dice-btn" onclick="rollDice()" class="px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm md:text-base rounded-2xl shadow-xl border border-amber-300 transition transform hover:scale-105 active:scale-95">🎲 LANZAR DADO</button>`;
+      } else {
+        $id("current-team-status").textContent = `Insignias: ${Object.values(team.badges).filter(Boolean).length}/5`;
+        ac.innerHTML = `<span class="text-xs font-bold text-amber-300 bg-amber-950/80 px-3 py-2 rounded-xl border border-amber-400/40">👇 Elegid una categoría abajo</span>`;
+      }
+      renderTeamsBar(); renderCategoryButtons(); renderBoard();
+    }
+
+    // ---------------- DADO Y CASILLAS ----------------
+    function anyModalOpen() { return ["challenge-modal", "big-scoreboard-modal", "victory-modal", "setup-modal", "net-lobby", "rules-modal"].some(isVisible); }
+    function rollDice() {
+      if (isRolling || gameOver || gameMode !== "points" || anyModalOpen() || !activeTeams.length) return;
+      isRolling = true;
+      const btn = $id("roll-dice-btn"); if (btn) { btn.disabled = true; btn.classList.add("dice-shake"); }
+      let rolls = 0;
+      const iv = setInterval(() => {
+        playDiceSFX();
+        if (btn) btn.innerHTML = `🎲 ${Math.floor(Math.random() * 6) + 1}`;
+        if (++rolls >= 12) {
+          clearInterval(iv);
+          const v = Math.floor(Math.random() * 6) + 1; lastDice = v;
+          if (btn) { btn.classList.remove("dice-shake"); btn.innerHTML = `🎲 ¡Ha salido un ${v}!`; }
+          setTimeout(() => { moveTeam(v); isRolling = false; }, 700);
+        }
+      }, 75);
+    }
+    function moveTeam(steps) {
+      const team = activeTeams[currentTeamIndex];
+      team.tile = Math.min(TOTAL_TILES - 1, team.tile + steps);
+      renderBoard(); renderTeamsBar();
+      $id("current-team-status").textContent = `Avanza ${steps} casilla${steps > 1 ? "s" : ""} → casilla ${team.tile} (${boardTiles[team.tile].name})`;
+      setTimeout(() => handleTileLanding(boardTiles[team.tile]), 600);
+    }
+    function handleTileLanding(tile) {
+      const team = activeTeams[currentTeamIndex];
+      if (tile.type === "finish") {
+        team.score += 5; gameOver = true; playSuccessSFX();
+        lastSummary = { heading: `🏁 ¡${team.name} llega a la META! +5`, sub: "¡La partida ha terminado! Gana el equipo con más puntos." };
+        openBigScoreboard(team.id);
+        return;
+      }
+      if (tile.type === "star") {
+        team.powerups.joker++;
+        openChallengeModal(CAT_KEYS[Math.floor(Math.random() * CAT_KEYS.length)], { note: "⭐ Estrella comodín: ¡ganáis un comodín extra!" });
+        return;
+      }
+      if (tile.type === "double") {
+        openChallengeModal(CAT_KEYS[Math.floor(Math.random() * CAT_KEYS.length)], { double: true, note: "🔥 Casilla de puntos dobles: ¡esta prueba vale el doble!" });
+        return;
+      }
+      openChallengeModal(tile.type);
+    }
+    function startCollectionChallenge(cat) {
+      const team = activeTeams[currentTeamIndex];
+      if (gameOver || !team || team.badges[cat] || anyModalOpen()) return;
+      openChallengeModal(cat);
+    }
+
+    // ---------------- PRUEBA ----------------
+    function openChallengeModal(type, opts) {
+      opts = opts || {};
+      activeChallengeType = type;
+      activeChallengeData = nuevoReto(type);
+      usedHintFlag = false; isDoublePoints = !!opts.double; freeDouble = !!opts.double; isSecretRevealed = false;
+      const team = activeTeams[currentTeamIndex], cat = CATEGORIES[type];
+      $id("mask-cat").textContent = `${cat.icon} ${cat.name}`;
+      $id("mask-team-title").textContent = `¡Turno de ${team.name}!`;
+      $id("mask-team-desc").innerHTML = (opts.note ? `<strong class="text-amber-300 block mb-2">${esc(opts.note)}</strong>` : "") + maskDescription(type);
+      $id("challenge-badge").textContent = `${cat.icon} ${cat.name}`;
+      fillChallenge();
+      $id("challenge-secret-mask").classList.remove("hidden");
+      showFlex("challenge-modal");
+    }
+    function maskDescription(type) {
+      const phones = playMode === "red" && netTeamPhones(currentTeamIndex) > 0;
+      if (type === "duel") return "Es un <strong>duelo</strong>: cada equipo elige a un representante. El secreto lo puede ver todo el mundo.";
+      if (type === "skill") return "Prueba física: podéis mirar el reto todos juntos.";
+      if (activeChallengeData && activeChallengeData.target.startsWith("¿QUIÉN SOY?")) return "En «¿Quién soy?», <strong>quien adivina NO puede mirar</strong>: el resto del equipo sí ve el secreto." + (phones ? " (También podéis verlo en el móvil.)" : "");
+      return phones ? "Quien actúa puede ver el secreto <strong>en su móvil</strong> («Ver el reto secreto»). Si no, que el resto del equipo <strong>se dé la vuelta</strong> mientras lo mira aquí."
+        : "El resto del equipo debe <strong>darse la vuelta o cerrar los ojos</strong>. Quien actúa pulsa «Ver el secreto», lo memoriza y lo oculta. Después, «Empezar prueba».";
+    }
+    function fillChallenge() {
+      const d = activeChallengeData;
+      $id("secret-target-text").textContent = d.target;
+      $id("secret-preview-box").classList.add("hidden");
+      $id("toggle-secret-btn").textContent = "👁️ VER EL SECRETO"; isSecretRevealed = false;
+      $id("challenge-desc").textContent = d.text;
+      $id("challenge-category-clue").textContent = `📌 ${d.clue}`;
+      $id("hint-text").textContent = d.hint || "";
+      $id("hint-container").classList.add("hidden");
+      $id("double-banner").classList.toggle("hidden", !isDoublePoints);
+      const art = activeChallengeType === "art" && d.modo === "pizarra";
+      const diagram = activeChallengeType === "skill" && d.diagram && DIAGRAMS[d.diagram];
+      disableBlackboardFullscreen();
+      $id("art-blackboard-container").classList.toggle("hidden", !art);
+      $id("physical-diagram-container").classList.toggle("hidden", !diagram);
+      $id("challenge-text-col").className = `${art || diagram ? "md:col-span-6" : "md:col-span-12"} flex flex-col justify-between gap-3 bg-slate-950/80 border border-white/10 rounded-2xl p-3 md:p-4`;
+      if (diagram) $id("svg-diagram-wrapper").innerHTML = DIAGRAMS[d.diagram];
+      if (art) setTimeout(() => { initBlackboard(); clearBlackboard(); }, 80);
+      if (d.materials && d.materials !== "Ninguno") { $id("materials-text").textContent = d.materials; $id("challenge-materials-hint").classList.remove("hidden"); }
+      else $id("challenge-materials-hint").classList.add("hidden");
+      stopTimer(); currentTimerSeconds = d.time || 60;
+      $id("timer-toggle-btn").innerHTML = "▶️ Iniciar";
+      updateTimerUI(); updatePowerupButtonsUI(); renderResolutionButtons();
+    }
+    function renderResolutionButtons() {
+      const g = $id("resolution-buttons-grid");
+      if (activeChallengeType === "duel") {
+        g.className = `grid gap-2 shrink-0 mt-2 z-20 grid-cols-2 ${activeTeams.length > 2 ? "sm:grid-cols-" + (activeTeams.length + 1) : "sm:grid-cols-3"}`;
+        g.innerHTML = activeTeams.map((t, i) => `<button onclick="resolveDuel(${i})" class="py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs md:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 active:scale-95"><img src="${t.avatar}" class="w-6 h-6 avatar-circle" alt="">🏆 Gana ${esc(t.name)}</button>`).join("") +
+          `<button onclick="resolveDuel(-1)" class="py-2.5 bg-slate-700 hover:bg-slate-600 text-white font-extrabold text-xs md:text-sm rounded-xl shadow-lg active:scale-95">🤝 Empate (0 pts)</button>`;
+      } else {
+        g.className = "grid grid-cols-2 sm:grid-cols-3 gap-2 shrink-0 mt-2 z-20";
+        g.innerHTML = `<button onclick="resolveChallenge('failed')" class="py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs md:text-sm rounded-xl shadow-lg active:scale-95">❌ Fallado (0 pts)</button>
+          <button id="hint-btn" onclick="useHint()" class="py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs md:text-sm rounded-xl shadow-lg active:scale-95 disabled:opacity-40">💡 Usar pista (−1 pt)</button>
+          <button onclick="resolveChallenge('success')" class="col-span-2 sm:col-span-1 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs md:text-sm rounded-xl shadow-lg active:scale-95">✅ ¡Superado! (+${pointsFor()} pts)</button>`;
+      }
+    }
+    function pointsFor() { let p = activeChallengeType === "duel" ? 3 : 2; if (isDoublePoints) p *= 2; return p; }
+    function toggleSecretPreview() {
+      playClickSFX();
+      isSecretRevealed = !isSecretRevealed;
+      $id("secret-preview-box").classList.toggle("hidden", !isSecretRevealed);
+      $id("toggle-secret-btn").textContent = isSecretRevealed ? "🙈 OCULTAR EL SECRETO" : "👁️ VER EL SECRETO";
+    }
+    function showSecretAgain() {
+      if (isTimerRunning) toggleChallengeTimer();
+      isSecretRevealed = false;
+      $id("secret-preview-box").classList.add("hidden");
+      $id("toggle-secret-btn").textContent = "👁️ VER EL SECRETO";
+      $id("challenge-secret-mask").classList.remove("hidden");
+    }
+    function startChallengeScreen() {
+      playClickSFX();
+      $id("challenge-secret-mask").classList.add("hidden");
+      isSecretRevealed = false; $id("secret-preview-box").classList.add("hidden");
+      if (activeChallengeType === "art") setTimeout(() => resizeBlackboard(false), 60);
+    }
+
+    // ---------------- AYUDAS ----------------
+    function pwBtn(el, enabled, label, onCls) {
+      el.disabled = !enabled; el.textContent = label;
+      el.className = "px-2.5 py-1 font-bold text-xs rounded-xl shadow border transition shrink-0 " + (enabled ? onCls : "bg-gray-700 text-gray-400 border-gray-600 opacity-50 cursor-not-allowed");
+    }
+    function updatePowerupButtonsUI() {
+      const t = activeTeams[currentTeamIndex]; if (!t) return;
+      pwBtn($id("btn-joker-change"), t.powerups.joker > 0, t.powerups.joker > 0 ? `🃏 Comodín (${t.powerups.joker})` : "🃏 Comodín (usado)", "bg-purple-600 hover:bg-purple-500 text-white border-purple-300");
+      const x2 = $id("btn-multiplier-x2");
+      if (freeDouble) pwBtn(x2, false, "🔥 x2 gratis (casilla)", "");
+      else if (isDoublePoints) pwBtn(x2, true, "⚡ Puntos x2: ACTIVADO", "bg-amber-500 text-slate-950 border-amber-300 animate-pulse");
+      else pwBtn(x2, t.powerups.x2 > 0, t.powerups.x2 > 0 ? `⚡ Puntos x2 (${t.powerups.x2})` : "⚡ Puntos x2 (usado)", "bg-slate-800 hover:bg-slate-700 text-amber-300 border-amber-400");
+      pwBtn($id("btn-extra-time"), t.powerups.extraTime > 0, t.powerups.extraTime > 0 ? `⏳ +15 s (${t.powerups.extraTime})` : "⏳ +15 s (usado)", "bg-blue-600 hover:bg-blue-500 text-white border-blue-300");
+      $id("double-banner").classList.toggle("hidden", !isDoublePoints);
+    }
+    function changeChallengeWithJoker() {
+      const t = activeTeams[currentTeamIndex];
+      if (t.powerups.joker <= 0) return;
+      playClickSFX(); t.powerups.joker--;
+      activeChallengeData = nuevoReto(activeChallengeType);
+      usedHintFlag = false;
+      fillChallenge();
+      $id("mask-team-desc").innerHTML = `<strong class="text-purple-300 block mb-2">🃏 Prueba cambiada con el comodín.</strong>` + maskDescription(activeChallengeType);
+      $id("challenge-secret-mask").classList.remove("hidden");
+      renderTeamsBar();
+    }
+    function toggleDoublePoints() {
+      const t = activeTeams[currentTeamIndex];
+      if (freeDouble) return;
+      if (!isDoublePoints && t.powerups.x2 <= 0) return;
+      playClickSFX();
+      if (!isDoublePoints) { isDoublePoints = true; t.powerups.x2--; } else { isDoublePoints = false; t.powerups.x2++; }
+      updatePowerupButtonsUI(); renderResolutionButtons(); renderTeamsBar();
+    }
+    function addExtraTime() {
+      const t = activeTeams[currentTeamIndex];
+      if (t.powerups.extraTime <= 0) return;
+      playClickSFX(); t.powerups.extraTime--; currentTimerSeconds += 15;
+      if (!isTimerRunning) $id("timer-toggle-btn").innerHTML = "▶️ Reanudar";
+      updatePowerupButtonsUI(); updateTimerUI(); renderTeamsBar();
+    }
+
+    // ---------------- CRONÓMETRO ----------------
+    function stopTimer() { clearInterval(timerInterval); timerInterval = null; isTimerRunning = false; }
+    function toggleChallengeTimer() {
+      playClickSFX();
+      const btn = $id("timer-toggle-btn");
+      if (isTimerRunning) {
+        stopTimer(); btn.innerHTML = "▶️ Reanudar";
+        if (activeChallengeType === "art") disableBlackboardFullscreen();
+        return;
+      }
+      if (currentTimerSeconds <= 0) currentTimerSeconds = activeChallengeData.time || 60;
+      isTimerRunning = true; btn.innerHTML = "⏸️ Pausar";
+      if (activeChallengeType === "art" && activeChallengeData.modo === "pizarra") enableBlackboardFullscreen();
+      timerInterval = setInterval(() => {
+        currentTimerSeconds--; playTimerTickSFX(); updateTimerUI();
+        if (currentTimerSeconds <= 0) {
+          stopTimer(); currentTimerSeconds = 0; updateTimerUI(); playFailSFX();
+          btn.innerHTML = "⏱️ ¡Tiempo!";
+          if (activeChallengeType === "art") disableBlackboardFullscreen();
+        }
+      }, 1000);
+    }
+    function resetChallengeTimer() {
+      stopTimer();
+      currentTimerSeconds = activeChallengeData ? activeChallengeData.time || 60 : 60;
+      if (activeChallengeType === "art") disableBlackboardFullscreen();
+      $id("timer-toggle-btn").innerHTML = "▶️ Iniciar";
+      updateTimerUI();
+    }
+    function updateTimerUI() {
+      const d = $id("timer-display");
+      d.textContent = `${Math.max(0, currentTimerSeconds)}s`;
+      d.className = "text-3xl md:text-5xl font-black tracking-wider font-mono " + (currentTimerSeconds <= 10 ? "text-rose-500 animate-pulse" : "text-amber-400");
+    }
+    function useHint() {
+      if (usedHintFlag) return;
+      playClickSFX(); usedHintFlag = true;
+      $id("hint-container").classList.remove("hidden");
+      const b = $id("hint-btn"); if (b) { b.disabled = true; b.textContent = "💡 Pista usada (−1)"; }
+    }
+
+    // ---------------- RESOLUCIÓN ----------------
+    function closeChallenge() { stopTimer(); disableBlackboardFullscreen(); hideFlex("challenge-modal"); }
+    function resolveChallenge(result) {
+      if (!isVisible("challenge-modal")) return;
+      closeChallenge();
+      const t = activeTeams[currentTeamIndex];
+      let gained = 0, penalty = usedHintFlag ? 1 : 0;
+      if (result === "success") {
+        playSuccessSFX(); gained = pointsFor();
+        t.badges[activeChallengeType] = true;
+      } else playFailSFX();
+      const before = t.score;
+      t.score = Math.max(0, t.score + gained - penalty);
+      const net = t.score - before;
+      turnsPlayed++;
+      if (result === "success") lastSummary = { heading: `🎉 ¡${t.name} ${net >= 0 ? "+" : ""}${net} pts!`, sub: `Prueba superada${isDoublePoints ? " con puntos dobles" : ""}${penalty ? " (pista: −1)" : ""}. ${gameMode === "collection" ? `Insignia de ${CATEGORIES[activeChallengeType].short} conseguida.` : ""}` };
+      else lastSummary = { heading: "❌ Prueba no superada", sub: penalty && before > 0 ? `${t.name} pierde 1 punto por la pista. ¡Ánimo en el siguiente turno!` : "¡Ánimo en el siguiente turno!" };
+      if (gameMode === "collection" && CAT_KEYS.every((k) => t.badges[k])) {
+        gameOver = true;
+        lastSummary = { heading: `👑 ¡${t.name} consigue las 5 insignias!`, sub: "¡La partida ha terminado!" };
+      }
+      openBigScoreboard(t.id);
+    }
+    function resolveDuel(winnerIdx) {
+      if (!isVisible("challenge-modal")) return;
+      closeChallenge(); turnsPlayed++;
+      if (winnerIdx < 0) { playFailSFX(); lastSummary = { heading: "🤝 ¡Empate en el duelo!", sub: "Nadie suma puntos esta vez." }; openBigScoreboard(-1); return; }
+      const w = activeTeams[winnerIdx];
+      let pts = 3; if (isDoublePoints && winnerIdx === currentTeamIndex) pts *= 2;
+      w.score += pts; w.badges.duel = true; playSuccessSFX();
+      lastSummary = { heading: `💥 ¡${w.name} gana el duelo! +${pts}`, sub: winnerIdx === currentTeamIndex ? "¡El equipo que tenía el turno se lleva el duelo!" : `Los puntos son para ${w.name}, aunque el turno era de ${activeTeams[currentTeamIndex].name}.` };
+      if (gameMode === "collection" && CAT_KEYS.every((k) => w.badges[k])) { gameOver = true; lastSummary = { heading: `👑 ¡${w.name} consigue las 5 insignias!`, sub: "¡La partida ha terminado!" }; }
+      openBigScoreboard(w.id);
+    }
+    function rankedTeams() { return activeTeams.map((t, i) => ({ t, i })).sort((a, b) => b.t.score - a.t.score || CAT_KEYS.filter((k) => b.t.badges[k]).length - CAT_KEYS.filter((k) => a.t.badges[k]).length || b.t.tile - a.t.tile); }
+    function openBigScoreboard(highlightId) {
+      $id("scoreboard-heading").textContent = lastSummary.heading;
+      $id("scoreboard-subtext").textContent = lastSummary.sub;
+      const medals = ["🥇 1º", "🥈 2º", "🥉 3º", "#4"];
+      $id("big-scoreboard-list").innerHTML = rankedTeams().map(({ t }, r) => `
+        <div class="p-3 md:p-4 rounded-2xl bg-slate-900 border-2 ${t.id === highlightId ? "border-amber-400 bg-amber-950/20" : "border-white/10"} flex items-center justify-between gap-4 shadow-xl">
+          <div class="flex items-center gap-3 min-w-0"><span class="text-base md:text-xl font-black text-amber-300 w-12 shrink-0">${medals[r]}</span>
+          <img src="${t.avatar}" class="w-10 h-10 md:w-14 md:h-14 avatar-circle border-2 border-amber-400" alt="">
+          <div class="min-w-0"><h4 class="font-extrabold text-sm md:text-lg text-white truncate">${esc(t.name)}</h4><div class="flex items-center gap-1 mt-1">${badgeIcons(t)}</div></div></div>
+          <div class="text-right shrink-0"><span class="text-xl md:text-3xl font-black text-amber-400">${t.score}</span><span class="text-xs text-slate-400 block font-bold">PUNTOS${gameMode === "points" ? ` · CASILLA ${t.tile}` : ""}</span></div>
+        </div>`).join("");
+      $id("scoreboard-continue-btn").innerHTML = gameOver ? "🏆 Ver al equipo campeón" : `Siguiente turno: ${esc(activeTeams[(currentTeamIndex + 1) % activeTeams.length].name)} ➡️`;
+      renderTeamsBar();
+      showFlex("big-scoreboard-modal");
+    }
+    function closeBigScoreboard() {
+      if (!isVisible("big-scoreboard-modal")) return;
+      hideFlex("big-scoreboard-modal");
+      if (gameOver) { updateTurnUI(); showVictory(); return; }
+      currentTeamIndex = (currentTeamIndex + 1) % activeTeams.length;
+      lastDice = 0;
+      updateTurnUI();
+    }
+    function showVictory() {
+      const r = rankedTeams();
+      const top = r[0].t.score;
+      const winners = gameMode === "collection" ? r.filter((x) => CAT_KEYS.every((k) => x.t.badges[k])) : r.filter((x) => x.t.score === top);
+      $id("victory-title").textContent = winners.length > 1 ? "¡EMPATE EN LO MÁS ALTO!" : `¡${winners[0].t.name.toUpperCase()} GANA!`;
+      $id("victory-sub").textContent = gameMode === "collection" ? "Primer equipo en reunir las 5 insignias." : `Con ${top} puntos tras ${turnsPlayed} pruebas.`;
+      const order = r.length >= 3 ? [r[1], r[0], r[2]].concat(r.slice(3)) : r.length === 2 ? [r[1], r[0]] : r;
+      $id("victory-podium").innerHTML = order.map((x) => {
+        const isW = winners.includes(x);
+        return `<div class="flex flex-col items-center gap-2 ${isW ? "scale-110" : "opacity-80"}">
+          <img src="${x.t.avatar}" class="${isW ? "w-24 h-24 md:w-32 md:h-32 border-4 border-amber-400" : "w-16 h-16 md:w-20 md:h-20 border-2 border-slate-500"} avatar-circle shadow-2xl" alt="">
+          <span class="font-black text-sm md:text-lg">${esc(x.t.name)}</span><span class="text-amber-300 font-black">${x.t.score} pts</span>
+          <div class="flex gap-0.5">${badgeIcons(x.t)}</div>
+          <div class="w-24 md:w-32 rounded-t-xl ${isW ? "bg-amber-500 h-24" : "bg-slate-700 h-14"} flex items-start justify-center pt-2 font-black text-slate-950 text-2xl">${r.indexOf(x) + 1}º</div></div>`;
+      }).join("");
+      playSuccessSFX();
+      showFlex("victory-modal");
+    }
+    function closeVictory() { hideFlex("victory-modal"); }
+
+    // ===================== MODO CON MÓVILES (pantalla principal) =====================
+    let netTeams = [];  // número de móviles por equipo
+    function netTeamPhones(i) { return (playMode === "red" && netTeams[i]) || 0; }
+    async function openNetLobby() {
+      $id("net-error").classList.add("hidden");
+      showFlex("net-lobby"); $id("net-back").classList.remove("hidden"); $id("net-start").textContent = "¡Empezar! 🚀";
+      if (!window.RED || !window.RED.disponible()) { $id("net-error").textContent = "❌ El modo con móviles no está disponible (sin conexión con el servidor)."; $id("net-error").classList.remove("hidden"); return; }
+      $id("net-code").textContent = "· · ·";
+      try {
+        const code = await window.RED.crearSala(activeTeams.map((t) => ({ n: t.name, av: t.avatar })));
+        const link = location.href.split("#")[0] + "#sala=" + code;
+        $id("net-code").textContent = code; $id("net-link").textContent = link;
+        $id("net-qr").src = "https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=0&data=" + encodeURIComponent(link);
+        $id("net-badge-code").textContent = code; $id("net-badge").classList.remove("hidden");
+        renderNetTeams();
+      } catch (e) {
+        $id("net-error").textContent = "❌ No se pudo crear la sala: " + (e && e.message ? e.message : e) + ". Revisa las reglas de Firebase (desafio_salas).";
+        $id("net-error").classList.remove("hidden");
+      }
+    }
+    function showNetLobby(info) {
+      showFlex("net-lobby");
+      $id("net-back").classList.toggle("hidden", !!info);
+      $id("net-start").textContent = info ? "Volver al juego" : "¡Empezar! 🚀";
+      renderNetTeams();
+    }
+    function hideNetLobby() { hideFlex("net-lobby"); }
+    function cancelNetLobby(silent) {
+      hideNetLobby(); playMode = "uno"; netTeams = [];
+      $id("net-badge").classList.add("hidden");
+      if (window.RED) window.RED.cerrarSala();
+      if (!silent) renderTeamsBar();
+    }
+    function renderNetTeams() {
+      $id("net-teams").innerHTML = activeTeams.map((t, i) => {
+        const n = netTeams[i] || 0;
+        return `<div class="p-2 rounded-xl border-2 ${n ? "border-emerald-400 bg-emerald-950/50" : "border-slate-700 bg-slate-900"} flex items-center gap-2">
+          <img src="${t.avatar}" class="w-10 h-10 avatar-circle" alt=""><div class="min-w-0"><p class="font-black text-sm truncate">${esc(t.name)}</p>
+          <p class="text-[10px] font-bold ${n ? "text-emerald-300" : "text-slate-400"}">${n ? `📱 ${n} móvil${n > 1 ? "es" : ""}` : "⏳ Sin móviles"}</p></div></div>`;
+      }).join("");
+      const total = netTeams.reduce((a, b) => a + (b || 0), 0);
+      $id("net-badge-count").textContent = total;
+    }
+    window.onNetTeams = function (arr) { netTeams = arr; renderNetTeams(); renderTeamsBar(); };
+
+    // Lo que ven los móviles
+    window.buildNetView = function () {
+      if (!activeTeams.length) return null;
+      let pantalla = "tablero";
+      if (isVisible("victory-modal")) pantalla = "fin";
+      else if (isVisible("net-lobby") && !$id("net-back").classList.contains("hidden")) pantalla = "sala";
+      else if (isVisible("setup-modal")) pantalla = "espera";
+      else if (isVisible("big-scoreboard-modal")) pantalla = "marcador";
+      else if (isVisible("challenge-modal")) pantalla = "reto";
+      const d = activeChallengeData;
+      return {
+        pantalla, modo: gameMode, turno: currentTeamIndex, turnos: turnsPlayed, rodando: isRolling, dado: lastDice, fin: gameOver,
+        mascara: isVisible("challenge-secret-mask"),
+        reto: pantalla === "reto" && d ? { cat: activeChallengeType, clue: d.clue, target: d.target, text: d.text, x2: isDoublePoints } : null,
+        tiempo: pantalla === "reto" ? currentTimerSeconds : null,
+        resumen: pantalla === "marcador" ? lastSummary : null,
+        equipos: activeTeams.map((t) => ({ n: t.name, av: t.avatar, s: t.score, tile: t.tile, b: CAT_KEYS.filter((k) => t.badges[k]) }))
+      };
+    };
+    // Acciones desde los móviles (equipo = índice)
+    window.processNetAction = function (team, a) {
+      if (!a || !activeTeams.length) return;
+      const mine = team === currentTeamIndex;
+      switch (a.tipo) {
+        case "dado": if (mine) rollDice(); return;
+        case "categoria": if (mine && CATEGORIES[a.valor]) startCollectionChallenge(a.valor); return;
+        case "empezar": if (mine && isVisible("challenge-modal") && isVisible("challenge-secret-mask")) startChallengeScreen(); return;
+        case "continuar": if (isVisible("big-scoreboard-modal") && a.valor === "marcador:" + turnsPlayed) closeBigScoreboard(); return;
+      }
+    };
+
+    // ---------------- INICIO ----------------
+    window.addEventListener("load", () => {
+      if (window.IS_REMOTE) return;
+      try { if (sessionStorage.getItem("gdf_ok") === "1") { $id("login-screen").style.display = "none"; $id("cover-screen").classList.remove("hidden"); } } catch (e) {}
+      updateMusicUI();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { if (isVisible("rules-modal")) closeRulesModal(); }
+    });
+  </script>
+
+  <!-- ===================== MODO CON MÓVILES (Firebase · monfe-memory) ===================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBCRIGwHZ-ra6z8WDJuWNUkRwvjLYkPc9I",
+  authDomain: "monfe-memory.firebaseapp.com",
+  databaseURL: "https://monfe-memory-default-rtdb.firebaseio.com",
+  projectId: "monfe-memory",
+  storageBucket: "monfe-memory.firebasestorage.app",
+  messagingSenderId: "971908611548",
+  appId: "1:971908611548:web:a70d3296f9b40c0f072319"
+};
+    const COL = "desafio_salas";
+    let db = null, uid = null, readyP = null;
+    function init() {
+      if (readyP) return readyP;
+      if (!FIREBASE_CONFIG) { readyP = Promise.reject(new Error("falta la configuración de Firebase")); readyP.catch(() => {}); return readyP; }
+      const app = initializeApp(FIREBASE_CONFIG); const auth = getAuth(app); db = getFirestore(app);
+      readyP = new Promise((res, rej) => {
+        const to = setTimeout(() => rej(new Error("tiempo de conexión agotado")), 15000);
+        onAuthStateChanged(auth, (u) => { if (u) { uid = u.uid; clearTimeout(to); res(u); } });
+        signInAnonymously(auth).catch((e) => { clearTimeout(to); rej(new Error(e.message || e)); });
+      });
+      return readyP;
+    }
+    const roomRef = (c) => doc(db, COL, c);
+    const teamRef = (c, i) => doc(db, COL, `${c}-e${i}`);
+    const genCode = () => Array.from({ length: 5 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
+    const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    // ---------- Pantalla principal ----------
+    const H = { code: null, unsubs: [], lastSeq: [0, 0, 0, 0], base: [false, false, false, false], seen: [{}, {}, {}, {}], lastView: "", writing: false, timer: null, tick: null };
+    function phonesCount() {
+      const now = Date.now();
+      return [0, 1, 2, 3].map((i) => Object.values(H.seen[i]).filter((t) => now - t < 40000).length);
+    }
+    function stopHost() { H.unsubs.forEach((u) => { try { u(); } catch (e) {} }); H.unsubs = []; clearInterval(H.timer); clearInterval(H.tick); }
+    async function crearSala(equipos) {
+      await init(); stopHost();
+      let code = null;
+      try { code = sessionStorage.getItem("gdf_sala"); } catch (e) {}
+      if (code) { const d = await getDoc(roomRef(code)); if (!(d.exists() && d.data().host === uid)) code = null; }
+      for (let i = 0; i < 10 && !code; i++) { const c = genCode(); const d = await getDoc(roomRef(c)); if (!d.exists() || Date.now() - (d.data().creada || 0) > 6 * 3600 * 1000) code = c; }
+      if (!code) throw new Error("no se encontró un código libre");
+      await setDoc(roomRef(code), { host: uid, creada: Date.now(), equipos, vista: { pantalla: "sala" }, t: Date.now() });
+      try { sessionStorage.setItem("gdf_sala", code); } catch (e) {}
+      H.code = code; H.lastView = ""; H.base = [false, false, false, false]; H.seen = [{}, {}, {}, {}];
+      const lastPing = [{}, {}, {}, {}];
+      for (let i = 0; i < 4; i++) {
+        H.unsubs.push(onSnapshot(teamRef(code, i), (snap) => {
+          const d = snap.exists() ? snap.data() : null;
+          const phones = (d && d.phones) || {};
+          for (const [pid, ts] of Object.entries(phones)) { if (lastPing[i][pid] !== ts) { lastPing[i][pid] = ts; if (ts) H.seen[i][pid] = Date.now(); else delete H.seen[i][pid]; } }
+          const a = d && d.last;
+          if (!H.base[i]) { H.lastSeq[i] = a ? a.seq : 0; H.base[i] = true; }
+          else if (a && a.seq > H.lastSeq[i]) { H.lastSeq[i] = a.seq; try { window.processNetAction(i, a); } catch (e) { console.error(e); } }
+          window.onNetTeams && window.onNetTeams(phonesCount());
+        }));
+      }
+      H.tick = setInterval(() => window.onNetTeams && window.onNetTeams(phonesCount()), 5000);
+      H.timer = setInterval(publicar, 400);
+      return code;
+    }
+    async function publicar() {
+      if (!H.code || H.writing || !window.buildNetView) return;
+      let v; try { v = window.buildNetView(); } catch (e) { return; }
+      if (!v) return;
+      const s = JSON.stringify(v); if (s === H.lastView) return;
+      H.writing = true;
+      try { await updateDoc(roomRef(H.code), { vista: v, t: Date.now() }); H.lastView = s; } catch (e) { console.warn(e); } finally { H.writing = false; }
+    }
+    async function cerrarSala() {
+      const c = H.code; stopHost(); H.code = null;
+      try { sessionStorage.removeItem("gdf_sala"); } catch (e) {}
+      if (c) { try { await updateDoc(roomRef(c), { vista: { pantalla: "cerrada" } }); } catch (e) {} }
+    }
+    window.RED = { disponible: () => !!FIREBASE_CONFIG, crearSala, cerrarSala };
+
+    // ---------- Móvil ----------
+    const CATS = { mimic: ["🎬", "Mímica"], art: ["🎨", "Arte"], ingenuity: ["🧠", "Ingenio"], skill: ["⚡", "Física"], duel: ["💥", "Duelo"] };
+    const P = { code: "", team: -1, pid: "", room: undefined, cnt: 0, key: "", reveal: false, changedAt: 0, lastMine: false };
+    const $ = (id) => document.getElementById(id);
+    async function remoteStart(code) {
+      P.code = code;
+      $("host-app").style.display = "none"; $("remote-app").classList.remove("hidden");
+      document.body.classList.remove("p-2", "md:p-4");
+      try { P.pid = localStorage.getItem("gdf_pid") || ""; if (!P.pid) { P.pid = "m" + Math.random().toString(36).slice(2, 10); localStorage.setItem("gdf_pid", P.pid); } } catch (e) { P.pid = "m" + Math.random().toString(36).slice(2, 10); }
+      try { const t = parseInt(localStorage.getItem("gdf_team_" + code), 10); if (t >= 0 && t <= 3) P.team = t; } catch (e) {}
+      $("r-sub").textContent = "Sala " + code + " · conectando…";
+      try { await init(); } catch (e) { $("r-main").innerHTML = box(`❌ No se pudo conectar: ${esc(e.message)}`); return; }
+      onSnapshot(roomRef(code), (s) => { P.room = s.exists() ? s.data() : null; render(); }, () => { $("r-main").innerHTML = box("❌ Sin permiso para leer la sala. Revisa las reglas de Firebase."); });
+      const ping = () => { if (P.team >= 0) updateDoc(teamRef(code, P.team), { ["phones." + P.pid]: Date.now() }).catch(() => setDoc(teamRef(code, P.team), { phones: { [P.pid]: Date.now() } }, { merge: true }).catch(() => {})); };
+      setInterval(ping, 12000); ping();
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) ping(); });
+    }
+    const box = (h, cls) => `<div class="p-4 rounded-2xl ${cls || "bg-slate-900 border border-slate-700"} text-center">${h}</div>`;
+    async function elegir(i) {
+      try {
+        const ref = teamRef(P.code, i); const d = await getDoc(ref);
+        if (!d.exists()) await setDoc(ref, { phones: { [P.pid]: Date.now() }, last: null });
+        else await updateDoc(ref, { ["phones." + P.pid]: Date.now() });
+        if (P.team >= 0 && P.team !== i) { try { await updateDoc(teamRef(P.code, P.team), { ["phones." + P.pid]: 0 }); } catch (e) {} }
+        P.team = i; P.key = ""; try { localStorage.setItem("gdf_team_" + P.code, String(i)); } catch (e) {}
+        render();
+      } catch (e) { toast("No se pudo elegir equipo: " + e.message); }
+    }
+    async function salir() {
+      if (P.team >= 0) { try { await updateDoc(teamRef(P.code, P.team), { ["phones." + P.pid]: 0 }); } catch (e) {} }
+      P.team = -1; P.key = ""; try { localStorage.removeItem("gdf_team_" + P.code); } catch (e) {}
+      render();
+    }
+    async function enviar(tipo, valor) {
+      if (P.team < 0) return;
+      if (Date.now() - P.changedAt < 600) return; // evita dobles toques al cambiar de pantalla
+      const seq = Date.now() * 1000 + (++P.cnt % 1000);
+      try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+      try { await updateDoc(teamRef(P.code, P.team), { last: { seq, tipo, valor: valor === undefined ? null : valor, pid: P.pid }, ["phones." + P.pid]: Date.now() }); }
+      catch (e) { toast("No se ha podido enviar. Revisa la conexión."); }
+    }
+    function toast(t) { $("r-foot").innerHTML = `<span class="inline-block bg-amber-500 text-slate-950 font-bold px-3 py-1 rounded-full">${esc(t)}</span>`; clearTimeout(toast._t); toast._t = setTimeout(() => $("r-foot").textContent = "", 3500); }
+    function verSecreto() { P.reveal = !P.reveal; P.key = ""; render(); }
+    window.GNET = { elegir, salir, enviar, verSecreto };
+
+    function render() {
+      const room = P.room; if (room === undefined) return;
+      const main = $("r-main");
+      if (room === null) { main.innerHTML = box(`<p class="text-4xl mb-2">🔎</p><p class="font-bold">No existe la sala ${esc(P.code)}.</p><p class="text-sm text-slate-400 mt-1">Escanead de nuevo el QR de la pantalla principal.</p>`); return; }
+      const v = room.vista || { pantalla: "sala" }; const eqs = (v.equipos && v.equipos.length ? v.equipos : room.equipos) || [];
+      if (v.pantalla === "cerrada") { main.innerHTML = box("📺 La pantalla principal ha cerrado la sala."); $("r-scores").innerHTML = ""; return; }
+      if (P.team >= eqs.length) P.team = -1;
+      let key, html;
+      if (P.team < 0) {
+        $("r-me-av").classList.add("hidden"); $("r-sub").textContent = "Sala " + P.code + " · elige tu equipo"; $("r-scores").innerHTML = "";
+        key = "join" + eqs.map((e) => e.n).join("|");
+        html = `<div class="p-4 rounded-2xl bg-slate-900 border border-amber-400/50"><p class="font-black text-amber-300 text-xl text-center">¿De qué equipo eres?</p><p class="text-xs text-slate-400 text-center mb-3">Puede haber varios móviles en el mismo equipo.</p>
+          <div class="flex flex-col gap-2">${eqs.map((e, i) => `<button onclick="GNET.elegir(${i})" class="flex items-center gap-3 p-3 rounded-2xl border-2 border-amber-400 bg-slate-800 active:scale-95"><img src="${esc(e.av)}" class="w-14 h-14 avatar-circle" alt=""><span class="flex-1 text-left font-black text-lg">${esc(e.n)}</span><span class="text-amber-300 text-xs font-bold">ELEGIR ▶</span></button>`).join("")}</div></div>`;
+        if (key !== P.key) { main.innerHTML = html; P.key = key; P.changedAt = Date.now(); }
+        return;
+      }
+      const me = eqs[P.team];
+      $("r-me-av").src = me.av; $("r-me-av").classList.remove("hidden");
+      $("r-sub").innerHTML = `${esc(me.n)} · sala ${esc(P.code)} · <a href="#" onclick="GNET.salir();return false;" class="underline">cambiar</a>`;
+      const mine = v.turno === P.team, turnName = eqs[v.turno] ? eqs[v.turno].n : "";
+      const btn = "w-full py-4 rounded-2xl font-black text-lg shadow-lg active:scale-95 transition disabled:opacity-30";
+      if (v.pantalla === "sala" || v.pantalla === "espera") {
+        key = "sala"; html = box(`<p class="text-4xl mb-2">✅</p><p class="font-black text-xl text-emerald-300">¡Dentro, ${esc(me.n)}!</p><p class="text-sm text-slate-300 mt-2">Mirad la pantalla principal: la partida empieza enseguida.</p>`, "bg-emerald-950 border border-emerald-500");
+      } else if (v.pantalla === "fin") {
+        key = "fin"; html = box(`<p class="text-5xl mb-2">👑</p><p class="font-black text-xl text-amber-300">¡Fin de la partida!</p><p class="text-sm text-slate-300">Mirad la pantalla principal para ver al campeón.</p>`);
+      } else if (v.pantalla === "marcador") {
+        key = "marcador" + (v.resumen ? v.resumen.heading : "");
+        html = box(`<p class="font-black text-lg text-amber-300">${esc(v.resumen ? v.resumen.heading : "")}</p><p class="text-sm text-slate-300 my-2">${esc(v.resumen ? v.resumen.sub : "")}</p>
+          <button id="r-cont" class="${btn} bg-gradient-to-r from-emerald-500 to-teal-600 text-white">${v.fin ? "Ver campeón" : "Siguiente turno"} ➡️</button>`, "bg-slate-900 border-2 border-amber-400");
+      } else if (v.pantalla === "reto" && v.reto) {
+        const r = v.reto, c = CATS[r.cat] || ["🎯", ""];
+        const secretoPublico = r.cat === "duel" || r.cat === "skill";
+        if (mine || secretoPublico) {
+          key = "reto-mio" + r.target + P.reveal + v.mascara;
+          html = `<div class="p-4 rounded-2xl bg-slate-900 border-2 border-amber-400 flex flex-col gap-3"><p class="text-xs font-black uppercase tracking-widest text-amber-400">${c[0]} ${c[1]} · ${esc(r.clue)}</p>
+            ${mine ? `<p class="font-black text-lg">🎯 ¡Vuestro turno!</p>` : `<p class="font-black">Prueba de ${esc(turnName)}</p>`}
+            <p class="text-sm text-slate-200">${esc(r.text)}</p>${r.x2 ? `<p class="text-xs font-black bg-amber-400 text-slate-950 rounded-lg px-2 py-1 self-start">🔥 Vale el doble</p>` : ""}
+            ${secretoPublico ? `<div class="p-3 rounded-xl bg-slate-950 border border-amber-400/60"><p class="text-[10px] uppercase font-bold text-amber-400">Reto</p><p class="font-black text-amber-200 text-lg">${esc(r.target)}</p></div>`
+              : `<button onclick="GNET.verSecreto()" class="${btn} ${P.reveal ? "bg-slate-700 text-white" : "bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950"}">${P.reveal ? "🙈 Ocultar el secreto" : "👁️ Ver el reto secreto"}</button>
+                 <p class="text-[11px] text-slate-400 text-center">Solo quien actúa (en «¿Quién soy?», sus compañeros). ¡Que nadie más mire!</p>
+                 ${P.reveal ? `<div class="p-4 rounded-xl bg-slate-950 border-2 border-amber-400"><p class="text-[10px] uppercase font-bold text-amber-400">El secreto es</p><p class="font-black text-amber-200 text-2xl break-words">${esc(r.target)}</p></div>` : ""}`}
+            ${mine && v.mascara ? `<button onclick="GNET.enviar('empezar')" class="${btn} bg-emerald-500 text-slate-950">🚀 Empezar la prueba</button>` : ""}
+            <p id="r-time" class="text-center font-black text-3xl text-amber-400"></p>
+            <p class="text-[11px] text-slate-400 text-center">Al terminar, el resto decide en la pantalla principal si la prueba está superada.</p></div>`;
+        } else {
+          key = "reto-otro" + r.target;
+          html = box(`<p class="text-3xl mb-1">${c[0]}</p><p class="font-black">${esc(turnName)} está haciendo una prueba de ${c[1]}</p><p class="text-xs text-slate-400 mt-1">${esc(r.clue)}</p><p id="r-time" class="font-black text-3xl text-amber-400 mt-2"></p><p class="text-xs text-slate-400 mt-2">Si es vuestro turno de adivinar o de hacer de jurado, ¡atentos!</p>`);
+        }
+      } else if (mine && !v.fin) {
+        if (v.modo === "points") {
+          key = "dado" + v.rodando;
+          html = box(`<p class="font-black text-2xl text-amber-300 mb-2 animate-pulse">🎯 ¡Vuestro turno!</p><p class="text-sm text-slate-300 mb-3">Casilla actual: ${me.tile}</p>
+            <button onclick="GNET.enviar('dado')" ${v.rodando ? "disabled" : ""} class="${btn} bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-2xl py-6">🎲 ${v.rodando ? "Rodando…" : "LANZAR DADO"}</button>`, "bg-slate-900 border-2 border-amber-400");
+        } else {
+          key = "cats" + me.b.join(",");
+          html = `<div class="p-4 rounded-2xl bg-slate-900 border-2 border-amber-400"><p class="font-black text-2xl text-amber-300 mb-1 text-center animate-pulse">🎯 ¡Vuestro turno!</p><p class="text-sm text-slate-300 mb-3 text-center">Elegid categoría:</p>
+            <div class="grid grid-cols-2 gap-2">${Object.entries(CATS).map(([k, c]) => `<button onclick="GNET.enviar('categoria','${k}')" ${me.b.includes(k) ? "disabled" : ""} class="py-4 rounded-xl bg-slate-800 border-2 border-amber-400/60 font-black disabled:opacity-30">${me.b.includes(k) ? "✅" : c[0]} ${c[1]}</button>`).join("")}</div></div>`;
+        }
+      } else {
+        key = "espera" + v.turno + v.dado;
+        html = box(`<p class="text-3xl mb-1">⏳</p><p class="font-black">Turno de ${esc(turnName)}</p>${v.dado ? `<p class="text-sm text-slate-300 mt-1">Último dado: ${v.dado}</p>` : ""}`);
+      }
+      if (key !== P.key) { main.innerHTML = html; P.key = key; P.changedAt = Date.now(); if (mine && !P.lastMine) { try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (e) {} } P.lastMine = mine; }
+      if (!(v.pantalla === "reto")) P.reveal = false;
+      const rc = $("r-cont"); if (rc) rc.onclick = () => enviar("continuar", "marcador:" + (room.vista && room.vista.turnos != null ? room.vista.turnos : ""));
+      const rt = $("r-time"); if (rt) rt.textContent = v.tiempo != null ? `⏱ ${v.tiempo}s` : "";
+      $("r-scores").innerHTML = `<div class="grid grid-cols-2 gap-2">${eqs.map((e, i) => `<div class="p-2 rounded-xl text-center border ${i === v.turno ? "bg-amber-500 text-slate-950 border-amber-300" : "bg-slate-900 border-slate-800"}"><p class="text-[11px] font-black truncate">${i === P.team ? "⭐ " : ""}${esc(e.n)}</p><p class="font-black text-lg leading-tight">${e.s} pts</p><p class="text-[10px]">${(e.b || []).map((k) => CATS[k][0]).join("") || "—"}${v.modo === "points" ? ` · casilla ${e.tile}` : ""}</p></div>`).join("")}</div>`;
+    }
+
+    const mm = location.hash.match(/[#&]sala=([A-Za-z0-9]{4,8})/);
+    if (mm) remoteStart(mm[1].toUpperCase());
+    window.addEventListener("hashchange", () => { if (/[#&]sala=/.test(location.hash)) location.reload(); });
+  </script>
+</body>
+</html>

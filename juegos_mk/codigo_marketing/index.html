@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CÓDIGO SECRETO · MARKETING ARENA — FUNDAMENTOS DE MARKETING</title>
+<style>
+:root{
+ --red:#ff3158;--blue:#2f8cff;--gold:#ffd76a;--bg:#05070d;--panel:rgba(11,16,28,.88);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#05070d;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+button,input,select{font:inherit}
+button{border:0;cursor:pointer}
+#app{height:100%;min-height:100vh;position:relative;overflow:hidden;background:
+ radial-gradient(circle at 50% 15%,rgba(58,91,160,.18),transparent 35%),
+ radial-gradient(circle at 15% 85%,rgba(255,49,88,.10),transparent 35%),
+ radial-gradient(circle at 85% 85%,rgba(47,140,255,.10),transparent 35%),#05070d}
+
+/* ===== PORTADA INICIAL A PANTALLA COMPLETA ===== */
+#home{
+  padding:0!important;
+  min-height:100vh!important;
+  background-image:var(--cover-image);
+  background-size:contain;
+  background-position:center center;
+  background-repeat:no-repeat;
+  background-attachment:scroll;
+  background-color:#02030a;
+  background-color:#02030a;
+}
+#home::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(to top,rgba(0,0,0,.10),transparent 28%);
+}
+#home .panel{display:none!important}
+.coverStart{
+  position:absolute;
+  z-index:6;
+  left:50%;
+  bottom:6.5%;
+  transform:translateX(-50%);
+  width:min(390px,42vw);
+  height:min(92px,9vw);
+  min-height:58px;
+  border-radius:999px;
+  background:transparent;
+  border:0;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.coverStart:focus-visible{
+  outline:3px solid #fff;
+  outline-offset:6px;
+}
+.coverHint{
+  position:absolute;
+  z-index:6;
+  left:50%;
+  bottom:2.2%;
+  transform:translateX(-50%);
+  font-size:10px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.72);
+  text-shadow:0 2px 10px #000;
+  pointer-events:none;
+}
+.coverMenu{
+  position:absolute;
+  inset:0;
+  z-index:20;
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+  padding:0 18px 6vh;
+  background:rgba(2,4,12,.46);
+  backdrop-filter:blur(5px);
+}
+.coverMenu.show{display:flex;animation:coverMenuIn .28s ease-out}
+.coverMenuBox{
+  width:min(760px,94vw);
+  padding:22px;
+  border-radius:26px;
+  background:rgba(5,8,16,.92);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 25px 90px rgba(0,0,0,.6),0 0 60px rgba(80,140,255,.16);
+}
+.coverMenuTitle{
+  text-align:center;
+  font-weight:1000;
+  letter-spacing:.12em;
+  font-size:clamp(18px,3vw,30px);
+  margin-bottom:16px;
+}
+.coverMenu .row{margin:0}
+.coverMenu .btn{min-height:54px}
+.coverClose{
+  display:block;
+  margin:12px auto 0;
+  background:transparent;
+  color:#aeb9cc;
+  font-weight:800;
+  font-size:12px;
+}
+.howToPlay{margin:20px 0 2px;padding:18px;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09)}
+.howToPlayTitle{text-align:center;font-size:12px;letter-spacing:.22em;font-weight:1000;color:#ffd76a;margin-bottom:14px}
+.howToPlayGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.howStep{padding:12px 13px;border-radius:14px;background:rgba(3,6,13,.58);border:1px solid rgba(255,255,255,.06)}
+.howStep b{display:block;font-size:11px;letter-spacing:.08em;margin-bottom:5px;color:#fff}
+.howStep span{display:block;color:#aeb9cc;font-size:12px;line-height:1.45}
+.howStep strong{color:#fff}
+@media(max-width:700px){.howToPlay{padding:13px}.howToPlayGrid{grid-template-columns:1fr}.howStep{padding:10px 11px}}
+@keyframes coverMenuIn{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:700px){
+  #home{background-position:center center}
+  .coverStart{width:58vw;height:13vw;min-height:52px;bottom:9%}
+  .coverHint{bottom:3.5%;font-size:8px}
+  .coverMenu{padding-bottom:4vh}
+  .coverMenuBox{padding:16px}
+  .coverMenu .row{display:grid;grid-template-columns:1fr;gap:9px}
+}
+
+#app:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(to bottom,#000,transparent)}
+.screen{position:absolute;inset:0;display:none;z-index:2;padding:clamp(14px,2vw,28px)}
+.screen.active{display:flex}
+.center{align-items:center;justify-content:center}
+.panel{width:min(1180px,96vw);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:clamp(20px,4vw,42px);box-shadow:0 30px 100px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(16px)}
+.logo{text-align:center;font-weight:1000;letter-spacing:.16em;font-size:clamp(30px,6vw,72px);line-height:.95;text-shadow:0 0 35px rgba(100,160,255,.3)}
+.sub{text-align:center;color:#9ba8bd;margin:12px auto 26px;max-width:760px}
+.field{display:grid;gap:8px;margin:14px 0}.field label{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:#93a1b7;font-weight:800}
+input,select{width:100%;padding:14px 16px;border-radius:14px;border:1px solid #273149;background:#080d18;color:#fff;outline:none}
+.btn{padding:14px 18px;border-radius:14px;color:#fff;background:linear-gradient(135deg,#263754,#172338);font-weight:900;letter-spacing:.04em;box-shadow:0 8px 25px rgba(0,0,0,.25);transition:.2s;min-height:50px}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.btn.red{background:linear-gradient(135deg,#ff3158,#a90031)} .btn.blue{background:linear-gradient(135deg,#2f8cff,#0750c5)} .btn.gold{background:linear-gradient(135deg,#ffe58d,#c88a1c);color:#17120a}
+.btn.ghost{background:transparent;border:1px solid #33405a}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1}
+.avatarGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:24px 0;align-items:start;width:100%}
+.avatar{position:relative;width:100%;aspect-ratio:1/1;border:4px solid #263149;border-radius:50%;background:#080d18;overflow:hidden;padding:0;transition:.25s;box-shadow:0 14px 45px rgba(0,0,0,.45)}
+.avatar img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transform:scale(1.03)}
+.avatar span{position:absolute;left:10%;right:10%;bottom:7%;padding:9px 8px;border-radius:999px;background:rgba(0,0,0,.82);color:#fff;font-weight:1000;letter-spacing:.08em;text-transform:uppercase;font-size:12px;text-shadow:0 1px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar:hover{transform:translateY(-8px) scale(1.03);border-color:rgba(255,255,255,.7)}
+.avatar.selected{border-color:var(--gold);box-shadow:0 0 0 5px rgba(255,215,106,.18),0 0 55px rgba(255,215,106,.38),0 20px 55px rgba(0,0,0,.5);transform:translateY(-8px) scale(1.04)}
+.avatar.selected:after{content:"✓";position:absolute;top:7%;right:7%;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#16110a;font-size:22px;font-weight:1000;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+
+.hud{position:absolute;z-index:20;top:12px;left:14px;right:14px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;pointer-events:none}.badge{pointer-events:auto;padding:10px 14px;border:1px solid rgba(255,255,255,.12);background:rgba(5,8,15,.82);border-radius:14px;font-weight:900;backdrop-filter:blur(10px)}
+.captainIdentity{display:none;align-items:center;justify-content:center;gap:9px;min-width:190px;padding:6px 12px;border-radius:16px;background:rgba(5,8,15,.9);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 25px rgba(0,0,0,.25);backdrop-filter:blur(10px);pointer-events:none}.captainIdentity.active{display:flex}.captainIdentity img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 18px rgba(255,255,255,.16)}.captainIdentity.red img{border-color:#ff3158;box-shadow:0 0 20px rgba(255,49,88,.35)}.captainIdentity.blue img{border-color:#2f8cff;box-shadow:0 0 20px rgba(47,140,255,.35)}.captainIdentity .captainText{display:flex;flex-direction:column;line-height:1.05}.captainIdentity .captainTeam{font-size:9px;letter-spacing:.15em;font-weight:1000;text-transform:uppercase}.captainIdentity.red .captainTeam{color:#ff5876}.captainIdentity.blue .captainTeam{color:#5aa0ff}.captainIdentity .captainPlayer{font-size:13px;font-weight:1000;color:#fff;margin-top:4px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.turnCaptainIdentity{position:absolute;z-index:21;top:92px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:5px 12px;border-radius:16px;background:rgba(5,8,15,.92);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 25px rgba(0,0,0,.28);pointer-events:none}.turnCaptainIdentity.active{display:flex}.turnCaptainIdentity img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:3px solid #fff}.turnCaptainIdentity.red img{border-color:#ff3158;box-shadow:0 0 18px rgba(255,49,88,.3)}.turnCaptainIdentity.blue img{border-color:#2f8cff;box-shadow:0 0 18px rgba(47,140,255,.3)}.turnCaptainIdentity .turnCaptainText{display:flex;flex-direction:column;line-height:1.05}.turnCaptainIdentity .turnCaptainTeam{font-size:8px;letter-spacing:.14em;font-weight:1000}.turnCaptainIdentity.red .turnCaptainTeam{color:#ff5876}.turnCaptainIdentity.blue .turnCaptainTeam{color:#5aa0ff}.turnCaptainIdentity .turnCaptainName{font-size:11px;font-weight:1000;color:#fff;margin-top:3px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.boardWrap{position:absolute;top:158px;right:0;bottom:14px;left:0;display:flex;align-items:center;justify-content:center;padding:0 18px;z-index:3}
+.board{position:relative;z-index:4;width:min(1250px,96vw);display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.card{aspect-ratio:1.58;min-width:0;border-radius:15px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(145deg,#151d2d,#0c111c);color:#fff;font-size:clamp(11px,1.55vw,20px);font-weight:1000;padding:10px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.card > span:nth-child(2){position:relative;z-index:2;max-width:100%;overflow-wrap:anywhere;word-break:break-word;hyphens:auto;line-height:1.08;padding:0 2px}.card:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 45%);pointer-events:none}
+.card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.38)}
+.card.revealed{transform:scale(.97);color:#fff}
+.card.red{background:linear-gradient(145deg,#ff3158,#7b001f);box-shadow:0 0 28px rgba(255,49,88,.3)}
+.card.blue{background:linear-gradient(145deg,#2f8cff,#063b94);box-shadow:0 0 28px rgba(47,140,255,.3)}
+.card.neutral{background:linear-gradient(145deg,#596274,#272d39)}
+.card.assassin{background:linear-gradient(145deg,#090909,#000);border-color:#ff3158;box-shadow:0 0 35px rgba(255,0,45,.42)}
+.card.secret{cursor:pointer}
+/* En la vista de los capitanes, la identidad secreta se muestra con el color de toda la casilla. */
+.card.secret.red{background:linear-gradient(145deg,#e52d4f,#72001d);border-color:rgba(255,110,130,.72);box-shadow:0 0 24px rgba(255,49,88,.24)}
+.card.secret.blue{background:linear-gradient(145deg,#287fe3,#063b91);border-color:rgba(100,175,255,.7);box-shadow:0 0 24px rgba(47,140,255,.24)}
+.card.secret.neutral{background:linear-gradient(145deg,#667080,#303744);border-color:rgba(220,225,235,.28)}
+.card.secret.assassin{background:linear-gradient(145deg,#171717,#000);border-color:rgba(255,49,88,.85);box-shadow:0 0 30px rgba(255,0,45,.3)}
+.card.secret.red .roleLabel,.card.secret.blue .roleLabel,.card.secret.neutral .roleLabel,.card.secret.assassin .roleLabel{opacity:.78;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+.card .num{position:absolute;top:6px;left:8px;opacity:.45;font-size:10px}
+.topScores{display:flex;gap:10px;align-items:center}.score{padding:9px 13px;border-radius:13px;font-weight:1000}.score.red{background:rgba(255,49,88,.18);border:1px solid rgba(255,49,88,.35)}.score.blue{background:rgba(47,140,255,.18);border:1px solid rgba(47,140,255,.35)}
+.turn{position:absolute;z-index:9;bottom:14px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:16px;background:rgba(5,8,15,.88);border:1px solid rgba(255,255,255,.12);font-weight:1000;text-align:center;min-width:min(420px,90vw)}
+
+.publicClueBar{position:relative;z-index:12;width:min(900px,92vw);margin:10px auto 14px;display:flex;align-items:center;justify-content:center;gap:14px;padding:12px 18px;border:1px solid rgba(255,215,106,.38);border-radius:16px;background:linear-gradient(135deg,rgba(18,24,38,.96),rgba(7,10,18,.96));box-shadow:0 8px 30px rgba(0,0,0,.25);text-align:center}.publicClueBar .clueKicker{font-size:11px;letter-spacing:.14em;color:#ffd76a;font-weight:900}.publicClueBar strong{font-size:clamp(18px,2.5vw,28px);color:#fff;text-transform:uppercase}.publicClueBar .clueNumber{font-size:18px;font-weight:900;color:#ffd76a;border:1px solid rgba(255,215,106,.45);border-radius:10px;padding:4px 10px}
+.clue{font-size:18px}.tiny{font-size:11px;color:#9ba8bd;text-transform:uppercase;letter-spacing:.12em}
+.overlay{position:absolute;inset:0;z-index:50;display:none;align-items:flex-start;justify-content:center;background:transparent;backdrop-filter:none;padding:76px 12px 12px;pointer-events:none}.overlay.show{display:flex}.overlay .battle{pointer-events:auto}
+.wordConfirm{width:min(560px,92vw);text-align:center;border-radius:24px;padding:30px;background:linear-gradient(145deg,rgba(17,23,39,.99),rgba(6,9,16,.99));border:1px solid rgba(255,215,106,.35);box-shadow:0 0 90px rgba(0,0,0,.7)}.wordConfirm .confirmWord{font-size:clamp(28px,7vw,58px);font-weight:1000;letter-spacing:.06em;margin:10px 0 22px;text-transform:uppercase}.wordConfirm .confirmHint{color:#aeb9ca;margin-bottom:22px}.wordConfirmActions{display:flex;gap:10px;justify-content:center}.wordConfirmActions button{min-width:150px}.card.selectable{cursor:pointer!important;pointer-events:auto!important}.card.selectable:hover{transform:translateY(-5px) scale(1.015);box-shadow:0 0 0 2px rgba(255,215,106,.32),0 0 35px rgba(255,215,106,.18)}.card.notSelectable{cursor:default!important}
+.battle{width:min(760px,94vw);max-height:min(170px,28vh);overflow:auto;text-align:center;border-radius:20px;padding:14px 20px;background:linear-gradient(145deg,rgba(17,23,39,.98),rgba(6,9,16,.98));border:1px solid rgba(255,255,255,.15);box-shadow:0 0 100px rgba(0,0,0,.7)}
+.battle h2{font-size:clamp(22px,4vw,42px);margin:0 0 4px;font-weight:1000;letter-spacing:.08em}
+.battle p{font-size:14px;color:#aeb9ca;margin:4px 0 8px}.big{font-size:34px}
+.flash{animation:flash .55s ease}.shake{animation:shake .5s ease}@keyframes flash{0%{filter:brightness(1)}35%{filter:brightness(3)}100%{filter:brightness(1)}}@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+.particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}.particle{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;animation:rise 2.2s linear forwards}@keyframes rise{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+.hostTools{position:absolute;z-index:20;right:14px;top:66px;display:flex;gap:8px}.hostTools button{padding:9px 12px;border-radius:11px;background:rgba(5,8,15,.85);color:#fff;border:1px solid #303b52}
+#toast{position:fixed;z-index:100;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;transition:.25s;background:#101727;border:1px solid #35425e;padding:13px 18px;border-radius:13px;font-weight:800;max-width:90vw;text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){.avatarGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.avatar{width:100%}.board{gap:6px}.card{border-radius:9px;padding:5px}.boardWrap{padding:68px 7px 48px}.hostTools{top:auto;bottom:62px;right:8px}.turn{bottom:7px}.panel{border-radius:20px}}
+@media(max-width:520px){.board{grid-template-columns:repeat(4,1fr)}.card{aspect-ratio:1.15;font-size:9px}.topScores{gap:4px}.score{padding:7px 8px;font-size:11px}.hud{left:7px;right:7px}.badge{padding:7px 9px;font-size:11px}}
+
+/* ===== CONCURSO SHOW / BATTLE ARENA ===== */
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:120;background:radial-gradient(circle at 50% 50%,transparent 45%,rgba(0,0,0,.38));mix-blend-mode:multiply}
+.stageLights{position:absolute;inset:-20%;pointer-events:none;z-index:1;background:
+ conic-gradient(from 0deg at 50% 10%,transparent 0 8%,rgba(255,255,255,.055) 10%,transparent 14% 26%,rgba(255,255,255,.035) 29%,transparent 34% 50%,rgba(255,255,255,.04) 53%,transparent 58% 100%);
+ animation:lights 12s linear infinite}
+@keyframes lights{to{transform:rotate(360deg)}}
+.screen.active .panel{animation:panelIn .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes panelIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+.heroKicker{text-align:center;color:#7e91b3;letter-spacing:.3em;font-weight:1000;font-size:11px;margin-bottom:14px}
+.arenaTitle{font-size:clamp(28px,5vw,58px);font-weight:1000;text-align:center;letter-spacing:.08em;margin:0}
+.arenaSub{text-align:center;color:#8e9bb0;margin:8px 0 24px}
+.teamStrip{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin:14px 0 20px}
+.teamPod{padding:13px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(7,11,20,.8);text-align:center;font-weight:1000}
+.teamPod.red{box-shadow:inset 0 0 30px rgba(255,49,88,.08)}.teamPod.blue{box-shadow:inset 0 0 30px rgba(47,140,255,.08)}
+.vs{font-weight:1000;color:#697792;font-size:12px;letter-spacing:.2em}
+.progress{height:5px;background:#111a29;border-radius:10px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff3158,#ffd76a,#2f8cff);transition:width .5s}
+.card .stateIcon{position:absolute;right:7px;top:5px;font-size:15px;opacity:.85}
+.card.revealed{animation:revealCard .48s cubic-bezier(.17,.67,.3,1.2)}
+@keyframes revealCard{0%{transform:rotateY(90deg) scale(.82);opacity:.2}65%{transform:rotateY(-8deg) scale(1.03)}100%{transform:none;opacity:1}}
+.card.secret:active{transform:scale(.95)}
+.card.pulse{animation:targetPulse .8s ease-in-out 2}
+@keyframes targetPulse{50%{box-shadow:0 0 0 5px rgba(255,215,106,.22),0 0 45px rgba(255,215,106,.5)}}
+.hud .badge:first-child{letter-spacing:.12em}
+.battle.red{border-color:rgba(255,49,88,.55);box-shadow:0 0 100px rgba(255,49,88,.18)}
+.battle.blue{border-color:rgba(47,140,255,.55);box-shadow:0 0 100px rgba(47,140,255,.18)}
+.battle.assassin{border-color:rgba(255,0,45,.8);box-shadow:0 0 120px rgba(255,0,45,.25)}
+.battle.gold{border-color:rgba(255,215,106,.65);box-shadow:0 0 120px rgba(255,215,106,.15)}
+.battle .kicker{font-size:11px;letter-spacing:.3em;color:#8996aa;font-weight:1000;margin-bottom:10px}
+.battleAvatar{width:58px;height:58px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 5px;border:4px solid rgba(255,255,255,.9);box-shadow:0 0 0 5px rgba(255,215,106,.16),0 12px 35px rgba(0,0,0,.5)}
+.battleAvatar.red{border-color:#ff3158;box-shadow:0 0 0 5px rgba(255,49,88,.14),0 12px 35px rgba(0,0,0,.5)}
+.battleAvatar.blue{border-color:#2f8cff;box-shadow:0 0 0 5px rgba(47,140,255,.14),0 12px 35px rgba(0,0,0,.5)}
+.battleCaptain{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:1000;color:#dbe4f2;margin:-2px 0 5px}
+.battle .winnerName{font-size:clamp(24px,5vw,54px);font-weight:1000;margin:8px 0 20px}
+.resultStars{font-size:28px;letter-spacing:8px;margin:10px 0 20px;animation:stars 1s ease both}
+@keyframes stars{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.countdown{font-size:clamp(52px,13vw,130px);font-weight:1000;line-height:1;text-shadow:0 0 35px currentColor;animation:countPop .8s ease}
+@keyframes countPop{0%{transform:scale(1.6);opacity:0}35%{opacity:1}100%{transform:scale(1)}}
+#soundBtn{position:fixed;z-index:90;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;background:rgba(5,8,15,.88);color:#fff;border:1px solid #35415a}
+@media(max-width:800px){.turnCaptainIdentity{top:74px;padding:4px 9px}.turnCaptainIdentity img{width:28px;height:28px}.turnCaptainIdentity .turnCaptainName{font-size:9px}.turnCaptainIdentity .turnCaptainTeam{font-size:7px}.teamStrip{gap:7px}.teamPod{padding:9px;font-size:11px}.vs{font-size:10px}}
+
+
+/* ===== TV SHOW INTRO ===== */
+#introShow{position:fixed;inset:0;z-index:80;display:none;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(54,88,150,.22),transparent 28%),radial-gradient(circle at 15% 70%,rgba(255,49,88,.16),transparent 30%),radial-gradient(circle at 85% 70%,rgba(47,140,255,.16),transparent 30%),#03050a}
+#introShow.show{display:flex;align-items:center;justify-content:center}
+.introGrid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:42px 42px;opacity:.5}
+.introGlow{position:absolute;width:70vmax;pointer-events:none;height:70vmax;border-radius:50%;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 100px rgba(100,160,255,.12),inset 0 0 100px rgba(100,160,255,.08);animation:spinArena 18s linear infinite}
+.introGlow:before,.introGlow:after{content:"";position:absolute;inset:9%;border-radius:50%;border:1px solid rgba(255,255,255,.06)}
+.introGlow:after{inset:20%;border-style:dashed;animation:spinArena 9s linear infinite reverse}
+@keyframes spinArena{to{transform:rotate(360deg)}}
+.introContent{position:relative;width:min(1200px,94vw);max-height:96vh;overflow:hidden;text-align:center;z-index:3;padding:10px 0 14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.introKicker{font-size:11px;letter-spacing:.35em;color:#a5b4ce;font-weight:1000;margin-bottom:10px}
+.introTitle{font-size:clamp(34px,7vw,88px);font-weight:1000;line-height:.82;letter-spacing:.08em;margin:0;text-shadow:0 0 50px rgba(130,180,255,.28)}
+.introTitle span{display:block;font-size:.34em;letter-spacing:.28em;margin-top:12px;color:#b9c5d8}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(10px,4vw,50px);margin:18px auto 14px;width:min(1000px,92vw)}
+.introTeam{position:relative;padding:12px;border-radius:28px;background:rgba(8,12,21,.78);border:1px solid rgba(255,255,255,.1);overflow:hidden}
+.introTeam.red{box-shadow:0 0 70px rgba(255,49,88,.13);border-color:rgba(255,49,88,.35)}
+.introTeam.blue{box-shadow:0 0 70px rgba(47,140,255,.13);border-color:rgba(47,140,255,.35)}
+.introTeam img{width:min(190px,20vw);height:min(190px,20vw);min-width:105px;min-height:105px;border-radius:50%;object-fit:cover;border:5px solid rgba(255,255,255,.12);box-shadow:0 18px 60px rgba(0,0,0,.45)}
+.introTeam.red img{box-shadow:0 0 55px rgba(255,49,88,.28)}.introTeam.blue img{box-shadow:0 0 55px rgba(47,140,255,.28)}
+.teamName{font-size:clamp(18px,3vw,32px);font-weight:1000;margin-top:13px;letter-spacing:.08em}
+.captainName{font-size:12px;color:#9caac0;margin-top:5px;letter-spacing:.16em;text-transform:uppercase}
+.vsBig{font-size:clamp(30px,6vw,74px);font-weight:1000;color:#fff;text-shadow:0 0 35px rgba(255,255,255,.25);animation:vsPulse 1.3s ease-in-out infinite}
+@keyframes vsPulse{50%{transform:scale(1.12);filter:brightness(1.5)}}
+.introLine{height:2px;width:min(760px,80vw);margin:0 auto 14px;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:.18}
+.enterArena{position:relative;z-index:100;pointer-events:auto;touch-action:manipulation;width:min(420px,90vw);font-size:16px;min-height:58px;letter-spacing:.12em}
+.teamChoice{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+.choiceCard{border:2px solid #263149;background:#080d18;border-radius:24px;padding:10px;position:relative;overflow:hidden}
+.choiceCard img{width:100%;height:230px;object-fit:cover;border-radius:17px}
+.choiceCard.red:hover{border-color:var(--red)}.choiceCard.blue:hover{border-color:var(--blue)}
+.choiceLabel{position:absolute;left:22px;right:22px;bottom:20px;border-radius:14px;padding:12px;background:rgba(0,0,0,.72);font-weight:1000;letter-spacing:.12em}
+.revealCurtain{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none;background:#02040a;animation:curtainOpen 1.4s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes curtainOpen{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 50% 0 50%);opacity:0}}
+@media(max-height:760px) and (min-width:701px){.introContent{transform:scale(.78);transform-origin:center center}.duel{margin:18px auto}.introTeam{padding:12px}.introTeam img{width:min(190px,22vw);height:min(190px,22vw);min-width:110px;min-height:110px}.introTitle span{margin-top:12px}.enterArena{min-height:52px}}
+@media(max-width:700px){.duel{gap:5px;margin:25px auto}.introTeam{padding:10px;border-radius:18px}.introTeam img{width:32vw;height:32vw;min-width:100px;min-height:100px}.teamName{font-size:18px}.teamChoice{grid-template-columns:1fr 1fr}.choiceCard img{height:170px}}
+@media(max-height:820px) and (min-width:701px){.introKicker{margin-bottom:6px}.introTitle{font-size:clamp(30px,6vw,70px)}.introTitle span{margin-top:8px}.duel{margin:10px auto 8px}.introTeam{padding:8px}.introTeam img{width:min(145px,16vw);height:min(145px,16vw);min-width:90px;min-height:90px}.teamName{font-size:22px}.introLine{margin-bottom:8px}.enterArena{min-height:52px}}
+
+
+/* ===== FINAL PREMIUM BOARD ===== */
+.gameBackdrop{position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(circle at 50% 50%,rgba(85,120,190,.08),transparent 35%),
+ linear-gradient(180deg,rgba(255,255,255,.015),transparent 30%)}
+.arenaFrame{position:absolute;inset:62px 10px 58px;border:1px solid rgba(255,255,255,.06);border-radius:26px;pointer-events:none;box-shadow:inset 0 0 80px rgba(0,0,0,.25)}
+.card{isolation:isolate;perspective:900px}
+.card:after{content:"";position:absolute;inset:-2px;border-radius:inherit;opacity:0;z-index:-1;transition:.2s}
+.card.secret{border-color:rgba(255,215,106,.22);box-shadow:0 0 0 1px rgba(255,215,106,.04),0 12px 28px rgba(0,0,0,.25)}
+.card.secret:hover{box-shadow:0 0 0 2px rgba(255,215,106,.18),0 0 28px rgba(255,215,106,.14);border-color:rgba(255,215,106,.5)}
+.card.revealed.red:after{opacity:1;box-shadow:0 0 38px rgba(255,49,88,.35)}
+.card.revealed.blue:after{opacity:1;box-shadow:0 0 38px rgba(47,140,255,.35)}
+.card.revealed.assassin:after{opacity:1;box-shadow:0 0 48px rgba(255,0,45,.48)}
+.card.revealed.neutral:after{opacity:1;box-shadow:0 0 24px rgba(180,190,205,.18)}
+.card .wordGlow{position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.18) 50%,transparent 80%);transform:translateX(-120%);pointer-events:none}
+.card.revealed .wordGlow{animation:sweep .7s ease .05s both}
+@keyframes sweep{to{transform:translateX(120%)}}
+.card .roleLabel{position:absolute;bottom:5px;left:7px;right:7px;font-size:8px;letter-spacing:.12em;opacity:.55;font-weight:1000}
+.gameMeta{position:absolute;z-index:20;top:67px;left:50%;transform:translateX(-50%);padding:7px 15px;border-radius:14px;background:rgba(5,8,15,.88);border:1px solid rgba(255,255,255,.1);font-size:10px;font-weight:1000;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;pointer-events:none}.gameMeta .metaRound{color:#aeb9cc}.gameMeta .metaTurn.red{color:#ff5876}.gameMeta .metaTurn.blue{color:#5aa0ff}
+.captainTools{position:absolute;z-index:20;left:50%;top:100px;bottom:auto;transform:translateX(-50%);width:min(720px,94vw);display:none;gap:8px;padding:7px;border-radius:17px;background:rgba(5,8,15,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 35px rgba(0,0,0,.35);backdrop-filter:blur(12px)}
+.captainTools.active{display:flex;pointer-events:auto}
+.captainTools input{flex:1;min-width:0;padding:11px 13px}
+.captainTools button{flex:0 0 auto;padding:11px 15px}
+.turnBadge{font-size:11px;letter-spacing:.14em;color:#aab6c9;text-transform:uppercase;margin-right:8px}
+.scoreBig{font-size:clamp(18px,3vw,30px);font-weight:1000}
+.endStats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.statBox{padding:14px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+.statBox b{display:block;font-size:25px}.statBox span{font-size:10px;color:#8f9cb0;letter-spacing:.12em}
+.confettiPiece{position:fixed;top:-20px;width:9px;height:14px;z-index:110;pointer-events:none;animation:confettiFall 2.8s linear forwards}
+@keyframes confettiFall{to{transform:translate(var(--dx),110vh) rotate(720deg);opacity:0}}
+@media(max-width:800px){.hud{top:8px;left:7px;right:7px;grid-template-columns:auto 1fr auto;gap:5px}.captainIdentity{min-width:0;padding:4px 8px;gap:6px}.captainIdentity img{width:34px;height:34px}.captainIdentity .captainPlayer{font-size:10px;max-width:100px}.captainIdentity .captainTeam{font-size:7px}.captainIdentity .captainText{line-height:1}.gameMeta{top:52px;font-size:8px;padding:6px 10px}.captainTools{top:82px;bottom:auto;width:min(720px,96vw);padding:5px;gap:5px}.boardWrap{top:130px;bottom:8px;padding:0 7px}.arenaFrame{inset:59px 5px 52px}.card .roleLabel{font-size:6px}}
+
+
+/* ===== ACCESO PROTEGIDO ===== */
+#passwordGate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;background:#05070d;color:#fff;}
+#passwordGate.hidden{display:none}
+.passwordGateBox{width:min(520px,94vw);padding:42px 34px;border-radius:28px;text-align:center;background:linear-gradient(145deg,#111827,#060a12);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 100px rgba(0,0,0,.65)}
+.passwordGateKicker{font-size:11px;letter-spacing:.28em;color:#8ea0bd;font-weight:1000;margin-bottom:12px}
+.passwordGateTitle{font-size:clamp(34px,7vw,62px);font-weight:1000;letter-spacing:.08em;margin:0 0 8px}
+.passwordGateSub{color:#9ba8bd;margin:0 0 26px}
+.passwordGateForm{display:flex;gap:10px;justify-content:center;align-items:stretch}
+#accessPassword{flex:1;min-width:0;padding:15px 16px;border-radius:14px;border:1px solid #35425e;background:#070b14;color:#fff;font-size:18px;text-align:center;outline:none;letter-spacing:.16em;font-weight:900}
+#accessPassword:focus{border-color:#ffd76a;box-shadow:0 0 0 3px rgba(255,215,106,.12)}
+.passwordError{min-height:20px;margin-top:12px;color:#ff5876;font-size:13px;font-weight:800}
+@media(max-width:520px){.passwordGateForm{flex-direction:column}.passwordGateForm .btn{width:100%}}
+
+/* ===== AJUSTE FINAL DE VENTANA DE DUELO Y TABLERO ===== */
+#introShow{padding:clamp(8px,2vh,20px);box-sizing:border-box}
+#introShow.show{display:flex;align-items:center;justify-content:center}
+.introContent{width:min(1200px,94vw);max-height:100dvh;padding:clamp(6px,1.5vh,18px) 0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.introKicker{font-size:clamp(8px,1.6vh,11px);margin-bottom:clamp(6px,1.4vh,14px)}
+.introTitle{font-size:clamp(34px,8.2vh,92px);line-height:.86}
+.introTitle span{font-size:clamp(10px,2vh,20px);margin-top:clamp(8px,1.6vh,18px);line-height:1.15}
+.duel{gap:clamp(8px,3vw,40px);margin:clamp(10px,2.2vh,24px) auto;width:min(1000px,92vw)}
+.introTeam{padding:clamp(8px,1.5vh,18px);border-radius:clamp(16px,2vw,26px)}
+.introTeam img{width:min(230px,24vh,26vw);height:min(230px,24vh,26vw);min-width:90px;min-height:90px}
+.teamName{font-size:clamp(17px,3.2vh,34px);margin-top:clamp(6px,1.2vh,12px)}
+.captainName{font-size:clamp(8px,1.6vh,12px);margin-top:3px}
+.vsBig{font-size:clamp(28px,5.5vh,64px)}
+.introLine{margin:0 auto clamp(8px,1.5vh,18px)}
+.enterArena{width:min(390px,80vw);min-height:52px;height:clamp(52px,7vh,62px);font-size:clamp(13px,1.9vh,16px);position:relative;z-index:20;pointer-events:auto}
+@media(max-height:620px) and (min-width:701px){.introContent{transform:scale(.84)}.introTeam img{width:min(180px,22vh,22vw);height:min(180px,22vh,22vw)}}
+@media(max-width:700px){.introContent{padding:6px 0}.introTitle{font-size:clamp(28px,8vw,54px)}.introTitle span{font-size:10px}.duel{margin:12px auto;gap:4px}.introTeam img{width:min(150px,24vw);height:min(150px,24vw);min-width:78px;min-height:78px}.enterArena{min-height:50px}}
+
+/* La pista nunca es una ventana modal: es siempre una barra compacta entre las herramientas de pista y el tablero. */
+.publicClueBar{position:absolute;top:158px;left:50%;transform:translateX(-50%);width:min(760px,86vw);margin:0;padding:7px 12px;z-index:12;min-height:42px;box-sizing:border-box;box-shadow:0 6px 20px rgba(0,0,0,.28);pointer-events:none}
+.publicClueBar .clueKicker{font-size:9px}.publicClueBar strong{font-size:clamp(14px,1.8vw,20px)}.publicClueBar .clueNumber{font-size:13px;padding:3px 8px}
+/* Cuando hay una pista, el tablero baja para que la barra jamás tape ninguna palabra. */
+#game.hasClue .boardWrap{top:210px}
+@media(max-width:800px){.publicClueBar{top:142px;width:min(92vw,680px);padding:6px 9px}.publicClueBar .clueKicker{font-size:8px}.publicClueBar strong{font-size:15px}.publicClueBar .clueNumber{font-size:12px}#game.hasClue .boardWrap{top:198px}}
+@media(max-width:520px){.publicClueBar{top:136px;gap:7px}.publicClueBar strong{font-size:12px}#game.hasClue .boardWrap{top:190px}}
+
+/* Ventanas show: siempre centradas y ajustadas al viewport, pero solo para eventos que sí deben ser espectaculares. */
+.overlay{padding:clamp(10px,3vw,28px);z-index:80}
+.battle{max-height:calc(100dvh - 40px);overflow:auto;padding:clamp(20px,4vh,38px)}
+.battle h2{font-size:clamp(34px,8vw,88px)}
+.battleAvatar{width:clamp(64px,10vh,110px);height:clamp(64px,10vh,110px);border-radius:50%;object-fit:cover;border:5px solid #fff;display:block;margin:0 auto 8px;box-shadow:0 0 35px rgba(255,255,255,.18)}
+.battleAvatar.red{border-color:#ff3158;box-shadow:0 0 35px rgba(255,49,88,.3)}.battleAvatar.blue{border-color:#2f8cff;box-shadow:0 0 35px rgba(47,140,255,.3)}
+.battleCaptain{text-align:center;font-size:11px;font-weight:1000;letter-spacing:.16em;text-transform:uppercase;color:#dbe4f2;margin-bottom:4px}
+.resultScore{display:flex;justify-content:center;gap:10px;margin:12px 0 8px}.resultScore .score{min-width:82px}
+
+/* V17: en pantallas pequeñas de capitán, reservamos una zona segura para las herramientas y el tablero. */
+#game:has(.captainTools.active) .boardWrap{top:188px}
+@media (max-height:820px){#game:has(.captainTools.active) .boardWrap{top:176px}.board{gap:8px}.card{padding:7px;font-size:clamp(10px,1.35vw,17px)}}
+@media (max-height:700px){#game:has(.captainTools.active) .boardWrap{top:166px}.board{gap:6px}.card{padding:5px;font-size:clamp(9px,1.2vw,15px)}}
+
+/* V20 — cuenta atrás inicial: capa fija de pantalla completa, sin scroll */
+#overlay.countdownOverlay{
+  position:fixed !important;
+  inset:0 !important;
+  width:100vw !important;
+  height:100vh !important;
+  height:100dvh !important;
+  margin:0 !important;
+  padding:0 !important;
+  box-sizing:border-box !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  overflow:hidden !important;
+  overscroll-behavior:none !important;
+  touch-action:none !important;
+  z-index:2147483647 !important;
+  background:rgba(2,4,12,.97) !important;
+  backdrop-filter:blur(8px) !important;
+}
+#overlay.countdownOverlay .battle{
+  width:min(900px,90vw) !important;
+  max-width:90vw !important;
+  max-height:90dvh !important;
+  margin:0 !important;
+  overflow:hidden !important;
+  box-sizing:border-box !important;
+  text-align:center !important;
+}
+html.countdownActive, body.countdownActive{
+  overflow:hidden !important;
+  width:100% !important;
+  height:100% !important;
+  overscroll-behavior:none !important;
+}
+</style>
+</head>
+<body>
+<div id="passwordGate" aria-modal="true" role="dialog">
+  <div class="passwordGateBox">
+    <div class="passwordGateKicker">CÓDIGO SECRETO · MARKETING ARENA</div>
+    <h1 class="passwordGateTitle">ACCESO</h1>
+    <p class="passwordGateSub">Introduce la contraseña para acceder al juego.</p>
+    <div class="passwordGateForm">
+      <input id="accessPassword" type="password" autocomplete="off" autocapitalize="characters" placeholder="CONTRASEÑA" maxlength="32" aria-label="Contraseña">
+      <button class="btn gold" type="button" onclick="checkAccessPassword()">ENTRAR</button>
+    </div>
+    <div id="passwordError" class="passwordError" aria-live="polite"></div>
+  </div>
+</div>
+
+<div id="app"><div class="stageLights"></div><button id="soundBtn" onclick="toggleSound()" title="Sonido">🔊</button>
+  <div id="particles" class="particles"></div>
+
+  <section id="home" class="screen active center" style="--cover-image:url('https://drive.google.com/thumbnail?id=1QCkd_iEBz5xQyRdUDtE19fflgBfH2Zld&sz=w2400')">
+    <!-- La imagen contiene la portada y el botón ¡EMPEZAR!; este botón transparente lo hace interactivo. -->
+    <button class="coverStart" onclick="openCoverMenu()" aria-label="Empezar Código Secreto"></button>
+    <div class="coverHint">Toca ¡EMPEZAR! para entrar en la arena</div>
+
+    <div id="coverMenu" class="coverMenu" aria-hidden="true">
+      <div class="coverMenuBox">
+        <div class="coverMenuTitle">MARKETING ARENA · FUNDAMENTOS DE MARKETING</div>
+        <div class="row">
+          <button class="btn gold" onclick="show('create');closeCoverMenu()">CREAR SALA</button>
+          <button class="btn blue" onclick="show('join');closeCoverMenu()">UNIRME A UNA SALA</button>
+          <button class="btn ghost" onclick="show('spectator');closeCoverMenu()">PANTALLA PÚBLICA</button>
+        </div>
+        <div class="howToPlay">
+          <div class="howToPlayTitle">CÓMO SE JUEGA</div>
+          <div class="howToPlayGrid">
+            <div class="howStep"><b>1 · CREA LA SALA</b><span>El Game Master crea una sala y comparte el código con los dos capitanes.</span></div>
+            <div class="howStep"><b>2 · ELIGE BANDO</b><span>Cada capitán se une como <strong>ROJO</strong> o <strong>AZUL</strong>.</span></div>
+            <div class="howStep"><b>3 · DA UNA PISTA</b><span>En tu turno, da <strong>una</strong> pista (que no sea una palabra del tablero) y un número del 1 al 9: cuántas palabras tuyas relaciona.</span></div>
+            <div class="howStep"><b>4 · DESCUBRE PALABRAS</b><span>Tu equipo elige palabras, como máximo tantas como indica el número. Si acierta, sigue; si falla, cambia el turno. Tras un acierto podéis <strong>plantaros</strong>.</span></div>
+            <div class="howStep"><b>5 · EVITA AL ASESINO</b><span>Si descubres la casilla negra con el asesino, <strong>la partida termina inmediatamente</strong>.</span></div>
+            <div class="howStep"><b>OBJETIVO</b><span>Descubrir todas las palabras de tu equipo antes que el rival. El equipo que empieza tiene 9 y el otro, 8.</span></div>
+          </div>
+        </div>
+        <button class="coverClose" onclick="closeCoverMenu()">CERRAR</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="create" class="screen center">
+    <div class="panel">
+      <div class="logo" style="font-size:clamp(30px,5vw,54px)">CREAR SALA</div>
+      <div class="field"><label>Tu nombre</label><input id="hostName" value="Game Master"></div>
+      <div class="row">
+        <div class="field"><label>Nivel de contenido</label><select id="marketingLevel"><option value="mixto">Mixto · Todo el manual (temas 1 a 8)</option><option value="concepto">Nivel 1 · Concepto y plan de marketing (temas 1-2)</option><option value="mercado">Nivel 2 · Mercados y consumidor (temas 3-4)</option><option value="producto">Nivel 3 · Producto y precio (temas 5-6)</option><option value="distribucion">Nivel 4 · Distribución y comunicación (temas 7-8)</option></select></div>
+        <div class="field"><label>Modo de juego</label><select id="marketingMode"><option value="rapido">Rápido · solo jugar</option><option value="docente">Docente · jugar + aprender</option></select></div>
+      </div>
+      <div class="field"><label>Avatar</label><div id="hostAvatars" class="avatarGrid"></div></div>
+      <button class="btn gold" onclick="createRoom()">CREAR SALA Y PREPARAR TABLERO</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="show('home')">VOLVER</button>
+    </div>
+  </section>
+
+  <section id="join" class="screen center">
+    <div class="panel">
+      <div class="logo" style="font-size:clamp(30px,5vw,54px)">UNIRME</div>
+      <div class="field"><label>Código de sala</label><input id="roomInput" maxlength="8" placeholder="Ej. AB12CD"></div>
+      <div class="field"><label>Nombre</label><input id="joinName" placeholder="Capitán"></div>
+      <div class="field"><label>Avatar</label><div id="joinAvatars" class="avatarGrid"></div></div>
+      <div class="tiny" style="margin:14px 0 8px;text-align:center">ELIGE TU BANDO</div>
+<div class="teamChoice">
+<button class="choiceCard red" onclick="joinRoom('red')"><div class="teamIcon">🔴</div><span class="choiceLabel">CAPITÁN ROJO</span></button>
+<button class="choiceCard blue" onclick="joinRoom('blue')"><div class="teamIcon">🔵</div><span class="choiceLabel">CAPITÁN AZUL</span></button>
+</div>
+      <button class="btn ghost" style="margin-top:10px" onclick="show('home')">VOLVER</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen center">
+    <div class="panel">
+      <div class="logo" style="font-size:clamp(30px,5vw,54px)">SALA <span id="lobbyCode"></span></div>
+      <div class="sub">Comparte este código con los dos capitanes.</div>
+      <div id="lobbyInfo" style="text-align:center;font-size:20px;line-height:1.8"></div>
+      <div class="row" style="margin-top:20px">
+        <button class="btn gold" onclick="startGame()">INICIAR BATALLA</button>
+        <button class="btn ghost" onclick="copyRoom()">COPIAR CÓDIGO</button>
+        <button id="lobbyMusicBtn" class="btn ghost" onclick="toggleSound()">🔊 MÚSICA</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="hud">
+      <div class="badge">SALA <span id="roomLabel">----</span></div>
+      <div id="captainIdentity" class="captainIdentity">
+        <img id="captainIdentityImg" src="" alt="Avatar">
+        <div class="captainText"><span id="captainIdentityTeam" class="captainTeam">CAPITÁN</span><span id="captainIdentityName" class="captainPlayer"></span></div>
+      </div>
+      <div class="topScores" style="justify-self:end">
+        <div class="score red">🔴 <span id="redScore">0</span></div>
+        <div class="score blue">🔵 <span id="blueScore">0</span></div>
+      </div>
+    </div>
+    <div class="hostTools" id="hostTools" style="display:none">
+      <button onclick="newRound()">↻ NUEVA RONDA</button><button onclick="finishGame()">■ TERMINAR</button>
+    </div>
+    <div id="turnCaptainIdentity" class="turnCaptainIdentity"><img id="turnCaptainImg" src="" alt="Avatar del turno"><div class="turnCaptainText"><span id="turnCaptainTeam" class="turnCaptainTeam">CAPITÁN</span><span id="turnCaptainName" class="turnCaptainName"></span></div></div>
+    <div id="publicClueBar" class="publicClueBar" style="display:none"><span class="clueKicker">PISTA DEL TURNO</span><strong id="publicClueText"></strong><span id="publicClueNumber" class="clueNumber"></span></div>
+    <div class="gameBackdrop"></div><div class="arenaFrame"></div><div class="boardWrap"><div id="board" class="board"></div></div>
+    <div id="gameMeta" class="gameMeta"><span class="metaRound">RONDA <b id="metaRoundNum">1</b></span> · <span id="metaTurn" class="metaTurn">TURNO</span></div>
+    <div id="captainTools" class="captainTools">
+      <span id="captainTurnBadge" class="turnBadge">PISTA</span>
+      <input id="clueInput" placeholder="Escribe la pista para tu equipo…" maxlength="32">
+      <input id="numberInput" inputmode="numeric" type="number" min="1" max="9" placeholder="Nº" style="max-width:72px">
+      <button id="clueBtn" class="btn gold" onclick="publishClue()">DAR PISTA</button>
+      <button id="passTurnBtn" class="btn ghost" onclick="passTurn()" style="display:none">⏭ PASAR TURNO</button>
+    </div>
+  </section>
+
+  <section id="spectator" class="screen center">
+    <div class="panel">
+      <div class="logo" style="font-size:clamp(30px,5vw,54px)">PANTALLA PÚBLICA</div>
+      <div class="field"><label>Código de sala</label><input id="spectatorRoom" maxlength="8" placeholder="Ej. AB12CD"></div>
+      <button class="btn blue" onclick="joinSpectator()">VER TABLERO</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="show('home')">VOLVER</button>
+      <p class="tiny" style="text-align:center;margin-top:18px">Aquí se muestran las palabras, sus pistas y los resultados. Las identidades secretas solo aparecen al descubrir cada casilla.</p>
+    </div>
+  </section>
+
+  <div id="overlay" class="overlay"><div id="battleBox" class="battle"></div></div>
+  <div id="wordConfirmOverlay" class="overlay" style="align-items:center;background:rgba(2,4,12,.6);pointer-events:auto"><div class="wordConfirm" style="pointer-events:auto"><div class="tiny">¿DESCUBRIR ESTA PALABRA?</div><div id="confirmWordText" class="confirmWord"></div><div class="confirmHint">Confirma la palabra que ha elegido tu equipo.</div><div class="wordConfirmActions"><button class="btn ghost" onclick="cancelWordSelection()">CANCELAR</button><button class="btn gold" onclick="confirmWordSelection()">DESCUBRIR</button></div></div></div>
+  <div id="toast"></div>
+</div>
+<div id="introShow">
+  <div class="introGrid"></div><div class="introGlow"></div>
+  <div class="introContent">
+    <div class="introKicker">★ CÓDIGO SECRETO · MARKETING ★</div>
+    <h1 class="introTitle">MARKETING ARENA<span>EL RETO DE FUNDAMENTOS DE MARKETING COMIENZA AHORA</span></h1>
+    <div class="duel">
+      <div class="introTeam red"><img id="introRedImg" src=""><div class="teamName">EQUIPO ROJO</div><div id="introRedName" class="captainName">CAPITÁN</div></div>
+      <div class="vsBig">VS</div>
+      <div class="introTeam blue"><img id="introBlueImg" src=""><div class="teamName">EQUIPO AZUL</div><div id="introBlueName" class="captainName">CAPITÁN</div></div>
+    </div>
+    <div class="introLine"></div>
+    <button type="button" class="btn gold enterArena" onclick="enterArena();return false;">ENTRAR EN LA ARENA ⚡</button>
+  </div>
+</div>
+
+
+<!-- Firebase compat: fácil de pegar en Google Sites -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyAirDgMtoaCK6hbHt-tYT4IhoSkrbUVh3M",
+ authDomain:"codigo-secreto-9f041.firebaseapp.com",
+ databaseURL:"https://codigo-secreto-9f041-default-rtdb.europe-west1.firebasedatabase.app/",
+ projectId:"codigo-secreto-9f041",
+ storageBucket:"codigo-secreto-9f041.firebasestorage.app",
+ messagingSenderId:"373426617179",
+ appId:"1:373426617179:web:2d8def75f7889720c1387e"
+};
+
+let db=null,auth=null,uid=null,room=null,role='host',team=null,selectedAvatar='diego',mySecrets={},state=null,myCaptain={name:'',avatar:'diego'},captainsState={red:null,blue:null};
+let pendingWordIndex=null;
+let revealCooldownUntil=0;
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function normWord(v){return String(v||'').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');}
+const avatars={
+ diego:{id:"diego",name:"Diego",url:"https://lh3.googleusercontent.com/d/1OyCE3YvAZsMGllGYk9ogIAPiubpXloua"},
+ noa:{id:"noa",name:"Noa",url:"https://lh3.googleusercontent.com/d/1Jc9kd6dXdr9ceL1WjTjwzzk9B79wXRHt"},
+ clara:{id:"clara",name:"Clara",url:"https://lh3.googleusercontent.com/d/1GW0O32XSo4J36EZqqGxv-guiReW1bpDc"},
+ mia:{id:"mia",name:"Mía",url:"https://lh3.googleusercontent.com/d/1nOMG5Z9x_LfT7nZyffx2vTyfFv4akx64"}
+};
+function avatarById(id){
+  return avatars[id] || avatars.diego;
+}
+// Banco de palabras tomado del glosario de los 8 temas del manual Fundamentos de Marketing (Sapientia 74).
+// Cada entrada: [palabra, definición, apartado del manual].
+const MARKETING_BANK={
+"concepto": [
+[
+"NECESIDAD",
+"Carencia genérica de una persona: física, social o individual.",
+"1.1.3"
+],
+[
+"DESEO",
+"Carencia de algo específico que satisface una necesidad.",
+"1.1.3"
+],
+[
+"DEMANDA",
+"Deseo de algo específico unido a la capacidad de adquirirlo.",
+"1.1.3"
+],
+[
+"PRODUCTO",
+"Propuesta de valor: combinación de bienes, servicios, información, experiencias, lugares o personas.",
+"1.1.3"
+],
+[
+"MERCADO",
+"Conjunto de compradores reales y potenciales de un producto.",
+"1.1.3"
+],
+[
+"INDUSTRIA",
+"Conjunto de vendedores de un producto; se distingue del mercado, que son los compradores.",
+"1.1.3"
+],
+[
+"EXPECTATIVA DE VALOR",
+"Diferencia esperada entre los beneficios y los sacrificios de cada alternativa.",
+"1.1.3"
+],
+[
+"SATISFACCIÓN",
+"Resultado de comparar el valor percibido con el esperado: insatisfecho, satisfecho o encantado.",
+"1.1.3"
+],
+[
+"INTERCAMBIO",
+"Proceso de obtener lo que se desea ofreciendo algo a cambio; exige cinco condiciones.",
+"1.1.3"
+],
+[
+"TRANSACCIÓN",
+"Suceso con el que culmina un intercambio que ha tenido éxito.",
+"1.1.3"
+],
+[
+"RELACIÓN",
+"Horizonte a largo plazo: la compra es el preludio de muchos intercambios futuros.",
+"1.1.3"
+],
+[
+"GESTIÓN DE MARKETING",
+"Planificar y ejecutar las 4 P para crear intercambios que satisfagan objetivos individuales, organizativos y sociales.",
+"1.1.3"
+],
+[
+"ORIENTACIÓN A LA PRODUCCIÓN",
+"Enfoque centrado en la eficiencia productiva y los costes bajos: los productos «se venden solos».",
+"1.2"
+],
+[
+"ORIENTACIÓN AL PRODUCTO",
+"Enfoque que mejora el producto sin escuchar al cliente; conduce a la miopía del marketing.",
+"1.2"
+],
+[
+"ORIENTACIÓN A LAS VENTAS",
+"Enfoque de venta agresiva y promoción a corto plazo para dar salida a lo que se produce.",
+"1.2"
+],
+[
+"ORIENTACIÓN AL MARKETING",
+"Satisfacer las necesidades del mercado mejor que la competencia, coordinando toda la empresa.",
+"1.2"
+],
+[
+"ORIENTACIÓN AL MERCADO",
+"Enfoque en el que el marketing impregna toda la organización, no solo un departamento.",
+"1.2"
+],
+[
+"MIOPÍA DEL MARKETING",
+"Error de centrarse en el producto y olvidar la necesidad que satisface.",
+"1.2"
+],
+[
+"MARKETING SOCIAL",
+"Satisfacer al mercado preservando el bienestar de la sociedad a largo plazo.",
+"1.2"
+],
+[
+"MARKETING TRANSACCIONAL",
+"Enfoque en las ventas individuales, la rentabilidad del producto y la cuota, con visión a corto plazo.",
+"1.2"
+],
+[
+"MARKETING RELACIONAL",
+"Enfoque en mantener relaciones, la rentabilidad del cliente y su fidelidad a largo plazo.",
+"1.2"
+],
+[
+"MARKETING DE SERVICIOS",
+"Aplicación del marketing a ofertas intangibles.",
+"1.3"
+],
+[
+"MARKETING NO LUCRATIVO",
+"Marketing de organizaciones sin ánimo de lucro, ideas y causas.",
+"1.3"
+],
+[
+"MARKETING ECOLÓGICO",
+"Marketing que respeta el medio ambiente en la oferta y en su comunicación.",
+"1.3"
+],
+[
+"MARKETING INTERNO",
+"Marketing que trata a los empleados como el primer mercado de la empresa.",
+"1.3"
+],
+[
+"ANÁLISIS",
+"Primera etapa de la planificación: estudio completo del entorno y de la propia empresa.",
+"2.1"
+],
+[
+"PLANIFICACIÓN",
+"Etapa en la que se decide qué se quiere alcanzar (objetivos) y cómo (estrategias).",
+"2.1"
+],
+[
+"EJECUCIÓN",
+"Etapa de acciones que ponen en marcha la estrategia.",
+"2.1"
+],
+[
+"CONTROL",
+"Etapa en la que se miden resultados, se analizan las causas y se corrige.",
+"2.1"
+],
+[
+"MARKETING ESTRATÉGICO",
+"Parte que responde a dónde estamos, adónde queremos ir y cómo llegaremos.",
+"2.2"
+],
+[
+"MARKETING OPERATIVO",
+"Parte que decide qué herramientas usar y cómo asegurar los resultados: ejecución y control.",
+"2.2"
+],
+[
+"ANÁLISIS EXTERNO",
+"Estudio del macroentorno y del microentorno: competencia, proveedores, distribuidores y clientes.",
+"2.2.1"
+],
+[
+"ANÁLISIS INTERNO",
+"Evaluación de las áreas funcionales de la empresa para detectar sus puntos fuertes y débiles.",
+"2.2.1"
+],
+[
+"OPORTUNIDAD",
+"Factor del entorno que puede dar ventaja competitiva o mejorar la rentabilidad.",
+"2.2.1"
+],
+[
+"AMENAZA",
+"Fuerza del entorno que dificulta la estrategia o reduce su efectividad.",
+"2.2.1"
+],
+[
+"FORTALEZA",
+"Capacidad, recurso o posición de la empresa que le permite aprovechar oportunidades.",
+"2.2.1"
+],
+[
+"DEBILIDAD",
+"Aspecto interno que limita el desarrollo efectivo de la estrategia.",
+"2.2.1"
+],
+[
+"MISIÓN",
+"Declaración formal del propósito de la organización: su campo de negocio y de clientes.",
+"2.2.2"
+],
+[
+"OBJETIVOS COMERCIALES",
+"Metas de ventas, cuota de mercado y de cada una de las 4 P.",
+"2.2.2"
+],
+[
+"OBJETIVOS ECONÓMICOS",
+"Metas de beneficios, rentabilidad y márgenes.",
+"2.2.2"
+],
+[
+"PENETRACIÓN DE MERCADO",
+"Estrategia de crecimiento con productos actuales en mercados actuales.",
+"2.2.3.1"
+],
+[
+"DESARROLLO DE MERCADO",
+"Estrategia de crecimiento con productos actuales en mercados nuevos.",
+"2.2.3.1"
+],
+[
+"DESARROLLO DE PRODUCTO",
+"Estrategia de crecimiento con productos nuevos o reformulados en mercados actuales.",
+"2.2.3.1"
+],
+[
+"DIVERSIFICACIÓN",
+"Estrategia de crecimiento con productos nuevos en mercados nuevos, relacionada o no relacionada.",
+"2.2.3.1"
+],
+[
+"INTEGRACIÓN VERTICAL",
+"Crecer hacia atrás, hacia los proveedores, o hacia delante, hacia los distribuidores.",
+"2.2.3.1"
+],
+[
+"INTEGRACIÓN HORIZONTAL",
+"Crecer adquiriendo o participando en empresas competidoras.",
+"2.2.3.1"
+],
+[
+"LÍDER",
+"Empresa con una posición dominante reconocida que defiende y amplía su ventaja.",
+"2.2.3.2"
+],
+[
+"RETADOR",
+"Empresa que aspira al liderazgo atacando al líder.",
+"2.2.3.2"
+],
+[
+"SEGUIDOR",
+"Empresa con cuota reducida que coexiste con el líder sin atacarlo.",
+"2.2.3.2"
+],
+[
+"ESPECIALISTA",
+"Empresa líder en un nicho o segmento concreto.",
+"2.2.3.2"
+],
+[
+"LIDERAZGO EN COSTES",
+"Estrategia de Porter: dirigirse a todo el mercado con ventaja por costes bajos.",
+"2.2.3.3"
+],
+[
+"DIFERENCIACIÓN",
+"Estrategia de Porter: dirigirse a todo el mercado con un producto distinto y valorado.",
+"2.2.3.3"
+],
+[
+"ENFOQUE",
+"Estrategia de Porter: concentrarse en un segmento concreto, con costes o con diferenciación.",
+"2.2.3.3"
+],
+[
+"MARKETING MIX",
+"Decisiones coordinadas de producto, precio, distribución y comunicación.",
+"2.2.3.4"
+],
+[
+"IMPLEMENTACIÓN",
+"Programas, calendario, presupuesto y responsables para llevar a la práctica las 4 P.",
+"2.2"
+]
+],
+"mercado": [
+[
+"MERCADO POTENCIAL",
+"Consumidores que muestran interés por un producto.",
+"3.1.1"
+],
+[
+"MERCADO DISPONIBLE",
+"Consumidores con interés, ingresos y acceso al producto.",
+"3.1.1"
+],
+[
+"MERCADO OBJETIVO",
+"Parte del mercado disponible cualificado a la que la empresa decide dirigirse.",
+"3.1.1"
+],
+[
+"MERCADO PENETRADO",
+"Consumidores que ya han comprado el producto.",
+"3.1.1"
+],
+[
+"DEMANDA NEGATIVA",
+"Situación en la que gran parte del mercado rechaza el producto.",
+"3.1.4"
+],
+[
+"DEMANDA LATENTE",
+"Hay un deseo, pero todavía ningún producto lo satisface.",
+"3.1.4"
+],
+[
+"DEMANDA DECRECIENTE",
+"Demanda que cae de forma progresiva.",
+"3.1.4"
+],
+[
+"DEMANDA IRREGULAR",
+"Demanda con oscilaciones estacionales o temporales.",
+"3.1.4"
+],
+[
+"DEMANDA EN EXCESO",
+"Demanda que supera la capacidad de la empresa.",
+"3.1.4"
+],
+[
+"DEMANDA INDESEABLE",
+"Demanda de un consumo perjudicial para la sociedad.",
+"3.1.4"
+],
+[
+"MARKETING DE MASAS",
+"Oferta única para todos los consumidores (contrasegmentación).",
+"3.2"
+],
+[
+"MARKETING SEGMENTADO",
+"Ofertas distintas para segmentos distintos del mercado.",
+"3.2"
+],
+[
+"SEGMENTACIÓN GEOGRÁFICA",
+"División del mercado por región, tamaño de la localidad, clima o idioma.",
+"3.2.5"
+],
+[
+"SEGMENTACIÓN DEMOGRÁFICA",
+"División del mercado por sexo, edad, educación, ocupación, clase social o familia.",
+"3.2.5"
+],
+[
+"SEGMENTACIÓN CONDUCTUAL",
+"División del mercado por tipo de usuario, intensidad de uso, beneficio buscado o lealtad.",
+"3.2.5"
+],
+[
+"SEGMENTACIÓN PSICOGRÁFICA",
+"División del mercado por estilos de vida y personalidad.",
+"3.2.5"
+],
+[
+"ATRACTIVO ESTRUCTURAL",
+"Valoración de un segmento según competencia, nuevos entrantes, sustitutivos y poder de compradores y proveedores.",
+"3.3"
+],
+[
+"MARKETING INDIFERENCIADO",
+"Estrategia de cobertura con la misma oferta para todo el mercado.",
+"3.3"
+],
+[
+"MARKETING CONCENTRADO",
+"Estrategia de cobertura centrada en un único segmento.",
+"3.3"
+],
+[
+"MARKETING DIFERENCIADO",
+"Estrategia de cobertura dirigida a varios segmentos con ofertas adaptadas.",
+"3.3"
+],
+[
+"ATRIBUTOS CLAVE",
+"Características principales del producto que se identifican para posicionarlo.",
+"3.4"
+],
+[
+"MAPA DE LA COMPETENCIA",
+"Representación que sitúa a los competidores según los atributos clave.",
+"3.4"
+],
+[
+"POSICIONAMIENTO",
+"Elegir y comunicar el lugar que la oferta quiere ocupar en la mente del consumidor frente a la competencia.",
+"3.4"
+],
+[
+"ESTÍMULOS DE MARKETING",
+"Acciones de la empresa sobre producto, precio, distribución y comunicación.",
+"4.2.1"
+],
+[
+"ESTÍMULOS DEL ENTORNO",
+"Fuerzas económicas, tecnológicas, políticas y culturales que influyen en el comprador.",
+"4.2.1"
+],
+[
+"CULTURA",
+"Ideas, valores, normas y comportamientos aprendidos en sociedad.",
+"4.2.2"
+],
+[
+"SUBCULTURA",
+"Grupo regional, religioso o étnico con valores propios dentro de una cultura.",
+"4.2.2"
+],
+[
+"CLASE SOCIAL",
+"División homogénea y ordenada de la sociedad cuyos miembros comparten valores e intereses.",
+"4.2.2"
+],
+[
+"GRUPOS DE REFERENCIA",
+"Grupos de pertenencia o de aspiración que influyen en las actitudes y la conducta.",
+"4.2.2"
+],
+[
+"ESTATUS",
+"Consideración social asociada al papel que una persona desempeña en un grupo.",
+"4.2.2"
+],
+[
+"ROLES DE COMPRA",
+"Papeles en una compra: iniciador, influenciador, decisor, comprador y usuario.",
+"4.2.2"
+],
+[
+"PERFIL SOCIODEMOGRÁFICO",
+"Edad y ciclo de vida, ocupación y circunstancias económicas del consumidor.",
+"4.2.2"
+],
+[
+"PERFIL PSICOGRÁFICO",
+"Estilo de vida y personalidad del consumidor.",
+"4.2.2"
+],
+[
+"MOTIVACIÓN",
+"Necesidades que se convierten en motivos para actuar.",
+"4.2.2"
+],
+[
+"PERCEPCIÓN",
+"Forma en que cada persona selecciona e interpreta la información.",
+"4.2.2"
+],
+[
+"APRENDIZAJE",
+"Cambios en la conducta derivados de la experiencia.",
+"4.2.2"
+],
+[
+"ACTITUDES",
+"Juicios y predisposiciones adquiridos que guían la elección del consumidor.",
+"4.2.2"
+],
+[
+"RECONOCIMIENTO DE LA NECESIDAD",
+"Primera fase de la compra: se percibe una diferencia entre la situación real y la deseada.",
+"4.3"
+],
+[
+"BÚSQUEDA DE INFORMACIÓN",
+"Fase de la compra con atención intensificada o búsqueda activa en fuentes personales, comerciales y públicas.",
+"4.3"
+],
+[
+"EVALUACIÓN DE ALTERNATIVAS",
+"Fase de la compra que va del conjunto total de marcas al de consideración y al de elección.",
+"4.3"
+],
+[
+"DECISIÓN DE COMPRA",
+"Fase en la que se elige marca, establecimiento, momento, cantidad y forma de pago.",
+"4.3"
+],
+[
+"COMPORTAMIENTO POSCOMPRA",
+"Satisfacción o insatisfacción tras la compra, disonancia cognitiva y boca-oído.",
+"4.3"
+],
+[
+"COMPRA COMPLEJA",
+"Compra con alta implicación y grandes diferencias entre marcas.",
+"4.4"
+],
+[
+"COMPRA REDUCTORA DE DISONANCIA",
+"Compra con alta implicación y pocas diferencias entre marcas.",
+"4.4"
+],
+[
+"BÚSQUEDA VARIADA",
+"Compra con baja implicación y diferencias significativas entre marcas.",
+"4.4"
+],
+[
+"COMPRA HABITUAL",
+"Compra con baja implicación y pocas diferencias entre marcas.",
+"4.4"
+],
+[
+"DEMANDA DERIVADA",
+"Demanda organizacional que depende de la demanda final y suele ser inelástica.",
+"4.5"
+],
+[
+"COMPRA CONJUNTA",
+"Compra organizacional con varias influencias y decisión colegiada.",
+"4.5"
+]
+],
+"producto": [
+[
+"PRODUCTO BÁSICO",
+"El beneficio esencial que el cliente compra.",
+"5.1.1"
+],
+[
+"PRODUCTO REAL",
+"Producto con su calidad, diseño, marca, envase y características.",
+"5.1.1"
+],
+[
+"PRODUCTO AUMENTADO",
+"Producto con servicios y ventajas añadidos: garantía, instalación, financiación…",
+"5.1.1"
+],
+[
+"TANGIBILIDAD",
+"Criterio que sitúa los productos en un continuo que va de los bienes puros a los servicios puros.",
+"5.1.2"
+],
+[
+"DURABILIDAD",
+"Criterio que distingue bienes duraderos y no duraderos.",
+"5.1.2"
+],
+[
+"BIENES INDUSTRIALES",
+"Materias primas, elementos incorporables, instalaciones, equipo y suministros.",
+"5.1.2"
+],
+[
+"BIENES DE CONVENIENCIA",
+"Bienes baratos que se compran con frecuencia y poco esfuerzo.",
+"5.1.2"
+],
+[
+"BIENES COMERCIALES",
+"Bienes en los que se comparan calidad, precio y estilo antes de comprar.",
+"5.1.2"
+],
+[
+"BIENES DE ESPECIALIDAD",
+"Bienes con rasgos únicos por los que el comprador hace un esfuerzo especial.",
+"5.1.2"
+],
+[
+"BIENES NO BUSCADOS",
+"Productos que el cliente no piensa comprar.",
+"5.1.2"
+],
+[
+"NOMBRE DE MARCA",
+"Parte pronunciable de la marca; debe ser fácil de leer y recordar, evocador y registrable.",
+"5.2.1"
+],
+[
+"LOGOTIPO",
+"Parte visual de la marca.",
+"5.2.1"
+],
+[
+"PATROCINIO DE MARCA",
+"Quién respalda la marca: el fabricante, el distribuidor (marca privada), una licencia o una alianza.",
+"5.2.1"
+],
+[
+"EXTENSIÓN DE MARCA",
+"Estrategia de usar una marca existente para productos de una categoría nueva.",
+"5.2.1"
+],
+[
+"MULTIMARCA",
+"Estrategia de lanzar varias marcas en la misma categoría de producto.",
+"5.2.1"
+],
+[
+"ENVASE",
+"Recipiente que protege, almacena, atrae, proyecta la marca y facilita el uso.",
+"5.2.2"
+],
+[
+"EMBALAJE",
+"Nivel exterior del envase que agrupa y protege el producto para almacenarlo y transportarlo.",
+"5.2.2"
+],
+[
+"ETIQUETA",
+"Información de denominación, fabricante, composición, caducidad, contenido, lote y procedencia.",
+"5.2.3"
+],
+[
+"AMPLITUD",
+"Número de líneas de productos de la cartera.",
+"5.3"
+],
+[
+"PROFUNDIDAD",
+"Número de productos dentro de cada línea.",
+"5.3"
+],
+[
+"LONGITUD",
+"Número total de productos de la cartera.",
+"5.3"
+],
+[
+"CONSISTENCIA",
+"Grado de homogeneidad entre las líneas de productos.",
+"5.3"
+],
+[
+"ALARGAR LA LÍNEA",
+"Ampliar una línea hacia abajo, hacia arriba o en ambos sentidos.",
+"5.3"
+],
+[
+"INTANGIBILIDAD",
+"Rasgo de los servicios: no se pueden ver ni probar antes de comprarlos.",
+"5.4"
+],
+[
+"INSEPARABILIDAD",
+"Rasgo de los servicios: se producen y consumen a la vez, junto a su proveedor.",
+"5.4"
+],
+[
+"VARIABILIDAD",
+"Rasgo de los servicios: su calidad depende de quién, cuándo y dónde.",
+"5.4"
+],
+[
+"CARÁCTER PERECEDERO",
+"Rasgo de los servicios: no se pueden almacenar.",
+"5.4"
+],
+[
+"ARMA COMPETITIVA",
+"El precio es muy poderoso frente a los rivales, sobre todo con productos poco diferenciados.",
+"6.1.1"
+],
+[
+"EFECTO PSICOLÓGICO",
+"El precio influye en la calidad percibida; a veces es la única información del comprador.",
+"6.1.1"
+],
+[
+"COSTES",
+"Factor que marca el límite inferior del precio.",
+"6.1.2"
+],
+[
+"VALOR PERCIBIDO",
+"Lo que el cliente cree que vale la oferta; marca el límite superior del precio.",
+"6.2"
+],
+[
+"COSTE MÁS MARGEN",
+"Método de fijación de precios: precio = coste total unitario + margen.",
+"6.2"
+],
+[
+"BENEFICIO OBJETIVO",
+"Método que fija el precio que permite lograr un beneficio previsto.",
+"6.2"
+],
+[
+"UMBRAL DE RENTABILIDAD",
+"Volumen de ventas a partir del cual los ingresos cubren todos los costes.",
+"6.2"
+],
+[
+"LICITACIÓN",
+"Precio que se ofrece en un concurso según lo que se espera que ofrezcan los rivales.",
+"6.2"
+],
+[
+"DESCUENTOS",
+"Rebajas de precio por cantidad, pronto pago, ofertas, rebajas o segundo mercado.",
+"6.3.1"
+],
+[
+"PRECIO DE PENETRACIÓN",
+"Precio bajo de lanzamiento para ganar cuota de mercado rápidamente.",
+"6.3.2"
+],
+[
+"DESNATADO",
+"Precio alto de lanzamiento que se reduce poco a poco; para productos innovadores y difíciles de imitar.",
+"6.3.2"
+],
+[
+"LÍDER DE PÉRDIDAS",
+"Producto vendido sin margen para atraer clientes.",
+"6.3.3"
+],
+[
+"PRECIO DEL PAQUETE",
+"Precio conjunto inferior a la suma de las partes.",
+"6.3.3"
+],
+[
+"PRECIO EN DOS PARTES",
+"Precio formado por una cuota fija más una parte variable.",
+"6.3.3"
+],
+[
+"PRECIO ÚNICO",
+"Mismo precio para todos los productos.",
+"6.3.3"
+],
+[
+"PRECIO HABITUAL",
+"Precio asociado a una cifra redonda o a la costumbre.",
+"6.3.4"
+],
+[
+"PRECIO DE PRESTIGIO",
+"Precio alto para transmitir calidad y estatus.",
+"6.3.4"
+],
+[
+"PRECIO IMPAR",
+"Precio con terminaciones que sugieren un importe más bajo, como 9,99 €.",
+"6.3.4"
+],
+[
+"PRECIO LIBRE A BORDO",
+"Precio en origen: el transporte lo paga el cliente.",
+"6.3.5"
+],
+[
+"ENTREGA UNIFORME",
+"Mismo precio en cualquier lugar de consumo.",
+"6.3.5"
+],
+[
+"PRECIO POR ZONAS",
+"Precio distinto según la zona geográfica.",
+"6.3.5"
+]
+],
+"distribucion": [
+[
+"UTILIDAD DE TIEMPO",
+"La distribución pone el producto a disposición en el momento en que se necesita.",
+"7.1.1"
+],
+[
+"UTILIDAD DE LUGAR",
+"La distribución sitúa suficientes puntos de venta cerca del consumidor.",
+"7.1.1"
+],
+[
+"UTILIDAD DE POSESIÓN",
+"La distribución entrega el producto para su uso o consumo.",
+"7.1.1"
+],
+[
+"INTERMEDIARIO",
+"Organización del canal que aporta contactos, experiencia y surtido y reduce el número de transacciones.",
+"7.1.2"
+],
+[
+"CANAL DIRECTO",
+"Canal en el que el fabricante vende directamente al consumidor.",
+"7.2.1"
+],
+[
+"CANAL CORTO",
+"Canal con un solo intermediario, el minorista.",
+"7.2.1"
+],
+[
+"CANAL LARGO",
+"Canal con mayorista y minorista entre fabricante y consumidor.",
+"7.2.1"
+],
+[
+"MAYORISTA",
+"Intermediario que vende a otros intermediarios; aparece en el canal largo.",
+"7.2.1"
+],
+[
+"MINORISTA",
+"Intermediario que vende al consumidor final.",
+"7.2.1"
+],
+[
+"DISTRIBUCIÓN INTENSIVA",
+"Estrategia de estar en el máximo número de puntos de venta.",
+"7.2.1"
+],
+[
+"DISTRIBUCIÓN SELECTIVA",
+"Estrategia de estar en puntos de venta seleccionados.",
+"7.2.1"
+],
+[
+"DISTRIBUCIÓN EXCLUSIVA",
+"Estrategia de estar en el mínimo de puntos de venta, con exclusividad.",
+"7.2.1"
+],
+[
+"CENTRAL DE COMPRAS",
+"Organización que agrupa las compras de varios comercios para negociar mejor.",
+"7.3.1"
+],
+[
+"AUTOSERVICIO MAYORISTA",
+"Mayorista de servicio limitado en el que el cliente se sirve y paga al contado (cash & carry).",
+"7.3.1"
+],
+[
+"FRANQUICIA",
+"Fórmula de asociacionismo en la que un franquiciado explota la marca y el modelo de un franquiciador.",
+"7.3.2"
+],
+[
+"COOPERATIVA",
+"Fórmula de asociacionismo comercial entre detallistas o consumidores.",
+"7.3.2"
+],
+[
+"HIPERMERCADO",
+"Formato comercial de gran superficie con surtido amplio en alimentación y no alimentación.",
+"7.3.2"
+],
+[
+"CENTRO COMERCIAL",
+"Localización que reúne muchos comercios en un mismo espacio.",
+"7.3.2"
+],
+[
+"VENTA SIN TIENDA",
+"Venta por correo, catálogo, teléfono, televisión, internet, máquina automática, puerta a puerta o multinivel.",
+"7.3.2"
+],
+[
+"PROCESAMIENTO DE PEDIDOS",
+"Actividad logística: comprobar la solvencia, preparar el pedido y registrar el inventario.",
+"7.4"
+],
+[
+"ALMACENAMIENTO",
+"Actividad logística de recepción, clasificación, conservación y expedición.",
+"7.4"
+],
+[
+"GESTIÓN DE EXISTENCIAS",
+"Actividad logística que decide cuándo y cuánto pedir.",
+"7.4"
+],
+[
+"TRANSPORTE",
+"Actividad logística de elegir el medio para mover las mercancías.",
+"7.4"
+],
+[
+"PROCESO DE COMUNICACIÓN",
+"Emisor, codificación, mensaje, medio, decodificación, receptor, respuesta y ruido.",
+"8.1"
+],
+[
+"RUIDO",
+"Interferencia que distorsiona el mensaje en el proceso de comunicación.",
+"8.1"
+],
+[
+"ESTRATEGIA PUSH",
+"Empujar el producto a través del canal con acciones dirigidas a los intermediarios.",
+"8.1"
+],
+[
+"ESTRATEGIA PULL",
+"Atraer al consumidor para que pida el producto al canal.",
+"8.1"
+],
+[
+"OBJETIVOS PUBLICITARIOS",
+"Lo que se quiere conseguir con la publicidad: informar, persuadir o recordar.",
+"8.2"
+],
+[
+"PRESUPUESTO PUBLICITARIO",
+"Dinero de la campaña: arbitrario, porcentaje de ventas, según la competencia, histórico u objetivos y tareas.",
+"8.2"
+],
+[
+"ESTRATEGIA CREATIVA",
+"Qué decir y cómo: del documento de partida al mensaje, el boceto y el original.",
+"8.2"
+],
+[
+"ESTRATEGIA DE DIFUSIÓN",
+"Elección de medios y soportes según cobertura, frecuencia y coste por mil.",
+"8.2"
+],
+[
+"COBERTURA",
+"Proporción del público objetivo que recibe el mensaje al menos una vez.",
+"8.2"
+],
+[
+"FRECUENCIA",
+"Número de veces que el público recibe el mensaje.",
+"8.2"
+],
+[
+"PRETEST",
+"Evaluación de la eficacia publicitaria antes de lanzar la campaña.",
+"8.2"
+],
+[
+"POSTEST",
+"Evaluación de la eficacia publicitaria después de la campaña: recuerdo, atención y compra.",
+"8.2"
+],
+[
+"AGENCIA DE PUBLICIDAD",
+"Socio que desarrolla la campaña para el anunciante.",
+"8.2"
+],
+[
+"PROMOCIÓN AL CONSUMIDOR",
+"Muestras, cupones, reembolsos, premios, regalos y programas de fidelidad.",
+"8.3"
+],
+[
+"PROMOCIÓN AL CANAL",
+"Descuentos, bonificaciones y producto gratis para los intermediarios.",
+"8.3"
+],
+[
+"PROMOCIÓN AL EQUIPO DE VENTAS",
+"Ferias, convenciones y concursos para los vendedores.",
+"8.3"
+],
+[
+"CUPÓN",
+"Vale que da al consumidor un descuento al comprar.",
+"8.3"
+],
+[
+"RELACIONES PÚBLICAS",
+"Comunicación con los públicos externos e internos mediante publicaciones, eventos, patrocinios y noticias.",
+"8.4"
+],
+[
+"PATROCINIO",
+"Instrumento de relaciones públicas: apoyar un evento o una causa para asociarle la marca.",
+"8.4"
+],
+[
+"VENTA PERSONAL",
+"Comunicación directa del vendedor: buscar clientes, vender a los actuales y generar información.",
+"8.5"
+],
+[
+"PROSPECCIÓN",
+"Primera fase del proceso de venta: buscar e identificar clientes potenciales.",
+"8.5"
+],
+[
+"OBJECIONES",
+"Dudas o reparos del cliente que el vendedor debe tratar antes del cierre.",
+"8.5"
+],
+[
+"CIERRE",
+"Fase del proceso de venta en la que se consigue el pedido.",
+"8.5"
+],
+[
+"TELEVENTA",
+"Marketing directo por teléfono o televisión.",
+"8.6"
+],
+[
+"VENTA ONLINE",
+"Marketing directo a través del ordenador e internet.",
+"8.6"
+],
+[
+"VENTA MULTINIVEL",
+"Venta a través de redes de distribuidores independientes.",
+"8.6"
+]
+]
+};
+const MARKETING_LEVEL_NAMES={"mixto": "Mixto · Todo el manual (temas 1 a 8)", "concepto": "Nivel 1 · Concepto y plan de marketing (temas 1-2)", "mercado": "Nivel 2 · Mercados y consumidor (temas 3-4)", "producto": "Nivel 3 · Producto y precio (temas 5-6)", "distribucion": "Nivel 4 · Distribución y comunicación (temas 7-8)"};
+const WORDS=Object.values(MARKETING_BANK).flat().map(x=>x[0]);
+const DEFINITIONS=Object.fromEntries(Object.values(MARKETING_BANK).flat().map(x=>[x[0],x[1]]));
+const SECTIONS=Object.fromEntries(Object.values(MARKETING_BANK).flat().map(x=>[x[0],x[2]]));
+
+/* ===== AUDIO ENGINE ===== */
+let audioCtx=null, soundOn=true;
+function audioStart(){try{if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended')audioCtx.resume()}catch(e){}}
+function tone(freq,dur=.12,type='sine',gain=.035,delay=0){
+ if(!soundOn)return; audioStart(); if(!audioCtx)return;
+ const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type=type;o.frequency.value=freq;
+ g.gain.setValueAtTime(0,audioCtx.currentTime+delay);g.gain.linearRampToValueAtTime(gain,audioCtx.currentTime+delay+.015);
+ g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+delay+dur);o.connect(g);g.connect(audioCtx.destination);
+ o.start(audioCtx.currentTime+delay);o.stop(audioCtx.currentTime+delay+dur+.03);
+}
+function sfx(kind){
+ if(kind==='click'){tone(520,.07,'square',.025);tone(760,.08,'square',.018,.055)}
+ if(kind==='good'){tone(523,.12,'triangle',.035);tone(659,.14,'triangle',.035,.08);tone(784,.22,'triangle',.045,.17)}
+ if(kind==='bad'){tone(220,.22,'sawtooth',.035);tone(150,.32,'sawtooth',.03,.14)}
+ if(kind==='assassin'){tone(110,.42,'sawtooth',.05);tone(70,.5,'sawtooth',.04,.18)}
+ if(kind==='win'){[523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.05,i*.13))}
+}
+
+/* ===== MÚSICA DE FONDO: grabación real de dominio público =====
+   Edvard Grieg — In the Hall of the Mountain King
+   Interpretación: Czech National Symphony Orchestra / Musopen Symphony
+   Fuente: Wikimedia Commons, grabación liberada al dominio público. */
+let musicTimer=null, musicStep=0, musicGain=null, bgAudio=null;
+const bgMusicUrl='https://upload.wikimedia.org/wikipedia/commons/b/bb/Musopen_-_In_the_Hall_Of_The_Mountain_King.ogg';
+function startMusic(){
+  if(!soundOn)return;
+  try{
+    if(!bgAudio){
+      bgAudio=new Audio(bgMusicUrl);
+      bgAudio.loop=true;
+      bgAudio.preload='auto';
+    }
+    bgAudio.muted=false;
+    bgAudio.volume=.38;
+    const p=bgAudio.play();
+    if(p&&p.catch)p.catch(()=>{});
+  }catch(e){console.warn('No se pudo reproducir la música de fondo',e);}
+}
+function stopMusic(){
+  if(bgAudio){try{bgAudio.pause();bgAudio.currentTime=0;bgAudio.muted=true;bgAudio.volume=0;}catch(e){}}
+}
+function setMusicMuted(muted){
+  if(!bgAudio)return;
+  try{
+    bgAudio.muted=muted;
+    bgAudio.volume=muted?0:.38;
+    if(muted){bgAudio.pause();bgAudio.currentTime=0;}
+  }catch(e){}
+}
+
+/* ===== SHOW TRANSITIONS ===== */
+function pulseCard(i){
+ const cards=document.querySelectorAll('.card'); if(cards[i]){cards[i].classList.remove('pulse');void cards[i].offsetWidth;cards[i].classList.add('pulse')}
+}
+function showTurnTransition(teamName){
+ const isRed=teamName==='red';
+ const title=isRed?'🔴 TURNO ROJO':'🔵 TURNO AZUL';
+ battle(title,'EL DESTINO ESTÁ EN VUESTRAS MANOS',isRed?'red':'blue',false);
+}
+function showCountdown(done){
+ const box=document.getElementById('battleBox');
+ const overlay=document.getElementById('overlay');
+ overlay.classList.add('show','countdownOverlay');
+ document.documentElement.classList.add('countdownActive');
+ document.body.classList.add('countdownActive');
+ let n=3;
+ const tick=()=>{
+   box.innerHTML='<div class="kicker">BATTLE ARENA</div><div class="countdown">'+n+'</div><p>PREPARAOS…</p>';
+   tone(n===1?880:660,.12,'square',.035);
+   if(n--<=1){setTimeout(()=>{closeBattle();if(done)done()},650);return}
+   setTimeout(tick,700);
+ };
+ tick();
+}
+
+
+function toggleSound(){
+  soundOn=!soundOn;
+  const b=document.getElementById("soundBtn");
+  const lb=document.getElementById("lobbyMusicBtn");
+  if(b)b.textContent=soundOn?"🔊":"🔇";
+  if(lb)lb.textContent=soundOn?"🔊 MÚSICA":"🔇 MÚSICA";
+  if(soundOn){ audioStart(); startMusic(); }
+  else { setMusicMuted(true); stopMusic(); }
+}
+
+function openCoverMenu(){
+  try{audioStart();startMusic();sfx("click")}catch(e){}
+  const m=document.getElementById('coverMenu');
+  if(!m)return;
+  m.classList.add('show');
+  m.setAttribute('aria-hidden','false');
+}
+function closeCoverMenu(){
+  const m=document.getElementById('coverMenu');
+  if(!m)return;
+  m.classList.remove('show');
+  m.setAttribute('aria-hidden','true');
+}
+
+let authReadyPromise=null;
+function init(){
+ try{
+  if(firebaseConfig.apiKey==="REEMPLAZAR_API_KEY"){ toast("⚠️ Falta pegar la configuración de Firebase en este HTML."); return; }
+  firebase.initializeApp(firebaseConfig);
+  auth=firebase.auth();
+  db=firebase.database();
+  authReadyPromise=new Promise((resolve,reject)=>{
+    let settled=false;
+    const unsub=auth.onAuthStateChanged(user=>{
+      if(user && !settled){
+        settled=true; uid=user.uid; try{unsub()}catch(e){}
+        resolve(user);
+      }
+    });
+    auth.signInAnonymously().catch(err=>{
+      if(!settled){settled=true;try{unsub()}catch(e){};reject(err);}
+    });
+    setTimeout(()=>{
+      if(!settled){settled=true;try{unsub()}catch(e){};reject(new Error("Firebase no ha completado la autenticación anónima en 8 segundos."));}
+    },8000);
+  }).catch(e=>{
+    console.error("Firebase Auth:",e);
+    toast("❌ Firebase: "+(e.code||e.message||e));
+    throw e;
+  });
+ }catch(e){
+  console.error("Firebase init:",e);
+  toast("❌ No se pudo inicializar Firebase: "+(e.message||e));
+ }
+}
+async function ensureFirebaseReady(){
+  if(!db||!auth) throw new Error("Firebase todavía no está inicializado.");
+  if(uid) return uid;
+  if(!authReadyPromise) throw new Error("Firebase todavía está conectando.");
+  const user=await authReadyPromise;
+  uid=user.uid;
+  return uid;
+}
+function show(id){
+ try{audioStart();sfx("click")}catch(e){}
+ if(id==='home'){closeCoverMenu();startMusic();}
+ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+ const target=document.getElementById(id);
+ if(target)target.classList.add('active');
+ if(id==='create'||id==='join'||id==='spectator'||id==='lobby')startMusic();
+ if(id==='game')stopMusic();
+}
+function avatarPicker(id,initial='diego'){
+ const el=document.getElementById(id); if(!el)return; el.innerHTML='';
+ Object.values(avatars).forEach(a=>{
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='avatar'+(a.id===initial?' selected':'');
+  b.innerHTML='<img src="'+a.url+'" alt="'+a.name+'"><span>'+a.name+'</span>';
+  b.onclick=()=>{selectedAvatar=a.id;el.querySelectorAll('.avatar').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');try{sfx('click')}catch(e){}};
+  el.appendChild(b);
+ });
+}
+avatarPicker('hostAvatars');
+avatarPicker('joinAvatars');
+
+document.getElementById('home').addEventListener('click',function(e){
+  if(e.target.closest('#coverMenu')) return;
+  openCoverMenu();
+});
+document.getElementById('coverMenu').addEventListener('click',function(e){e.stopPropagation();});
+
+function code(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeBoard(level='mixto'){
+  const pool=(level==='mixto'||!MARKETING_BANK[level])?WORDS:MARKETING_BANK[level].map(x=>x[0]);
+  // Tablero fijo de 24 casillas: 6 columnas × 4 filas.
+  // Como en el juego original: el equipo que empieza tiene una palabra más (9 frente a 8) para compensar.
+  // 9 del equipo inicial + 8 del otro + 6 neutrales + 1 asesino = 24.
+  const words=shuffle([...new Set(pool)]).slice(0,24);
+  const start=Math.random()<.5?'red':'blue';
+  const other=start==='red'?'blue':'red';
+  const roles=shuffle([...Array(9).fill(start),...Array(8).fill(other),...Array(6).fill('neutral'),'assassin']);
+  if(words.length!==24||roles.length!==24)throw new Error('No se pudieron generar las 24 casillas del tablero.');
+  const secrets={};
+  for(let i=0;i<24;i++){if(roles[i]===undefined)throw new Error('Identidad secreta indefinida en la casilla '+i+'.');secrets[String(i)]=roles[i];}
+  const targets={red:start==='red'?9:8,blue:start==='blue'?9:8};
+  return {words,revealed:Array(24).fill(false),revealedRoles:{},secrets,turn:start,targets,redScore:0,blueScore:0,winner:null,clue:"",clueNumber:"",round:1,clueGuesses:0};
+}
+async function createRoom(){
+  const btn=document.querySelector('#create .btn.gold');
+  if(btn){btn.disabled=true;btn.textContent='⏳ CONECTANDO CON FIREBASE…';}
+  try{
+    audioStart(); startMusic();
+    await ensureFirebaseReady();
+    const hostName=(document.getElementById('hostName').value||'Game Master').trim()||'Game Master';
+    room=code(); role='host'; team=null;
+    const level=document.getElementById('marketingLevel').value||'mixto';
+    const mode=document.getElementById('marketingMode').value||'rapido';
+    const s=makeBoard(level);
+    const roomData={
+      public:{words:s.words,revealed:s.revealed,revealedRoles:{},turn:s.turn,targets:s.targets,matchWins:{red:0,blue:0},conceptPending:false,redScore:0,blueScore:0,winner:null,clue:"",clueNumber:"",clueGuesses:0,round:1,status:"lobby",hostName,createdAt:Date.now(),gameType:"marketing",level,mode},
+      host:{uid,name:hostName,avatar:selectedAvatar||'diego'},
+      captains:{red:null,blue:null},
+      secrets:{red:s.secrets,blue:s.secrets}
+    };
+    const invalidSecret=Object.keys(roomData.secrets.red).find(k=>roomData.secrets.red[k]===undefined);
+    if(invalidSecret!==undefined) throw new Error('Identidad secreta indefinida en la casilla '+invalidSecret+'.');
+
+    const ref=db.ref('secretCodeArena/rooms/'+room);
+    toast('⏳ Creando sala '+room+'…');
+    await ref.set(roomData);
+    const verify=await ref.child('host/uid').once('value');
+    if(verify.val()!==uid) throw new Error('Firebase no confirmó la creación de la sala.');
+    listen();
+    show('lobby');
+    await renderLobby();
+    startMusic();
+    toast('🏆 Sala '+room+' creada correctamente.');
+  }catch(e){
+    console.error('CREATE ROOM ERROR',e);
+    const detail=e && (e.code||e.message) ? (e.code?e.code+' — ':'')+(e.message||'') : String(e);
+    toast('❌ NO SE PUDO CREAR LA SALA: '+detail);
+    room=null; role='host';
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='CREAR SALA Y PREPARAR TABLERO';}
+  }
+}
+function joinRoom(t){
+ if(!db||!uid){toast("⏳ Firebase todavía está conectando. Espera 1-2 segundos y vuelve a pulsar.");return}
+ room=(document.getElementById('roomInput').value||'').trim().toUpperCase();team=t;role='captain';
+ myCaptain={name:(document.getElementById('joinName').value||'Capitán '+(t==='red'?'Rojo':'Azul')).trim(),avatar:selectedAvatar||'diego'};
+ if(!room){toast("Introduce el código de la sala.");return}
+ const name=(document.getElementById('joinName').value||'Capitán '+(t==='red'?'Rojo':'Azul')).trim();
+ db.ref('secretCodeArena/rooms/'+room).once('value').then(roomSnap=>{
+   if(!roomSnap.exists()){throw new Error("La sala "+room+" no existe.");}
+   return db.ref('secretCodeArena/rooms/'+room+'/captains/'+t).transaction(cur=>cur&&cur.uid?cur:{uid,name,avatar:selectedAvatar||'diego'});
+ }).then(r=>{
+   const seat=r.snapshot&&r.snapshot.val();
+   if(!r.committed||!seat||seat.uid!==uid){
+     // La transacción "confirma" aunque el puesto ya fuera de otro: hay que comprobar de quién es
+     toast("Ese puesto ya lo ocupa otro capitán. Elige el otro bando.");room=null;role='host';team=null;return}
+   myCaptain={name:seat.name||name,avatar:seat.avatar||selectedAvatar||'diego'};
+   listen();show('lobby');renderLobby();
+ }).catch(e=>{
+   console.error(e);
+   toast("❌ "+(e.message||"No se pudo unir a la sala."));
+ });
+}
+function joinSpectator(){
+ room=(document.getElementById('spectatorRoom').value||'').trim().toUpperCase();role='spectator';team=null;
+ if(!room){toast("Introduce el código.");return}
+ // Si este navegador creó la sala, recupera el papel de Game Master (por ejemplo, tras recargar)
+ const go=()=>{listen();show('game');};
+ if(db&&uid){db.ref('secretCodeArena/rooms/'+room+'/host/uid').once('value').then(s=>{if(s.val()===uid){role='host';toast('🎬 Has recuperado el control de Game Master.');}go();}).catch(go);}
+ else go();
+}
+function listen(){
+ if(!db||!room)return;
+ db.ref('secretCodeArena/rooms/'+room+'/public').on('value',snap=>{
+  state=snap.val();if(!state){toast("La sala no existe.");show('home');return}
+  renderPublicEvent(state);
+  render();
+  if(state.status==='lobby') { if(document.getElementById('lobby').classList.contains('active')) renderLobby(); }
+  if(state.status==='game') { stopMusic(); show('game'); }
+  if(state.status==='finished') { stopMusic(); show('game'); }
+ });
+ db.ref('secretCodeArena/rooms/'+room+'/captains').on('value',snap=>{
+   captainsState=snap.val()||{};
+   render();
+   if(state && state.status==='lobby' && document.getElementById('lobby').classList.contains('active')) renderLobby();
+ });
+ if(role==='captain'){
+  db.ref('secretCodeArena/rooms/'+room+'/secrets/'+team).on('value',snap=>{mySecrets=snap.val()||{};render()});
+ }
+}
+function renderLobby(){
+ if(!state)return;
+ document.getElementById('lobbyCode').textContent=room;
+ db.ref('secretCodeArena/rooms/'+room+'/captains').once('value').then(s=>{
+  const c=s.val()||{};
+  const tg=state.targets||{red:8,blue:8};
+  document.getElementById('lobbyInfo').innerHTML='🔴 '+(c.red?'<b>'+esc(c.red.name)+'</b> listo':'Esperando capitán rojo')+'<br>🔵 '+(c.blue?'<b>'+esc(c.blue.name)+'</b> listo':'Esperando capitán azul')+'<br><small style="color:#8f9db2">Game Master: '+esc(state.hostName||'Game Master')+' · Empieza '+(state.turn==='red'?'ROJO':'AZUL')+' (9 palabras frente a 8)</small>';
+ });
+}
+async function startGame(){
+ try{
+  if(role!=='host') throw new Error('Solo el Game Master puede iniciar la partida.');
+  if(!db||!room) throw new Error('No hay una sala activa.');
+  await ensureFirebaseReady();
+  const s=await db.ref('secretCodeArena/rooms/'+room+'/captains').once('value');
+  const c=s.val()||{};
+  if(!c.red||!c.blue){toast('⚠️ Necesitas un capitán rojo y un capitán azul para comenzar.');return;}
+  await db.ref('secretCodeArena/rooms/'+room+'/public').update({status:'game'});
+  stopMusic();
+  showArenaIntro();
+ }catch(e){
+  console.error('START GAME ERROR',e);
+  toast('❌ No se pudo iniciar la partida: '+(e.code?e.code+' — ':'')+(e.message||e));
+ }
+}
+function showArenaIntro(){
+ db.ref('secretCodeArena/rooms/'+room+'/captains').once('value').then(s=>{
+   const c=s.val()||{};
+   document.getElementById('introRedName').textContent=c.red?(c.red.name||'CAPITÁN'):'CAPITÁN ROJO';
+   document.getElementById('introBlueName').textContent=c.blue?(c.blue.name||'CAPITÁN'):'CAPITÁN AZUL';
+   document.getElementById('introRedImg').src=avatarById(c.red&&c.red.avatar).url;
+   document.getElementById('introBlueImg').src=avatarById(c.blue&&c.blue.avatar).url;
+   document.getElementById('introShow').classList.add('show');
+   sfx('win'); burst('gold');
+ });
+}
+function enterArena(){
+ document.getElementById('introShow').classList.remove('show');
+ showCountdown(()=>{render();show('game')});
+}
+function render(){
+ if(!state)return;
+ // En los dispositivos de capitán no debe quedar ninguna ventana cinematográfica pública bloqueando el tablero.
+ if(role==='captain' && !state.winner) closeBattle();
+ document.getElementById('roomLabel').textContent=room||'----';
+ document.getElementById('redScore').textContent=state.redScore||0;
+ document.getElementById('blueScore').textContent=state.blueScore||0;
+ document.getElementById('hostTools').style.display=role==='host'?'flex':'none';
+ const ct=document.getElementById('captainTools');
+ ct.classList.toggle('active',role==='captain' && state.turn===team && !state.winner);
+ const clueActive=!!(state.clue&&state.clueNumber);
+ document.getElementById('captainTurnBadge').textContent=state.turn!==team?'ESPERANDO TURNO':clueActive?('PISTA: '+state.clue+' · '+state.clueNumber+' · LLEVÁIS '+(state.clueGuesses||0)):'TU TURNO · DA UNA PISTA';
+ ['clueInput','numberInput','clueBtn'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=clueActive?'none':'';});
+ const pb=document.getElementById('passTurnBtn');if(pb)pb.style.display=clueActive?'':'none';
+ const tg=state.targets||{red:8,blue:8};
+ document.getElementById('redScore').textContent=(state.redScore||0)+'/'+tg.red;
+ document.getElementById('blueScore').textContent=(state.blueScore||0)+'/'+tg.blue;
+ const board=document.getElementById('board');board.innerHTML='';
+ (state.words||[]).forEach((w,i)=>{
+   const c=document.createElement('button');c.type='button';c.className='card';
+   c.innerHTML='<span class="num">'+(i+1)+'</span><span class="wordText">'+w+'</span><span class="stateIcon"></span><span class="wordGlow"></span><span class="roleLabel"></span>';
+   const keyRole=state.winner&&state.revealedRoles&&state.revealedRoles[String(i)];
+   if(state.revealed&&state.revealed[i]){
+     let k=(state.revealedRoles&&state.revealedRoles[String(i)]) || 'neutral';
+     c.classList.add(k==='red'?'red':k==='blue'?'blue':k==='assassin'?'assassin':'neutral','revealed');
+     c.querySelector('.stateIcon').textContent=(k==='assassin'?'☠️':k==='red'?'🔴':k==='blue'?'🔵':'⚪');
+     c.querySelector('.roleLabel').textContent=k==='assassin'?'ASESINO':k==='neutral'?'NEUTRAL':k==='red'?'ROJO':'AZUL';
+   }else if(keyRole){
+     // Fin de ronda: clave completa, con las casillas no descubiertas atenuadas
+     c.classList.add(keyRole==='red'?'red':keyRole==='blue'?'blue':keyRole==='assassin'?'assassin':'neutral');
+     c.style.opacity='.5';
+     c.querySelector('.roleLabel').textContent=keyRole==='assassin'?'☠️ ASESINO':keyRole==='red'?'ROJO':keyRole==='blue'?'AZUL':'NEUTRAL';
+   }else if(role==='captain'){
+     const k=mySecrets[i]||'neutral';
+     c.classList.add('secret',k==='red'?'red':k==='blue'?'blue':k==='assassin'?'assassin':'neutral');
+     c.querySelector('.roleLabel').textContent=k==='assassin'?'☠️ ASESINO':k==='red'?'ROJO':k==='blue'?'AZUL':'NEUTRAL';
+   }
+   const canSelect=role==='captain' && !!team && !!state.clue && !!state.clueNumber && state.turn===team && !(state.revealed&&state.revealed[i]) && !state.winner && !state.conceptPending && Date.now()>=revealCooldownUntil;
+   c.classList.toggle('selectable',canSelect);
+   c.classList.toggle('notSelectable',!canSelect);
+   c.setAttribute('aria-disabled',canSelect?'false':'true');
+   c.addEventListener('click',function(e){
+     e.preventDefault();e.stopPropagation();
+     if(!canSelect){
+       if(role==='captain' && state.turn!==team) toast('No es el turno de tu equipo.');
+       else if(role==='captain' && !state.clue) toast('Primero debe lanzarse una pista.');
+       else if(role==='captain' && state.conceptPending) toast('Esperando a que el Game Master pulse CONTINUAR en la pantalla pública.');
+       else if(role==='captain' && Date.now()<revealCooldownUntil) toast('Espera a que termine la animación.');
+       return;
+     }
+     openWordSelection(i);
+   });
+   board.appendChild(c);
+ });
+ const metaRound=document.getElementById('metaRoundNum');
+ if(metaRound)metaRound.textContent=(state.round||1)+' · RONDAS GANADAS 🔴 '+((state.matchWins&&state.matchWins.red)||0)+' – '+((state.matchWins&&state.matchWins.blue)||0)+' 🔵';
+ const metaTurn=document.getElementById('metaTurn');
+ if(metaTurn){
+   const winning=state.winner==='red'||state.winner==='blue';
+   metaTurn.textContent=winning?'🏆 GANADOR · '+(state.winner==='red'?'ROJO':'AZUL'):state.status==='finished'?'PARTIDA TERMINADA':'TURNO · '+(state.turn==='red'?'ROJO':'AZUL');
+   metaTurn.className='metaTurn '+(winning?state.winner:(state.turn||''));
+ }
+ const turnCi=document.getElementById('turnCaptainIdentity');
+ if(turnCi && role!=='captain' && !state.winner && (state.turn==='red'||state.turn==='blue')){
+   const tc=captainsState[state.turn];
+   const av=avatarById(tc&&tc.avatar);
+   document.getElementById('turnCaptainImg').src=av.url;
+   document.getElementById('turnCaptainName').textContent=(tc&&tc.name)||('CAPITÁN '+state.turn.toUpperCase());
+   document.getElementById('turnCaptainTeam').textContent=state.turn==='red'?'CAPITÁN · EQUIPO ROJO':'CAPITÁN · EQUIPO AZUL';
+   turnCi.className='turnCaptainIdentity '+state.turn+' active';
+ }else if(turnCi){turnCi.className='turnCaptainIdentity';}
+
+ const clueBar=document.getElementById('publicClueBar');
+ const clueText=document.getElementById('publicClueText');
+ const clueNum=document.getElementById('publicClueNumber');
+ const gameScreen=document.getElementById('game');
+ const hasActiveClue=!!(state.clue && state.clueNumber && !state.winner);
+ if(gameScreen)gameScreen.classList.toggle('hasClue',hasActiveClue);
+ if(clueBar && hasActiveClue){
+   clueBar.style.display='flex';
+   clueText.textContent=state.clue;
+   clueNum.textContent=state.clueNumber;
+ }else if(clueBar){ clueBar.style.display='none'; }
+
+ const ci=document.getElementById('captainIdentity');
+ if(ci && role==='captain' && team){
+   const av=avatarById(myCaptain.avatar);
+   document.getElementById('captainIdentityImg').src=av.url;
+   document.getElementById('captainIdentityName').textContent=myCaptain.name||av.name;
+   document.getElementById('captainIdentityTeam').textContent=team==='red'?'CAPITÁN · EQUIPO ROJO':'CAPITÁN · EQUIPO AZUL';
+   ci.className='captainIdentity '+team+' active';
+ }else if(ci){ci.className='captainIdentity';}
+
+}
+
+function publishClue(){
+ if(role!=='captain'||state.turn!==team||state.winner)return;
+ if(state.clue&&state.clueNumber){toast('Ya has dado la pista de este turno.');return}
+ const clue=(document.getElementById('clueInput').value||'').trim();
+ const num=parseInt(document.getElementById('numberInput').value,10);
+ if(!clue){toast('Escribe una pista.');return}
+ if(!num||num<1||num>9){toast('El número de la pista debe estar entre 1 y 9.');return}
+ const nc=normWord(clue);
+ if((state.words||[]).some((w,i)=>!(state.revealed&&state.revealed[i])&&normWord(w).split(' ').concat([normWord(w)]).includes(nc))){toast('La pista no puede ser una palabra del tablero.');return}
+ db.ref('secretCodeArena/rooms/'+room+'/public').update({clue:clue,clueNumber:num,clueGuesses:0,event:{id:Date.now(),kind:'clue',team:team,title:'PISTA LANZADA',msg:'“'+clue+'” · '+num,type:'gold',ts:Date.now()}}).then(()=>{
+   document.getElementById('clueInput').value='';
+   document.getElementById('numberInput').value='';
+   sfx('good');
+ });
+}
+
+// El equipo puede plantarse después de acertar al menos una palabra
+function passTurn(){
+ if(role!=='captain'||!state||state.turn!==team||state.winner)return;
+ if(!state.clue||!state.clueNumber){toast('Primero da una pista.');return}
+ if(!(parseInt(state.clueGuesses,10)>0)){toast('Hay que descubrir al menos una palabra antes de pasar.');return}
+ if(Date.now()<revealCooldownUntil||state.conceptPending){toast('Espera a que termine la animación.');return}
+ const next=team==='red'?'blue':'red';
+ db.ref('secretCodeArena/rooms/'+room+'/public').update({turn:next,clue:'',clueNumber:'',clueGuesses:0}).then(()=>{
+   publishPublicEvent({kind:'turn',team:next,title:'EL EQUIPO SE PLANTA',msg:'AHORA JUEGA EL EQUIPO '+(next==='red'?'ROJO':'AZUL'),type:next});
+ });
+}
+function openWordSelection(i){
+ if(role!=='captain'||!team||!state||state.winner)return;
+ if(state.turn!==team){toast('No es el turno de tu equipo.');return}
+ if(!state.clue||!state.clueNumber){toast('Primero debe lanzarse una pista.');return}
+ if(state.revealed&&state.revealed[i])return;
+ const word=state.words&&state.words[i];
+ if(!word){toast('No se ha podido identificar esa palabra.');return}
+ if(window.revealInProgress)return;
+ if(state.conceptPending){toast('Esperando a que el Game Master pulse CONTINUAR en la pantalla pública.');return}
+ if(Date.now()<revealCooldownUntil){toast('Espera a que termine la animación en la pantalla pública.');return}
+ pendingWordIndex=i;
+ document.getElementById('confirmWordText').textContent=word;
+ document.getElementById('wordConfirmOverlay').classList.add('show');
+}
+function launchWordReveal(i){
+ const word=state.words&&state.words[i];
+ if(!word||window.revealInProgress)return;
+ window.revealInProgress=true;
+ publishPublicEvent({kind:'choice',team:team,title:'ELECCIÓN DEL CAPITÁN',msg:(team==='red'?'🔴 CAPITÁN ROJO':'🔵 CAPITÁN AZUL')+' va a descubrir: “'+word+'”',type:team});
+ setTimeout(()=>{
+   window.revealInProgress=false;
+   selectWord(i);
+ },1300);
+}
+function cancelWordSelection(){
+ pendingWordIndex=null;
+ document.getElementById('wordConfirmOverlay').classList.remove('show');
+}
+function confirmWordSelection(){
+ const i=pendingWordIndex;
+ document.getElementById('wordConfirmOverlay').classList.remove('show');
+ pendingWordIndex=null;
+ if(i===null||i===undefined)return;
+ launchWordReveal(i);
+}
+function selectWord(i){
+ if(role!=='captain'){toast('Solo un capitán puede elegir palabras.');return}
+ if(!team){toast('No se ha identificado el equipo del capitán.');return}
+ if(!state||state.winner){return}
+ if(state.turn!==team){toast("No es el turno de tu equipo.");return}
+ if(!state.clue||!state.clueNumber){toast('Primero debe lanzarse una pista.');return}
+ if(state.revealed&&state.revealed[i]){return}
+ const type=mySecrets[i]||'neutral';
+ const word=state.words[i];
+ if(!word){toast('No se ha podido identificar esa palabra.');return}
+ const updates={};updates['public/revealed/'+i]=true;updates['public/revealedRoles/'+i]=type;
+ let next=state.turn,red=state.redScore||0,blue=state.blueScore||0,winner=null;
+ const clueLimit=parseInt(state.clueNumber,10)||0;
+ const guessesUsed=(parseInt(state.clueGuesses,10)||0)+1;
+ if(type==='red') red++;
+ if(type==='blue') blue++; // puntúa el color real descubierto, nunca el equipo que lo ha elegido
+ const totalOf=c=>Object.values(mySecrets).filter(v=>v===c).length;
+ const other=team==='red'?'blue':'red';
+ if(type==='assassin'){winner=other;next=null}
+ else if(red>=totalOf('red')) winner='red';   // gana quien completa sus palabras,
+ else if(blue>=totalOf('blue')) winner='blue'; // aunque la última la destape el rival
+ else if(type!==team) next=other;
+ else if(clueLimit && guessesUsed>=clueLimit) next=other;
+ if(winner){
+   next=null;
+   updates['public/winner']=winner;
+   updates['public/matchWins/'+winner]=((state.matchWins&&state.matchWins[winner])||0)+1;
+   // Al terminar la ronda se muestra en todas las pantallas la clave completa del tablero
+   Object.keys(mySecrets).forEach(k=>{updates['public/revealedRoles/'+k]=mySecrets[k];});
+ }
+ revealCooldownUntil=Date.now()+6500;setTimeout(()=>{try{render()}catch(e){}},6600);
+
+ updates['public/clueGuesses']=next===team ? guessesUsed : 0;
+ if(next!==team) { updates['public/clue']=''; updates['public/clueNumber']=''; updates['public/clueGuesses']=0; }
+ updates['public/turn']=next;
+ updates['public/redScore']=red;updates['public/blueScore']=blue;
+ db.ref('secretCodeArena/rooms/'+room).update(updates).then(()=>{
+   pulseCard(i);
+   const resultMsg=type==='assassin'?'EL ASESINO HA TERMINADO LA PARTIDA':type==='neutral'?'NADIE PUNTÚA · CAMBIO DE TURNO':type===team?'¡PUNTO PARA '+(team==='red'?'ROJO':'AZUL')+'! · SEGUÍS EN JUEGO':'¡PUNTO PARA '+(team==='red'?'AZUL':'ROJO')+'! · EL PUNTO ES DEL EQUIPO CONTRARIO · CAMBIO DE TURNO';
+   const resultTitle=type==='assassin'?'☠️ ¡ASESINO!':type==='neutral'?'NEUTRAL':type===team?'¡ACIERTO!':'¡COLOR CONTRARIO!';
+   const publicResult={kind:'result',title:resultTitle,msg:resultMsg,type:type==='assassin'?'assassin':type};
+   setTimeout(()=>publishPublicEvent(publicResult),1100);
+   const nextPublicEvent=winner
+     ? {kind:'winner',title:'FIN DE LA BATALLA',msg:'¡VICTORIA! · '+(winner==='red'?'EQUIPO ROJO':'EQUIPO AZUL'),type:'gold'}
+     : {kind:'turn',team:next,title:'CAMBIO DE TURNO',msg:'AHORA JUEGA EL EQUIPO '+(next==='red'?'ROJO':'AZUL'),type:next};
+   if(state.mode==='docente' && type!=='assassin' && !winner){
+     /* En modo docente, el concepto aparece después de los 5 s del resultado y queda abierto.
+        El botón CONTINUAR es el que lanza el siguiente evento público. */
+     setTimeout(()=>{db.ref('secretCodeArena/rooms/'+room+'/public/conceptPending').set(true);publishPublicEvent({kind:'concept',title:'APRENDE EL CONCEPTO',msg:word+' · '+(DEFINITIONS[word]||'Concepto de marketing relacionado con la partida.')+(SECTIONS[word]?' · Manual, apartado '+SECTIONS[word]:''),type:'gold',nextEvent:nextPublicEvent});},6200);
+   }else{
+     /* En modo rápido, resultado → 5 s → siguiente turno/fin. */
+     setTimeout(()=>publishPublicEvent(nextPublicEvent),6200);
+   }
+ }).catch(e=>{
+   console.error('SELECT WORD ERROR',e);
+   toast('❌ No se pudo revelar la palabra: '+(e.code?e.code+' — ':'')+(e.message||e));
+ });
+}
+function winnerCelebration(winner){
+ const red=state.redScore||0,blue=state.blueScore||0;
+ const box=document.getElementById('battleBox');
+ box.className='battle gold';
+ box.innerHTML='<div class="kicker">FIN DE LA BATALLA</div><div class="big">🏆</div><h2>¡VICTORIA!</h2><div class="winnerName">'+(winner==='red'?'🔴 EQUIPO ROJO':'🔵 EQUIPO AZUL')+'</div><div class="endStats"><div class="statBox"><b>'+red+'</b><span>ROJO</span></div><div class="statBox"><b>'+blue+'</b><span>AZUL</span></div><div class="statBox"><b>'+((state.revealed||[]).filter(Boolean).length)+'</b><span>DESCUBIERTAS</span></div></div><button class="btn gold" onclick="closeBattle()">CELEBRAR ⚡</button>';
+ document.getElementById('overlay').classList.add('show');confetti();burst('gold');sfx('win');
+}
+function confetti(){
+ for(let i=0;i<80;i++){
+   const e=document.createElement('i');e.className='confettiPiece';
+   e.style.left=(Math.random()*100)+'vw';e.style.setProperty('--dx',(Math.random()*300-150)+'px');
+   e.style.animationDelay=(Math.random()*.65)+'s';e.style.transform='rotate('+Math.random()*180+'deg)';
+   e.style.background=['#ff3158','#2f8cff','#ffd76a','#fff'][i%4];
+   document.body.appendChild(e);setTimeout(()=>e.remove(),3600);
+ }
+}
+
+function newRound(){
+ if(role!=='host')return;
+ if(!state.winner&&!confirm('La ronda actual no ha terminado. ¿Empezar una nueva ronda?'))return;
+ stopMusic();
+ const level=state.level||'mixto'; const s=makeBoard(level);s.round=(state.round||1)+1;
+ db.ref('secretCodeArena/rooms/'+room).update({public:{words:s.words,revealed:s.revealed,revealedRoles:{},turn:s.turn,targets:s.targets,matchWins:state.matchWins||{red:0,blue:0},conceptPending:false,redScore:0,blueScore:0,winner:null,clue:"",clueNumber:"",clueGuesses:0,round:s.round,status:"game",gameType:"marketing",level,mode:state.mode||"rapido",hostName:state.hostName||"Game Master",createdAt:state.createdAt||Date.now()},secrets:{red:s.secrets,blue:s.secrets}}).then(()=>{showCountdown(()=>publishPublicEvent({kind:'round',title:'NUEVA RONDA',msg:'TODO ESTÁ EN JUEGO OTRA VEZ · '+(MARKETING_LEVEL_NAMES[level]||'FUNDAMENTOS DE MARKETING'),type:'gold'}));});
+}
+function finishGame(){
+ if(role!=='host')return;
+ if(!confirm('¿Terminar la partida?'))return;
+ stopMusic();
+ // Gana quien más rondas ha ganado; si hay empate en rondas, decide la ronda actual
+ const mw=state.matchWins||{red:0,blue:0};
+ let winner=(mw.red||0)>(mw.blue||0)?'red':(mw.blue||0)>(mw.red||0)?'blue':null;
+ if(!winner&&!state.winner)winner=(state.redScore||0)===(state.blueScore||0)?null:((state.redScore||0)>(state.blueScore||0)?'red':'blue');
+ if(!winner&&state.winner)winner=state.winner;
+ const rondas='RONDAS 🔴 '+(mw.red||0)+' – '+(mw.blue||0)+' 🔵';
+ db.ref('secretCodeArena/rooms/'+room+'/public').update({winner,status:'finished',turn:null,clue:'',clueNumber:'',conceptPending:false}).then(()=>publishPublicEvent({kind:'winner',title:'PARTIDA TERMINADA',msg:(winner?('GANA EL EQUIPO '+(winner==='red'?'ROJO':'AZUL')):'EMPATE')+' · '+rondas,type:'gold'}));
+}
+async function copyRoom(){
+  if(!room){toast("No hay un código de sala disponible.");return}
+  const text=String(room);
+  try{
+    if(navigator.clipboard&&window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      toast("✓ Código "+text+" copiado al portapapeles");
+      return;
+    }
+  }catch(e){console.warn("Clipboard API no disponible:",e)}
+  try{
+    const ta=document.createElement("textarea");
+    ta.value=text;
+    ta.setAttribute("readonly","");
+    ta.style.position="fixed";ta.style.left="-9999px";ta.style.top="0";ta.style.opacity="0";
+    document.body.appendChild(ta);
+    ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);
+    const ok=document.execCommand("copy");
+    ta.remove();
+    if(ok){toast("✓ Código "+text+" copiado al portapapeles");return}
+  }catch(e){console.warn("Fallback de copia no disponible:",e)}
+  toast("No se pudo copiar automáticamente. Código: "+text);
+}
+function publishPublicEvent(ev){
+  if(!db||!room)return;
+  ev.id=Date.now()+Math.random();ev.ts=Date.now();
+  const teamForAvatar=ev.team || ((ev.type==='red'||ev.type==='blue')?ev.type:null);
+  if(teamForAvatar){
+    db.ref('secretCodeArena/rooms/'+room+'/captains/'+teamForAvatar).once('value').then(s=>{
+      const c=s.val()||{};
+      ev.avatar=c.avatar||'diego';
+      ev.captainName=c.name||('Capitán '+(teamForAvatar==='red'?'Rojo':'Azul'));
+      db.ref('secretCodeArena/rooms/'+room+'/public/event').set(ev).catch(e=>console.warn('PUBLIC EVENT ERROR',e));
+    }).catch(()=>db.ref('secretCodeArena/rooms/'+room+'/public/event').set(ev));
+  }else{
+    db.ref('secretCodeArena/rooms/'+room+'/public/event').set(ev).catch(e=>console.warn('PUBLIC EVENT ERROR',e));
+  }
+}
+let lastPublicEventId=null;
+function renderPublicEvent(st){
+  if(role==='captain') return;
+  const ev=st&&st.event;
+  if(!ev||!ev.id||ev.id===lastPublicEventId)return;
+  lastPublicEventId=ev.id;
+  // Al abrir la pantalla pública no se repite un evento antiguo (salvo un concepto pendiente de CONTINUAR)
+  if(ev.ts&&Date.now()-ev.ts>15000&&!(ev.kind==='concept'&&st.conceptPending))return;
+
+  // La pista NO abre ninguna ventana. Solo actualiza la barra compacta superior.
+  if(ev.kind==='clue'){
+    const clueBar=document.getElementById('publicClueBar');
+    const clueText=document.getElementById('publicClueText');
+    const clueNum=document.getElementById('publicClueNumber');
+    if(clueBar){clueBar.style.display='flex';if(clueText)clueText.textContent=st.clue||ev.msg||'';if(clueNum)clueNum.textContent=st.clueNumber||'';}
+    closeBattle();
+    return;
+  }
+
+  const box=document.getElementById('battleBox');
+  if(!box)return;
+  const icon=ev.type==='assassin'?'☠️':ev.type==='red'?'🔴':ev.type==='blue'?'🔵':ev.kind==='concept'?'🧠':'⚡';
+  const teamForAvatar=ev.team || ((ev.type==='red'||ev.type==='blue')?ev.type:null);
+  const showCaptain=!!teamForAvatar && !!ev.avatar && (ev.kind==='turn'||ev.kind==='choice');
+  const av=showCaptain?avatarById(ev.avatar):null;
+  const avatarHtml=showCaptain?'<img class="battleAvatar '+teamForAvatar+'" src="'+av.url+'" alt=""><div class="battleCaptain">'+esc(ev.captainName||av.name)+'</div>':'';
+  const scoreHtml=ev.kind==='result'?'<div class="resultScore"><div class="score red">🔴 '+(st.redScore||0)+'</div><div class="score blue">🔵 '+(st.blueScore||0)+'</div></div>':'';
+  box.className='battle '+(ev.type||'gold');
+  const continueAction=ev.kind==='concept' ? 'continueConceptEvent()' : 'closeBattle()';
+  // En modo docente, al terminar la ronda se muestra el glosario de las 24 palabras del tablero
+  const glossaryHtml=(ev.kind==='winner'&&st.mode==='docente')?'<details open style="text-align:left;margin:10px 0"><summary class="tiny" style="cursor:pointer">📚 GLOSARIO DEL TABLERO</summary><div style="display:grid;gap:6px;margin-top:8px">'+(st.words||[]).map((w,i)=>{const k=st.revealedRoles&&st.revealedRoles[String(i)];const col=k==='red'?'#ff5876':k==='blue'?'#5aa0ff':k==='assassin'?'#ff0033':'#aeb9cc';return '<div style="font-size:12px;line-height:1.35"><b style="color:'+col+'">'+esc(w)+'</b> · '+esc(DEFINITIONS[w]||'')+(SECTIONS[w]?' <span style="color:#8f9cb0">('+esc(SECTIONS[w])+')</span>':'')+'</div>';}).join('')+'</div></details>':'';
+  box.innerHTML='<div class="kicker">CÓDIGO SECRETO · BATTLE ARENA</div>'+avatarHtml+'<div class="big">'+icon+'</div><h2>'+esc(ev.title)+'</h2><p>'+esc(ev.msg)+'</p>'+scoreHtml+glossaryHtml+'<div class="resultStars">✦ ✦ ✦</div><button class="btn gold" onclick="'+continueAction+'">CONTINUAR</button>';
+  document.getElementById('overlay').classList.add('show');
+  burst(ev.type||'gold');
+  if(ev.kind==='winner')confetti();
+  /* Los eventos show duran 5 segundos. El concepto docente y el final de ronda no desaparecen solos. */
+  if(ev.kind!=='concept'&&ev.kind!=='winner') setTimeout(()=>{if(lastPublicEventId===ev.id)closeBattle()},5000);
+}
+function continueConceptEvent(){
+  const ev=state&&state.event;
+  closeBattle();
+  if(!ev||ev.kind!=='concept')return;
+  // Libera el tablero: los capitanes esperan a que se lea el concepto antes de seguir
+  if(db&&room)db.ref('secretCodeArena/rooms/'+room+'/public/conceptPending').set(false);
+  if(ev.nextEvent)publishPublicEvent(ev.nextEvent);
+}
+function battle(title,msg,type='gold',autoClose=true){
+ const box=document.getElementById('battleBox');
+ const icon=type==='assassin'?'☠️':type==='red'?'🔴':type==='blue'?'🔵':'⚡';
+ box.className='battle '+type;
+ box.innerHTML='<div class="kicker">CÓDIGO SECRETO · BATTLE ARENA</div><div class="big">'+icon+'</div><h2>'+title+'</h2><p>'+msg+'</p><div class="resultStars">✦ ✦ ✦</div><button class="btn gold" onclick="closeBattle()">CONTINUAR</button>';
+ document.getElementById('overlay').classList.add('show'); burst(type);
+ if(type==='assassin')sfx('assassin'); else if(title.includes('ACIERTO'))sfx('good'); else if(title.includes('VICTORIA'))sfx('win'); else sfx('click');
+ if(autoClose)setTimeout(closeBattle,5000);
+}
+function closeBattle(){const o=document.getElementById('overlay');if(!o)return;o.classList.remove('show','countdownOverlay');document.documentElement.classList.remove('countdownActive');document.body.classList.remove('countdownActive')}
+function burst(type){
+ const p=document.getElementById('particles');for(let i=0;i<45;i++){const e=document.createElement('i');e.className='particle';e.style.left='50%';e.style.top='50%';e.style.setProperty('--x',(Math.random()*1000-500)+'px');e.style.setProperty('--y',(Math.random()*800-400)+'px');e.style.width=e.style.height=(2+Math.random()*7)+'px';p.appendChild(e);setTimeout(()=>e.remove(),2300)}
+}
+let toastTimer;
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200)}
+function checkAccessPassword(){
+  const input=document.getElementById('accessPassword');
+  const error=document.getElementById('passwordError');
+  const value=(input.value||'').trim().toUpperCase();
+  if(value==='CODIGO'){
+    document.getElementById('passwordGate').classList.add('hidden');
+    error.textContent='';
+    try{sessionStorage.setItem('codigoSecretoAccess','1')}catch(e){}
+    setTimeout(()=>{try{audioStart()}catch(e){}},80);
+  }else{
+    error.textContent='Contraseña incorrecta.';
+    input.select();
+  }
+}
+function initPasswordGate(){
+  const gate=document.getElementById('passwordGate');
+  const input=document.getElementById('accessPassword');
+  if(!gate||!input)return;
+  // El acceso se solicita al abrir una nueva pestaña/sesión.
+  let already=false;
+  try{already=sessionStorage.getItem('codigoSecretoAccess')==='1'}catch(e){}
+  if(already){gate.classList.add('hidden');return;}
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')checkAccessPassword()});
+  setTimeout(()=>input.focus(),120);
+}
+initPasswordGate();
+init();
+</script>
+</body>
+</html>

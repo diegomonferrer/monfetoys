@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quién es Quién Multijugador - Familia Monfe</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Inter',sans-serif;-webkit-tap-highlight-color:transparent}
+  .perspective-1000{perspective:1000px}
+  .flipcard{transform-style:preserve-3d;transition:transform .5s ease-in-out}
+  .flipped{transform:rotateY(180deg)}
+  .backface-hidden{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .rotate-y-180{transform:rotateY(180deg)}
+  .screen{display:none}.screen.on{display:flex}
+  .modal{display:none}.modal.on{display:flex}
+  :focus-visible{outline:3px solid #818cf8;outline-offset:2px}
+  ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:rgba(15,23,42,.6)}::-webkit-scrollbar-thumb{background:rgba(99,102,241,.5);border-radius:9999px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col overflow-x-hidden selection:bg-indigo-500 selection:text-white">
+<audio id="bg-music" src="https://raw.githubusercontent.com/diegomonferrer/ruleta-de-las-monfe/main/So%20Happy%20(Full%20Track)%20(online-audio-converter.com).mp3" loop preload="none"></audio>
+<audio id="victory-audio" src="https://github.com/diegomonferrer/ruleta-de-las-monfe/raw/refs/heads/main/Fuego_en_Benic%C3%A0ssim.mp3" preload="none"></audio>
+
+<button id="btn-music" class="fixed top-4 right-4 z-50 px-3.5 py-2 bg-slate-900/80 hover:bg-slate-800 text-slate-200 rounded-2xl border border-slate-700/80 backdrop-blur-md flex items-center gap-2 text-xs font-bold shadow-xl"><span id="music-icon">🎵</span><span id="music-text" class="hidden sm:inline">Música</span></button>
+
+<main class="flex-1 w-full flex flex-col items-center justify-center relative">
+
+  <!-- Fondo común -->
+  <div id="bg" class="fixed inset-0 z-0 pointer-events-none"><img src="https://lh3.googleusercontent.com/d/1QYuNl-_917lqnum6hrheujMa3bDhHJt0" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover filter brightness-[0.3] blur-[2px]" onerror="this.remove()"><div class="absolute inset-0 bg-slate-950/60"></div></div>
+
+  <!-- ACCESO -->
+  <section id="screen-password" class="screen relative z-10 w-full min-h-screen p-4 items-center justify-center">
+    <div class="w-full max-w-md bg-slate-800/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-slate-700/80 shadow-2xl space-y-6 text-center">
+      <div class="w-16 h-16 rounded-full bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-3xl mx-auto">🔒</div>
+      <div><h2 class="text-2xl sm:text-3xl font-black text-white">Acceso privado</h2><p class="text-sm text-slate-300 mt-1">Introduce la clave para entrar al juego</p></div>
+      <form id="pwForm" class="space-y-4">
+        <input type="password" id="pw" autocomplete="off" placeholder="Escribe la contraseña…" class="w-full bg-slate-900 border border-slate-700 rounded-2xl px-4 py-3.5 text-center font-mono font-bold text-lg text-white tracking-widest focus:outline-none focus:border-indigo-500">
+        <div id="pw-error" class="hidden text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 py-2 px-3 rounded-xl">❌ Contraseña incorrecta. Inténtalo de nuevo.</div>
+        <button class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-black shadow-xl">ENTRAR AL JUEGO 🔑</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- PORTADA -->
+  <section id="screen-cover" class="screen relative z-10 w-full min-h-screen flex-col justify-end items-center bg-slate-950">
+    <div class="absolute inset-0 flex items-center justify-center p-2"><img src="https://lh3.googleusercontent.com/d/1QYuNl-_917lqnum6hrheujMa3bDhHJt0" alt="Portada Quién es Quién Familia Monfe" referrerpolicy="no-referrer" class="w-full h-full object-contain" onerror="this.onerror=null;this.src='https://placehold.co/1200x1600/1e1b4b/ffffff?text=Quien+es+Quien+Familia+Monfe';"></div>
+    <div class="relative w-full max-w-md p-4 mb-2"><button data-go="rules" class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-black text-xl shadow-2xl hover:scale-[1.03] active:scale-95 transition border border-white/20">¡EMPEZAR! 🚀</button></div>
+  </section>
+
+  <!-- INSTRUCCIONES -->
+  <section id="screen-rules" class="screen relative z-10 w-full min-h-screen p-4 sm:p-8 items-center justify-center">
+    <div class="w-full max-w-4xl bg-slate-800/90 backdrop-blur-md p-6 sm:p-10 rounded-3xl border border-slate-700/80 shadow-2xl space-y-6 text-center">
+      <h2 class="text-3xl sm:text-4xl font-black text-white">📜 Instrucciones del juego</h2>
+      <div class="bg-slate-900/90 border border-slate-700/80 rounded-3xl p-6 text-left space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3"><span class="font-extrabold text-amber-400 text-lg">🎮 ¿Cómo se juega?</span><button id="btn-tts" class="px-4 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 rounded-2xl border border-amber-500/40 text-sm font-bold"><span id="tts-icon">🔊</span> Escuchar</button></div>
+        <ol id="rules-list" class="space-y-3 list-decimal list-inside text-slate-200 leading-relaxed text-base sm:text-lg">
+          <li>Cada jugador recibe un <strong class="text-indigo-300">personaje secreto</strong> de la familia. El rival tiene que adivinarlo.</li>
+          <li>En tu turno, haz <strong class="text-indigo-300">una pregunta de sí o no</strong> (por ejemplo: «¿Tiene gafas?»). Tu rival la contesta desde su móvil.</li>
+          <li>Toca las caras para <strong class="text-rose-400">descartar</strong> a quien ya no puede ser y pulsa <strong>Pasar turno</strong>.</li>
+          <li>Cuando lo tengas claro, pulsa <strong class="text-emerald-400">Adivinar</strong> en tu turno. Si aciertas, ganas; <strong>si fallas, gana tu rival</strong>.</li>
+          <li>Para jugar en dos dispositivos, escribid <strong>el mismo código de sala</strong> o escanead el QR. También hay un <strong>modo práctica</strong> contra el ordenador.</li>
+        </ol>
+      </div>
+      <button data-go="avatar" class="w-full py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-black text-lg sm:text-2xl shadow-xl">Elegir mi avatar ➔</button>
+    </div>
+  </section>
+
+  <!-- AVATAR -->
+  <section id="screen-avatar" class="screen relative z-10 w-full min-h-screen p-4 sm:p-8 items-center justify-center">
+    <div class="w-full max-w-4xl bg-slate-800/90 backdrop-blur-md p-6 sm:p-10 rounded-3xl border border-slate-700/80 shadow-2xl space-y-8 text-center">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-700/60 pb-4"><button data-go="cover" class="px-3.5 py-2 bg-slate-700/80 hover:bg-slate-700 rounded-xl border border-slate-600 text-sm font-bold">🏠 Inicio</button><div><h2 class="text-2xl sm:text-4xl font-black text-white">¿Quién eres tú?</h2><p class="text-slate-300 text-sm sm:text-base">Elige tu avatar de jugador</p></div><div class="w-16"></div></div>
+      <div id="avatar-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8"></div>
+      <button id="btn-confirm-avatar" disabled class="w-full py-4 sm:py-5 rounded-2xl bg-slate-700 text-slate-400 font-black text-lg sm:text-xl cursor-not-allowed">Selecciona un avatar</button>
+    </div>
+  </section>
+
+  <!-- MODO -->
+  <section id="screen-room" class="screen relative z-10 w-full min-h-screen p-4 items-center justify-center">
+    <div class="w-full max-w-md bg-slate-800/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-slate-700 shadow-2xl space-y-5 text-center">
+      <div class="flex items-center justify-between"><button data-go="avatar" class="text-sm text-indigo-300 font-bold">← Avatar</button><h2 class="text-xl sm:text-2xl font-extrabold text-white">Elige modo de juego</h2><span class="w-14"></span></div>
+      <div class="bg-slate-900/80 p-5 rounded-2xl border border-indigo-500/30 space-y-3 text-left">
+        <div class="flex items-center gap-2"><span class="text-xl">🌐</span><div><h3 class="font-bold text-indigo-300 text-sm">Partida entre dos dispositivos</h3><p class="text-[11px] text-slate-400">Escribid el mismo código en los dos móviles</p></div></div>
+        <div class="flex gap-2"><input id="room-code" maxlength="10" autocomplete="off" placeholder="Ej.: MONFE1" class="flex-1 min-w-0 bg-slate-800 border border-slate-600 rounded-xl px-3 py-2.5 text-center uppercase font-mono tracking-widest text-white focus:outline-none focus:border-indigo-500"><button id="btn-connect" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold px-5 py-2 rounded-xl text-sm disabled:opacity-50">Conectar ➔</button></div>
+        <button id="btn-random-code" class="text-xs text-indigo-300 underline">Inventar un código al azar</button>
+        <p id="net-status" class="text-[11px] text-slate-400"></p>
+      </div>
+      <div class="flex items-center gap-3 text-xs text-slate-500 font-semibold uppercase"><span class="flex-1 border-t border-slate-700"></span>o bien<span class="flex-1 border-t border-slate-700"></span></div>
+      <button id="btn-practice" class="w-full py-3 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 font-bold rounded-2xl text-sm">🎮 Modo práctica contra el ordenador</button>
+    </div>
+  </section>
+
+  <!-- ESPERA -->
+  <section id="screen-waiting" class="screen relative z-10 w-full min-h-screen p-4 items-center justify-center">
+    <div class="w-full max-w-md bg-slate-800/90 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-slate-700 shadow-2xl space-y-5 text-center">
+      <div class="w-16 h-16 rounded-full bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-3xl mx-auto animate-pulse">⏳</div>
+      <div><h2 class="text-2xl font-black text-white">Esperando al rival…</h2><p class="text-sm text-slate-300 mt-1">Sala: <span id="wait-code" class="font-mono font-bold text-amber-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-700"></span></p></div>
+      <div class="bg-white p-2 rounded-xl inline-block mx-auto"><img id="wait-qr" alt="QR para entrar en la sala" class="w-40 h-40"></div>
+      <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 text-xs text-slate-300 text-left space-y-1"><p class="font-bold text-indigo-300">📱 Para que entre tu rival:</p><ol class="list-decimal list-inside text-slate-400 space-y-1"><li>Que escanee el QR, o que abra el juego en su móvil.</li><li>Que elija su avatar.</li><li>Que escriba el código <b id="wait-code2" class="text-amber-400 font-mono"></b> y pulse <b>Conectar</b>.</li></ol></div>
+      <div class="flex gap-2"><button id="btn-copy-link" class="flex-1 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs font-bold">Copiar enlace</button><button id="btn-cancel-wait" class="flex-1 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs font-bold">Cancelar</button></div>
+    </div>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="screen-game" class="screen relative z-10 w-full max-w-6xl p-3 sm:p-5 flex-col gap-4">
+    <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3 sm:p-4 shadow-lg flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 bg-slate-900/90 border border-indigo-500/30 px-3 py-1.5 rounded-xl"><div class="w-12 h-12 rounded-full border-2 border-indigo-400 overflow-hidden bg-slate-800 shrink-0"><img id="secret-img" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover"></div><div><div class="text-[10px] uppercase font-bold tracking-wider text-indigo-300">Tu personaje secreto</div><div id="secret-name" class="font-black text-sm sm:text-base text-white"></div></div></div>
+      <div id="turn-badge" class="px-3.5 py-2 rounded-xl border font-extrabold text-xs sm:text-sm flex items-center gap-2"><span id="turn-text"></span></div>
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+        <button id="btn-pass" class="flex-1 sm:flex-initial px-4 py-2 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-sm rounded-xl disabled:opacity-40 disabled:pointer-events-none">Pasar turno ➔</button>
+        <button id="btn-guess" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm rounded-xl disabled:opacity-40 disabled:pointer-events-none">🎯 Adivinar</button>
+        <button id="btn-leave" class="px-3 py-2 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 font-bold text-sm rounded-xl" title="Abandonar">🚪<span class="hidden sm:inline"> Salir</span></button>
+      </div>
+    </div>
+    <div class="grid lg:grid-cols-[1fr_320px] gap-4 items-start">
+      <div><p class="text-xs text-slate-400 mb-2">Toca una cara para descartarla (vuelve a tocarla para recuperarla). Quedan <b id="remaining" class="text-white"></b>.</p><div id="board" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4"></div></div>
+      <aside class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 space-y-3 lg:sticky lg:top-4">
+        <h3 class="font-extrabold text-white">💬 Preguntas</h3>
+        <div id="ask-box" class="space-y-2"></div>
+        <div id="answer-box"></div>
+        <div id="log" class="space-y-2 max-h-[45vh] overflow-y-auto pr-1 text-sm"></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="relative z-10 text-center text-[11px] text-slate-500 py-3">Quién es Quién · Familia Monfe · desarrollado por <a href="https://diegomonferrer.uji.es" target="_blank" rel="noopener" class="text-indigo-300 hover:underline">Diego Monferrer Tirado</a></footer>
+
+<!-- ADIVINAR -->
+<div id="modal-guess" class="modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+  <div class="bg-slate-800 border border-slate-700 rounded-3xl p-5 sm:p-6 max-w-2xl w-full space-y-4 shadow-2xl text-center max-h-[90vh] flex flex-col">
+    <div><h3 class="text-xl sm:text-2xl font-extrabold text-white">🎯 ¿Quién es el personaje de tu rival?</h3><p class="text-xs text-slate-300 mt-1">Si aciertas ganas; si fallas, gana tu rival. Las caras descartadas aparecen atenuadas.</p></div>
+    <div id="guess-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 overflow-y-auto p-2 bg-slate-900/80 border border-slate-700/80 rounded-2xl max-h-[55vh]"></div>
+    <div class="flex gap-2"><button data-close class="flex-1 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl text-sm font-bold">Cancelar</button><button id="btn-confirm-guess" disabled class="flex-1 py-2.5 bg-slate-700 text-slate-500 font-bold rounded-xl text-sm cursor-not-allowed">Confirmar</button></div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div id="modal-over" class="modal fixed inset-0 z-50 bg-slate-950 items-center justify-center p-4 overflow-hidden">
+  <div class="absolute inset-0"><img id="over-bg" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.style.display='none'"></div>
+  <div class="relative bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5 shadow-2xl text-center">
+    <div id="over-icon" class="w-20 h-20 rounded-full flex items-center justify-center text-5xl mx-auto"></div>
+    <h3 id="over-title" class="text-2xl sm:text-3xl font-black text-white"></h3>
+    <p id="over-desc" class="text-sm text-slate-300 leading-relaxed"></p>
+    <div id="over-reveal" class="flex justify-center gap-6"></div>
+    <div class="flex flex-col gap-2"><button id="btn-rematch" class="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black rounded-2xl text-sm">🔁 Jugar la revancha</button><button id="btn-menu" class="w-full py-3 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-2xl text-sm">Volver al menú 🏠</button></div>
+  </div>
+</div>
+
+<!-- SALIR -->
+<div id="modal-leave" class="modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
+  <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 max-w-sm w-full space-y-4 text-center"><div class="text-3xl">🚪</div><h3 class="text-xl font-extrabold text-white">¿Abandonar la partida?</h3><p class="text-xs text-slate-300">Tu rival verá que has salido.</p><div class="flex gap-2"><button data-close class="flex-1 py-2.5 bg-slate-700 rounded-xl text-sm font-bold">Seguir jugando</button><button id="btn-confirm-leave" class="flex-1 py-2.5 bg-rose-600 text-white rounded-xl text-sm font-bold">Salir</button></div></div>
+</div>
+
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] hidden bg-slate-950 border border-indigo-500/40 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium text-center max-w-[90vw]"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* ===== CONFIGURACIÓN ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBCRIGwHZ-ra6z8WDJuWNUkRwvjLYkPc9I",
+  authDomain: "monfe-memory.firebaseapp.com",
+  databaseURL: "https://monfe-memory-default-rtdb.firebaseio.com",
+  projectId: "monfe-memory",
+  storageBucket: "monfe-memory.firebasestorage.app",
+  messagingSenderId: "971908611548",
+  appId: "1:971908611548:web:a70d3296f9b40c0f072319"
+};
+const COLECCION = "qeq_salas";
+const PASSWORD = "MONFETOYS";
+const IMG_WIN = "https://lh3.googleusercontent.com/d/1cJwBPuo3ZWeoWxubV942kA5dlfrmuNh4";
+const IMG_LOSE = "https://lh3.googleusercontent.com/d/1gcuR_XAHqXdPcjV_q3Lq5lOFpYo8Bbyv";
+
+/* Personajes. g = generación (abuelos / padres y tíos / nietos), s = chico/chica (para el modo práctica) */
+const CHARS = [
+  { id:'diego', name:'Diego', url:'https://lh3.googleusercontent.com/d/1OyCE3YvAZsMGllGYk9ogIAPiubpXloua', g:'padres', s:'m' },
+  { id:'noa', name:'Noa', url:'https://lh3.googleusercontent.com/d/1Jc9kd6dXdr9ceL1WjTjwzzk9B79wXRHt', g:'nietos', s:'f' },
+  { id:'clara', name:'Clara', url:'https://lh3.googleusercontent.com/d/1GW0O32XSo4J36EZqqGxv-guiReW1bpDc', g:'padres', s:'f' },
+  { id:'mia', name:'Mía', url:'https://lh3.googleusercontent.com/d/1nOMG5Z9x_LfT7nZyffx2vTyfFv4akx64', g:'nietos', s:'f' },
+  { id:'abuelo_paco', name:'Abuelo Paco', url:'https://lh3.googleusercontent.com/d/141ebTD33uIHkp0YMg4li3H0WRCpYlCHd', g:'abuelos', s:'m' },
+  { id:'abuela_elvira', name:'Abuela Elvira', url:'https://lh3.googleusercontent.com/d/1RlPV8zHHeLjl5LmMa-HGyTMP8H_y6ZcI', g:'abuelos', s:'f' },
+  { id:'tio_fran', name:'Tío Fran', url:'https://lh3.googleusercontent.com/d/1N7XpNSH5mtniA-7nPgkosWTNU5jUDKKw', g:'padres', s:'m' },
+  { id:'tia_bea', name:'Tía Bea', url:'https://lh3.googleusercontent.com/d/1VvtvShqQnpRSb8XRUp4S2vKmsn_tjB48', g:'padres', s:'f' },
+  { id:'tio_nacho', name:'Tío Nacho', url:'https://lh3.googleusercontent.com/d/1Gq99Hx0c1VYha4jtxOWdbV2FZbpCQ8Zp', g:'padres', s:'m' },
+  { id:'tia_maria', name:'Tía María', url:'https://lh3.googleusercontent.com/d/1rZPugm_SLI0wIIj4y7fNt9HKC8KyMq-B', g:'padres', s:'f' },
+  { id:'carlos', name:'Carlos', url:'https://lh3.googleusercontent.com/d/183D2jdRIWrn28aItxf5-EL8RKx4KsMV1', g:'nietos', s:'m' },
+  { id:'marcos', name:'Marcos', url:'https://lh3.googleusercontent.com/d/10NMSDpHgzu8hhtTDpwJ6TV8jHEGlDAUB', g:'nietos', s:'m' },
+  { id:'sergio', name:'Sergio', url:'https://lh3.googleusercontent.com/d/1SnJEZLtAM0dmOXXsIqrR0-scQwg85PBk', g:'nietos', s:'m' },
+  { id:'sara', name:'Sara', url:'https://lh3.googleusercontent.com/d/1YANtksGWkrY2ZJAARb2HthTxgpbDkWOm', g:'nietos', s:'f' },
+  { id:'adrian', name:'Adrián', url:'https://lh3.googleusercontent.com/d/14J9BM-crAYzF5K6pbZWsF3NrBZ9h52ig', g:'nietos', s:'m' },
+  { id:'yayo_amadeo', name:'Yayo Amadeo', url:'https://lh3.googleusercontent.com/d/1QuqEEpu4IWRsdJo0eQvmhOqK6hL9pN67', g:'abuelos', s:'m' },
+  { id:'yaya_mari_carmen', name:'Yaya Mari Carmen', url:'https://lh3.googleusercontent.com/d/1TUKcsxnCpv4yi68nOVLBn_co3_kfE-4N', g:'abuelos', s:'f' }];
+const PLAYERS = ['Diego','Noa','Clara','Mía'];
+const byId = id => CHARS.find(c=>c.id===id);
+const firstName = c => c.name.replace(/^(Abuelo|Abuela|Tío|Tía|Yayo|Yaya) /,'');
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastT; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add('hidden'),3500); }
+const fallbackImg = name => `https://placehold.co/200/4f46e5/ffffff?text=${encodeURIComponent(name)}`;
+const imgTag = (c, cls) => `<img src="${esc(c.url)}" alt="${esc(c.name)}" referrerpolicy="no-referrer" class="${cls}" onerror="this.onerror=null;this.src='${fallbackImg(c.name)}'">`;
+const rnd = arr => arr[Math.floor(Math.random()*arr.length)];
+const twoDistinct = () => { const a=rnd(CHARS); let b; do{ b=rnd(CHARS);}while(b.id===a.id); return [a.id,b.id]; };
+
+/* ===== ESTADO ===== */
+const S = { screen:'password', avatar:sessionStorage.getItem('qeq_avatar')||null, mode:null, code:null, role:null, room:null, unsub:null, flipped:new Set(), guessSel:null, practice:null, overShown:null };
+
+/* ===== PANTALLAS ===== */
+function show(id){ stopTTS(); $$('.screen').forEach(s=>s.classList.toggle('on',s.id==='screen-'+id)); S.screen=id; $('#bg').style.display=(id==='cover'||id==='game')?'none':''; window.scrollTo(0,0); }
+const openModal=id=>$('#modal-'+id).classList.add('on'), closeModal=id=>$('#modal-'+id).classList.remove('on');
+$$('.modal').forEach(m=>m.addEventListener('click',e=>{ if((e.target===m && m.id!=='modal-over') || e.target.closest('[data-close]')) m.classList.remove('on'); }));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>{ const t=b.dataset.go; if(t==='avatar') renderAvatars(); show(t); if(t==='rules') playMusic(); }));
+
+/* ===== MÚSICA Y VOZ ===== */
+const music=$('#bg-music'); let musicOn=false; const musicWanted=()=>localStorage.getItem('qeq_music')!=='off';
+function playMusic(){ if(!musicWanted()||musicOn) return; music.volume=.5; music.play().then(()=>{ musicOn=true; updMusic(); }).catch(()=>{}); }
+function updMusic(){ $('#music-icon').textContent=musicOn?'🔊':'🎵'; $('#music-text').textContent=musicOn?'Pausar':'Música'; }
+$('#btn-music').onclick=()=>{ if(musicOn){ music.pause(); musicOn=false; localStorage.setItem('qeq_music','off'); } else { localStorage.setItem('qeq_music','on'); playMusic(); } updMusic(); };
+let speaking=false; function stopTTS(){ if(window.speechSynthesis) speechSynthesis.cancel(); speaking=false; $('#tts-icon').textContent='🔊'; music.volume=.5; }
+$('#btn-tts').onclick=()=>{ if(!window.speechSynthesis){ toast('Tu navegador no puede leer en voz alta'); return; } if(speaking){ stopTTS(); return; }
+  const u=new SpeechSynthesisUtterance($('#rules-list').innerText); u.lang='es-ES'; u.onend=u.onerror=stopTTS; music.volume=.15; speechSynthesis.speak(u); speaking=true; $('#tts-icon').textContent='⏹️'; };
+
+/* ===== ACCESO ===== */
+$('#pwForm').onsubmit=e=>{ e.preventDefault(); if($('#pw').value.trim().toUpperCase()===PASSWORD){ sessionStorage.setItem('qeq_ok','1'); $('#pw-error').classList.add('hidden'); afterLogin(); } else { $('#pw-error').classList.remove('hidden'); $('#pw').value=''; $('#pw').focus(); } };
+const salaURL=(location.hash.match(/sala=([A-Z0-9]{3,10})/i)||[])[1]?.toUpperCase()||null;
+function afterLogin(){ playMusic(); if(salaURL){ $('#room-code').value=salaURL; history.replaceState(null,'',location.href.split('#')[0]); renderAvatars(); show('avatar'); toast('Elige tu avatar y pulsa Conectar'); } else show('cover'); }
+
+/* ===== AVATAR ===== */
+function renderAvatars(){
+  $('#avatar-grid').innerHTML=PLAYERS.map(n=>{ const c=CHARS.find(x=>x.name===n); const sel=S.avatar===n;
+    return `<button data-av="${n}" class="group flex flex-col items-center gap-3"><div class="w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full border-4 ${sel?'border-indigo-500 scale-105 shadow-indigo-500/40':'border-slate-700 group-hover:border-indigo-500'} p-1.5 bg-slate-900 transition shadow-xl overflow-hidden">${imgTag(c,'w-full h-full object-cover rounded-full')}</div><span class="font-extrabold text-base sm:text-lg ${sel?'text-indigo-400':'text-slate-200'}">${n}</span></button>`; }).join('');
+  $$('[data-av]').forEach(b=>b.onclick=()=>{ S.avatar=b.dataset.av; sessionStorage.setItem('qeq_avatar',S.avatar); renderAvatars(); });
+  const btn=$('#btn-confirm-avatar'); btn.disabled=!S.avatar;
+  btn.className=S.avatar?'w-full py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-black text-lg sm:text-xl shadow-xl':'w-full py-4 sm:py-5 rounded-2xl bg-slate-700 text-slate-400 font-black text-lg sm:text-xl cursor-not-allowed';
+  btn.textContent=S.avatar?`Jugar como ${S.avatar} ➔`:'Selecciona un avatar';
+}
+$('#btn-confirm-avatar').onclick=()=>{ if(!S.avatar) return; show('room'); initFirebase(); };
+
+/* ===== FIREBASE ===== */
+const FB={ ok:false, db:null, uid:null, p:null };
+function initFirebase(){
+  if(FB.p) return FB.p;
+  FB.p=new Promise(res=>{
+    const st=$('#net-status');
+    if(!FIREBASE_CONFIG){ st.textContent='⚠️ Esta copia no tiene base de datos: solo funciona el modo práctica.'; $('#btn-connect').disabled=true; return res(false); }
+    st.textContent='Conectando…';
+    try{ const app=initializeApp(FIREBASE_CONFIG,'qeq'); const auth=getAuth(app); FB.db=getFirestore(app);
+      onAuthStateChanged(auth,u=>{ if(u){ FB.uid=u.uid; FB.ok=true; st.textContent='✅ Conectado'; res(true); } });
+      signInAnonymously(auth).catch(e=>{ st.textContent='⚠️ No se ha podido conectar ('+(e.code||e.message)+'). Prueba el modo práctica.'; res(false); });
+    }catch(e){ st.textContent='⚠️ No se ha podido conectar.'; res(false); }
+  });
+  return FB.p;
+}
+const ref=code=>doc(FB.db,COLECCION,code);
+const me=()=>({ uid:FB.uid, avatar:S.avatar });
+const freshRoom=code=>({ code, status:'waiting', round:1, p1:me(), p2:null, secrets:{}, turn:'p1', starter:'p1', log:[], winner:null, guess:null, left:null, updated:Date.now() });
+
+$('#btn-random-code').onclick=()=>{ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; $('#room-code').value=[...crypto.getRandomValues(new Uint8Array(5))].map(x=>A[x%A.length]).join(''); };
+$('#btn-connect').onclick=async()=>{
+  const code=$('#room-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length<3){ toast('Escribe un código de al menos 3 letras o números'); return; }
+  const btn=$('#btn-connect'); btn.disabled=true;
+  try{
+    if(!await initFirebase()) return;
+    const snap=await getDoc(ref(code)); const d=snap.exists()?snap.data():null;
+    const stale=d && (Date.now()-(d.updated||0) > 3*3600*1000);
+    if(!d || stale || ['closed','abandoned','finished'].includes(d.status) || (d.status==='waiting' && d.p1?.uid===FB.uid)){ await setDoc(ref(code),freshRoom(code)); S.role='p1'; }
+    else if(d.p1?.uid===FB.uid){ S.role='p1'; }
+    else if(d.p2?.uid===FB.uid){ S.role='p2'; }
+    else if(d.status==='waiting' && !d.p2){
+      if(d.p1?.avatar===S.avatar) toast('Tu rival también juega como '+S.avatar+'. ¡No pasa nada!');
+      const [a,b]=twoDistinct(); await updateDoc(ref(code),{ p2:me(), status:'playing', secrets:{p1:a,p2:b}, turn:'p1', starter:'p1', log:[], updated:Date.now() }); S.role='p2';
+    }
+    else { toast('Esa sala ya tiene dos jugadores. Usa otro código.'); return; }
+    S.mode='online'; S.code=code; listen(code);
+  }catch(e){ console.error(e); toast('No se ha podido conectar: '+(e.code||e.message)); }
+  finally{ btn.disabled=false; }
+};
+function listen(code){ if(S.unsub) S.unsub(); S.room=null; S.round=null; S.overShown=null;
+  S.unsub=onSnapshot(ref(code),snap=>{ if(!snap.exists()) return; onRoom(snap.data()); },e=>{ console.error(e); toast('Se ha perdido la conexión con la sala'); }); }
+const rival=()=>S.role==='p1'?'p2':'p1';
+function onRoom(d){
+  const prev=S.room; S.room=d;
+  if(d.status==='waiting'){ if(S.role==='p1'){ showWaiting(d.code); } return; }
+  if(d.status==='abandoned'){ if(d.left!==S.role && S.screen==='game'){ toast('Tu rival ha salido de la partida'); gameOver({ title:'Tu rival se ha ido', desc:'La partida ha terminado porque tu rival ha salido.', win:null }); } return; }
+  if(d.status==='playing'){
+    if(S.round!==d.round){ S.round=d.round; S.flipped=loadFlips(); closeModal('over'); closeModal('guess'); S.overShown=null; setupGame(); show('game'); }
+    renderGame(); return;
+  }
+  if(d.status==='finished' && S.overShown!==d.round){ S.overShown=d.round; renderGame(); const won=d.winner===S.role; const g=byId(d.guess);
+    gameOver({ win:won, title:won?'¡VICTORIA! 🎉':'¡DERROTA!', desc: d.guessBy===S.role ? (won?`¡Has acertado! Era ${g.name}.`:`Has dicho ${g.name}, pero no era.`) : (won?`Tu rival ha dicho ${g.name} y ha fallado.`:`Tu rival ha acertado: era ${g.name}.`) }); }
+}
+function showWaiting(code){ $('#wait-code').textContent=code; $('#wait-code2').textContent=code; $('#wait-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(salaLink(code)); if(S.screen!=='waiting') show('waiting'); }
+const salaLink=code=>location.href.split('#')[0]+'#sala='+code;
+$('#btn-copy-link').onclick=async()=>{ try{ await navigator.clipboard.writeText(salaLink(S.code)); toast('Enlace copiado'); }catch(e){ toast('No se ha podido copiar'); } };
+$('#btn-cancel-wait').onclick=async()=>{ const c=S.code; stopOnline(); if(c&&FB.ok) await setDoc(ref(c),{ code:c, status:'closed', updated:Date.now() }).catch(()=>{}); show('room'); };
+function stopOnline(){ if(S.unsub) S.unsub(); S.unsub=null; S.room=null; S.code=null; S.role=null; S.round=null; }
+
+/* ===== MODO PRÁCTICA ===== */
+const PRACTICE_Q = [
+  ['¿Es un chico?', c=>c.s==='m'], ['¿Es una chica?', c=>c.s==='f'],
+  ['¿Es abuelo o abuela?', c=>c.g==='abuelos'], ['¿Es de la generación de padres y tíos?', c=>c.g==='padres'], ['¿Es nieto o nieta?', c=>c.g==='nietos'],
+  ['¿Su nombre tiene 5 letras o más?', c=>firstName(c).replace(/\s/g,'').length>=5], ['¿Su nombre acaba en «a»?', c=>/a$/i.test(firstName(c))],
+  ['¿Su nombre empieza por vocal?', c=>/^[AEIOUÁÉÍÓÚ]/i.test(firstName(c))]];
+$('#btn-practice').onclick=()=>{ stopOnline(); const [mine,bot]=twoDistinct(); S.mode='practice'; S.practice={ mine, bot, asked:[], status:'playing', turn:'me' }; S.flipped=new Set(); S.round='practice'; setupGame(); show('game'); renderGame(); };
+
+/* ===== JUEGO ===== */
+const flipKey=()=>`qeq_flips_${S.code}_${S.round}_${S.role}`;
+function loadFlips(){ try{ return new Set(JSON.parse(sessionStorage.getItem(flipKey())||'[]')); }catch(e){ return new Set(); } }
+function saveFlips(){ if(S.mode==='online') try{ sessionStorage.setItem(flipKey(),JSON.stringify([...S.flipped])); }catch(e){} }
+const mySecret=()=>S.mode==='practice'?S.practice.mine:S.room.secrets[S.role];
+const rivalSecret=()=>S.mode==='practice'?S.practice.bot:S.room.secrets[rival()];
+const myTurn=()=>S.mode==='practice'?S.practice.status==='playing':(S.room.status==='playing' && S.room.turn===S.role);
+const rivalName=()=>S.mode==='practice'?'el ordenador':(S.room[rival()]?.avatar||'tu rival');
+
+function setupGame(){
+  const s=byId(mySecret()); $('#secret-img').src=s.url; $('#secret-img').onerror=function(){this.onerror=null;this.src=fallbackImg(s.name);}; $('#secret-name').textContent=s.name;
+  $('#board').innerHTML=CHARS.map(c=>`<button data-card="${c.id}" class="perspective-1000 aspect-square group" aria-label="${esc(c.name)}"><div class="flipcard relative w-full h-full rounded-full ${S.flipped.has(c.id)?'flipped':''}">
+     <div class="absolute inset-0 backface-hidden rounded-full border-4 border-slate-700/80 group-hover:border-indigo-500 bg-slate-900 p-1 overflow-hidden shadow-xl">${imgTag(c,'w-full h-full object-cover rounded-full')}<div class="absolute bottom-1.5 left-1/2 -translate-x-1/2 bg-slate-950/85 border border-slate-700/80 px-2 py-0.5 rounded-full max-w-[90%]"><span class="text-[10px] sm:text-xs font-black truncate block">${esc(c.name)}</span></div></div>
+     <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-full border-4 border-rose-900/80 bg-slate-950/95 flex flex-col items-center justify-center"><span class="text-rose-400 font-black text-2xl">✕</span><span class="text-[9px] sm:text-[10px] font-extrabold text-rose-400 uppercase">${esc(firstName(c))}</span></div></div></button>`).join('');
+  $$('[data-card]').forEach(b=>b.onclick=()=>{ const id=b.dataset.card; if(S.flipped.has(id)) S.flipped.delete(id); else S.flipped.add(id); b.firstElementChild.classList.toggle('flipped'); saveFlips(); $('#remaining').textContent=CHARS.length-S.flipped.size; });
+  $('#remaining').textContent=CHARS.length-S.flipped.size;
+}
+function renderGame(){
+  if(S.screen!=='game' && S.mode==='online' && S.room?.status!=='finished') return;
+  const mine=myTurn(); const badge=$('#turn-badge');
+  if(S.mode==='practice'){ $('#turn-text').textContent=`Modo práctica · ${S.practice.asked.length} ${S.practice.asked.length===1?'pregunta':'preguntas'}`; badge.className='px-3.5 py-2 rounded-xl border font-extrabold text-xs sm:text-sm bg-emerald-500/20 border-emerald-500/40 text-emerald-300'; }
+  else { $('#turn-text').textContent=mine?`¡Tu turno, ${S.avatar}!`:`Turno de ${rivalName()}…`; badge.className='px-3.5 py-2 rounded-xl border font-extrabold text-xs sm:text-sm '+(mine?'bg-emerald-500/20 border-emerald-500/40 text-emerald-300':'bg-amber-500/20 border-amber-500/40 text-amber-300'); }
+  const pending=S.mode==='online'?pendingQ():null;
+  $('#btn-pass').disabled=!mine || S.mode==='practice' || !!(pending && pending.from===S.role); $('#btn-pass').classList.toggle('hidden',S.mode==='practice');
+  $('#btn-guess').disabled=!mine;
+  renderAsk(mine,pending); renderAnswer(); renderLog();
+}
+const pendingQ=()=>{ const l=S.room?.log||[]; const last=l[l.length-1]; return last && last.a==null && last.round===S.room.round ? last : null; };
+function renderAsk(mine,pending){
+  const box=$('#ask-box');
+  if(S.mode==='practice'){ box.innerHTML=`<p class="text-xs text-slate-400">Pregunta al ordenador por su personaje:</p><div class="grid grid-cols-1 gap-1.5">${PRACTICE_Q.map(([q],i)=>`<button data-pq="${i}" class="text-left text-xs px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-indigo-500">${esc(q)}</button>`).join('')}</div>`;
+    $$('[data-pq]').forEach(b=>b.onclick=()=>{ const [q,f]=PRACTICE_Q[+b.dataset.pq]; S.practice.asked.push({q,a:f(byId(S.practice.bot))?'Sí':'No'}); renderGame(); }); return; }
+  if(!mine){ box.innerHTML=`<p class="text-xs text-slate-400">Espera a que ${esc(rivalName())} haga su pregunta.</p>`; return; }
+  if(pending){ box.innerHTML=`<p class="text-xs text-amber-300">Esperando la respuesta de ${esc(rivalName())}…</p>`; return; }
+  const answered=(S.room.log||[]).some(x=>x.round===S.room.round && x.from===S.role && x.turnNo===S.room.turnNo && x.a!=null);
+  box.innerHTML= answered ? `<p class="text-xs text-emerald-300">Ya te han respondido. Descarta caras y pulsa <b>Pasar turno</b> (o adivina).</p>` :
+   `<form id="ask-form" class="flex gap-2"><input id="ask-input" maxlength="120" autocomplete="off" placeholder="Ej.: ¿Lleva gafas?" class="flex-1 min-w-0 bg-slate-900 border border-slate-600 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500"><button class="px-3 py-2 bg-indigo-600 rounded-xl text-sm font-bold">Preguntar</button></form><p class="text-[11px] text-slate-500">También podéis preguntar en voz alta si estáis juntos.</p>`;
+  const f=$('#ask-form'); if(f) f.onsubmit=async e=>{ e.preventDefault(); let q=$('#ask-input').value.trim(); if(!q) return; q=q.replace(/^¿+/,'').replace(/\?+$/,''); q='¿'+q.charAt(0).toUpperCase()+q.slice(1)+'?';
+    const log=[...(S.room.log||[]), { from:S.role, q, a:null, round:S.room.round, turnNo:S.room.turnNo||0, t:Date.now() }];
+    try{ await updateDoc(ref(S.code),{ log:log.slice(-60), updated:Date.now() }); }catch(err){ toast('No se ha podido enviar'); } };
+}
+function renderAnswer(){
+  const box=$('#answer-box'); box.innerHTML='';
+  if(S.mode!=='online') return; const p=pendingQ(); if(!p || p.from===S.role) return;
+  box.innerHTML=`<div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 space-y-2"><p class="text-xs text-amber-200 font-bold">${esc(rivalName())} pregunta:</p><p class="font-bold text-white">${esc(p.q)}</p><p class="text-[11px] text-slate-300">Piensa en tu personaje: <b>${esc(byId(mySecret()).name)}</b></p><div class="grid grid-cols-3 gap-2">${['Sí','No','No lo sé'].map(a=>`<button data-a="${a}" class="py-2 rounded-xl font-bold text-sm ${a==='Sí'?'bg-emerald-600':a==='No'?'bg-rose-600':'bg-slate-600'}">${a}</button>`).join('')}</div></div>`;
+  $$('[data-a]').forEach(b=>b.onclick=async()=>{ const log=[...S.room.log]; const i=log.length-1; log[i]={...log[i],a:b.dataset.a}; try{ await updateDoc(ref(S.code),{ log, updated:Date.now() }); }catch(e){ toast('No se ha podido responder'); } });
+}
+function renderLog(){
+  const items=S.mode==='practice'?S.practice.asked.map(x=>({who:'Tú',q:x.q,a:x.a})):(S.room.log||[]).filter(x=>x.round===S.room.round).map(x=>({who:x.from===S.role?'Tú':rivalName(),q:x.q,a:x.a}));
+  $('#log').innerHTML=items.length?items.slice().reverse().map(x=>`<div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-700"><div class="text-[11px] text-slate-400">${x.who==='Tú'?'Has preguntado':esc(x.who)+' ha preguntado'}</div><div class="font-semibold">${esc(x.q)}</div><div class="mt-1 font-black ${x.a==='Sí'?'text-emerald-400':x.a==='No'?'text-rose-400':'text-slate-300'}">${x.a?esc(x.a):'<span class="text-amber-300 font-normal text-xs">esperando respuesta…</span>'}</div></div>`).join(''):`<p class="text-xs text-slate-500">Aún no hay preguntas.</p>`;
+}
+$('#btn-pass').onclick=async()=>{ if(S.mode!=='online'||!myTurn()) return; try{ await updateDoc(ref(S.code),{ turn:rival(), turnNo:(S.room.turnNo||0)+1, updated:Date.now() }); }catch(e){ toast('No se ha podido pasar el turno'); } };
+
+/* ===== ADIVINAR ===== */
+$('#btn-guess').onclick=()=>{ if(!myTurn()) return; S.guessSel=null; renderGuess(); openModal('guess'); };
+function renderGuess(){
+  $('#guess-grid').innerHTML=CHARS.map(c=>{ const sel=S.guessSel===c.id, off=S.flipped.has(c.id);
+    return `<button data-g="${c.id}" class="flex flex-col items-center gap-1 p-1 rounded-xl ${off&&!sel?'opacity-35':''}"><div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden p-0.5 ${sel?'border-4 border-emerald-400 scale-110':'border-2 border-slate-700'} bg-slate-900 transition">${imgTag(c,'w-full h-full object-cover rounded-full')}</div><span class="text-[11px] font-bold ${sel?'text-emerald-400':'text-slate-300'} truncate max-w-full">${esc(c.name)}</span></button>`; }).join('');
+  $$('[data-g]').forEach(b=>b.onclick=()=>{ S.guessSel=b.dataset.g; renderGuess(); });
+  const btn=$('#btn-confirm-guess'); btn.disabled=!S.guessSel; btn.className=S.guessSel?'flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm':'flex-1 py-2.5 bg-slate-700 text-slate-500 font-bold rounded-xl text-sm cursor-not-allowed';
+}
+$('#btn-confirm-guess').onclick=async()=>{ if(!S.guessSel) return; closeModal('guess'); const ok=S.guessSel===rivalSecret();
+  if(S.mode==='practice'){ S.practice.status='finished'; const bot=byId(S.practice.bot), g=byId(S.guessSel);
+    gameOver({ win:ok, title:ok?'¡VICTORIA! 🎉':'¡OH, HAS FALLADO!', desc: ok?`¡Bien! Era ${bot.name}. Lo has averiguado con ${S.practice.asked.length} ${S.practice.asked.length===1?'pregunta':'preguntas'}.`:`Has dicho ${g.name}, pero el ordenador tenía a ${bot.name}.` }); return; }
+  try{ await updateDoc(ref(S.code),{ status:'finished', winner: ok?S.role:rival(), guess:S.guessSel, guessBy:S.role, updated:Date.now() }); }catch(e){ toast('No se ha podido enviar: '+(e.code||e.message)); } };
+
+/* ===== FINAL ===== */
+function gameOver({win,title,desc}){
+  const ic=$('#over-icon'); ic.textContent=win===null?'👋':win?'🏆':'💔';
+  ic.className='w-20 h-20 rounded-full flex items-center justify-center text-5xl mx-auto '+(win?'bg-emerald-500/20 border border-emerald-500/40':'bg-rose-500/20 border border-rose-500/40');
+  $('#over-title').textContent=title; $('#over-desc').textContent=desc;
+  const bg=$('#over-bg'); bg.style.display=''; bg.src=win?IMG_WIN:IMG_LOSE;
+  const reveal=S.mode==='practice'?[['Tu personaje',S.practice.mine],['El del ordenador',S.practice.bot]]:(S.room?.secrets?.p1?[['Tu personaje',mySecret()],[`El de ${rivalName()}`,rivalSecret()]]:[]);
+  $('#over-reveal').innerHTML=reveal.map(([l,id])=>{ const c=byId(id); return `<div class="text-center"><div class="w-16 h-16 rounded-full overflow-hidden border-2 border-indigo-400 mx-auto">${imgTag(c,'w-full h-full object-cover')}</div><div class="text-[11px] text-slate-400 mt-1">${esc(l)}</div><div class="text-xs font-bold">${esc(c.name)}</div></div>`; }).join('');
+  $('#btn-rematch').classList.toggle('hidden', win===null);
+  openModal('over');
+  if(win){ music.pause(); const v=$('#victory-audio'); v.currentTime=0; v.play().catch(()=>{}); }
+}
+$('#btn-rematch').onclick=async()=>{ $('#victory-audio').pause(); if(musicOn) music.play().catch(()=>{});
+  if(S.mode==='practice'){ closeModal('over'); $('#btn-practice').click(); return; }
+  try{ const d=S.room; const [a,b]=twoDistinct(); const starter=d.starter==='p1'?'p2':'p1';
+    await updateDoc(ref(S.code),{ status:'playing', round:(d.round||1)+1, secrets:{p1:a,p2:b}, turn:starter, starter, turnNo:0, winner:null, guess:null, guessBy:null, updated:Date.now() });
+  }catch(e){ toast('No se ha podido empezar la revancha'); } };
+$('#btn-menu').onclick=()=>{ closeModal('over'); $('#victory-audio').pause(); if(musicOn) music.play().catch(()=>{}); leaveGame(false); };
+$('#btn-leave').onclick=()=>openModal('leave');
+$('#btn-confirm-leave').onclick=()=>{ closeModal('leave'); leaveGame(true); };
+async function leaveGame(notify){
+  if(S.mode==='online' && S.code && FB.ok && ['playing','finished'].includes(S.room?.status)){ try{ await updateDoc(ref(S.code),{ status:'abandoned', left:S.role, updated:Date.now() }); }catch(e){} }
+  stopOnline(); S.mode=null; S.practice=null; show('room');
+}
+
+/* ===== INICIO ===== */
+window.__qeq=S;
+if(sessionStorage.getItem('qeq_ok')) afterLogin(); else show('password');
+</script>
+</body>
+</html>

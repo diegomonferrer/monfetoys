@@ -1,0 +1,3142 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950 text-slate-100 selection:bg-amber-500 selection:text-slate-950">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Ruleta del Marketing - Edición Universitaria</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Outfit:wght@300;400;600;800&display=swap');
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #020617;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        .font-game {
+            font-family: 'Fredoka One', cursive;
+        }
+        
+        /* Animacion de giro ultra fluida */
+        #wheel-svg {
+            transition: transform 4.5s cubic-bezier(0.1, 0.8, 0.15, 1);
+        }
+
+        /* Zoom animado en parada de ruleta y modo stop */
+        #wheel-container {
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s ease, filter 0.6s ease;
+            z-index: 10;
+        }
+
+        .wheel-winner-zoom {
+            transform: scale(1.08);
+            box-shadow: 0 0 35px rgba(251, 191, 36, 0.7);
+        }
+
+        .wheel-grand-zoom {
+            transform: scale(1.22) translateY(8px) !important;
+            z-index: 50 !important;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(251, 191, 36, 0.3);
+        }
+
+        /* Animaciones para el Panel */
+        .tile-container {
+            perspective: 1000px;
+        }
+        .tile-flip {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .tile-flipped {
+            transform: rotateY(180deg);
+        }
+        .tile-front, .tile-back {
+            backface-visibility: hidden;
+            position: absolute;
+            inset: 0;
+        }
+        .tile-back {
+            transform: rotateY(180deg);
+        }
+
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+
+        /* Centrado absoluto y escalado proporcional sin recortes */
+        #app-wrapper {
+            transform-origin: center center;
+            position: absolute;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center select-none overflow-hidden">
+
+    <!-- Sintonia de fondo enlazada desde GitHub -->
+    <audio id="bg-music" src="https://github.com/diegomonferrer/ruleta-de-las-monfe/raw/refs/heads/main/So%20Happy%20(Full%20Track)%20(online-audio-converter.com).mp3" loop preload="auto"></audio>
+    
+    <!-- Audio de Clausura final enlazado desde GitHub -->
+    <audio id="final-music" src="https://github.com/diegomonferrer/ruleta-de-las-monfe/raw/refs/heads/main/Fuego_en_Benic%C3%A0ssim.mp3" loop preload="auto"></audio>
+
+    <!-- LIENZO DE ESCALADO PROPORCIONAL (1280x720) -->
+    <div id="app-viewport" class="relative w-full h-full flex items-center justify-center bg-slate-950 overflow-hidden">
+        
+        <div id="app-wrapper" class="relative w-[1280px] h-[720px] min-w-[1280px] min-h-[720px] flex flex-col justify-between p-4 bg-slate-950 overflow-hidden shadow-2xl rounded-3xl border border-slate-900">
+
+            <!-- PANTALLA DE CANDADO / CONTROL DE ACCESO -->
+            <div id="password-screen" class="absolute inset-0 z-[100] flex flex-col justify-center items-center text-center overflow-hidden bg-cover bg-center transition-all duration-500 rounded-3xl" style="background-image: url('https://lh3.googleusercontent.com/d/1ZcOJgDpz5Oc4siEHcPTD55mF3PGpSTcV');">
+                <div class="absolute inset-0 bg-slate-950/90 backdrop-blur-md"></div>
+                <div class="relative z-10 max-w-md w-11/12 bg-slate-900/90 border-4 border-amber-500/80 p-8 rounded-3xl shadow-2xl flex flex-col items-center">
+                    <div class="w-20 h-20 bg-amber-500/10 text-amber-400 flex items-center justify-center rounded-full border-2 border-amber-500/30 mb-4 shadow-lg animate-pulse">
+                        <span class="text-4xl">🔒</span>
+                    </div>
+                    <h2 class="text-2xl font-game text-yellow-400 mb-1 uppercase tracking-wider">ACCESO ACADÉMICO</h2>
+                    <p class="text-[10px] text-slate-300 font-semibold uppercase tracking-widest mb-6">Introduce la clave del seminario de marketing para entrar</p>
+                    
+                    <input type="password" id="game-password-input" onkeyup="if(event.key === 'Enter') checkGamePassword()" class="w-full bg-slate-950 text-white font-game text-center tracking-widest rounded-2xl py-3.5 px-4 border-2 border-slate-800 focus:border-amber-500 focus:outline-none uppercase text-xl mb-4" placeholder="••••••••" autofocus>
+                    
+                    <p id="password-error-msg" class="text-red-500 text-[10px] font-bold uppercase tracking-wider mb-4 hidden">❌ Clave incorrecta. Inténtalo de nuevo.</p>
+
+                    <button onclick="checkGamePassword()" class="w-full py-4 bg-gradient-to-r from-yellow-500 to-amber-600 hover:brightness-110 text-slate-950 font-game text-lg rounded-2xl shadow-xl active:scale-95 transition-all uppercase tracking-widest">
+                        Desbloquear Seminario ➔
+                    </button>
+                </div>
+            </div>
+
+            <!-- PORTADA INICIAL DE GALA -->
+            <div id="cover-screen" onclick="unlockCover(event)" class="absolute inset-0 z-50 flex flex-col justify-end pb-8 items-center text-center overflow-hidden bg-cover bg-center transition-all duration-500 rounded-3xl cursor-pointer" style="background-image: url('https://lh3.googleusercontent.com/d/1ZcOJgDpz5Oc4siEHcPTD55mF3PGpSTcV');">
+                <div id="cover-badge" class="absolute top-6 left-6 z-10 hidden space-x-2">
+                    <span class="text-[10px] font-bold tracking-widest text-amber-400 bg-slate-950/80 border border-slate-800/60 px-4 py-1.5 rounded-full uppercase shadow-lg animate-pulse">
+                        🎓 EDICIÓN UNIVERSITARIA DE GALA
+                    </span>
+                </div>
+
+                <!-- Cartel de informacion tras el primer clic -->
+                <div id="cover-contents" class="w-full max-w-4xl bg-slate-950/70 border border-slate-800/50 backdrop-blur-sm pt-6 pb-6 px-6 z-10 hidden flex-col items-center rounded-3xl mb-4 shadow-2xl transition-all duration-500">
+                    <h1 class="text-4xl md:text-5xl font-game text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-500 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] tracking-wider uppercase mb-1">
+                        LA RULETA DEL MARKETING
+                    </h1>
+                    <p class="text-xs text-slate-300 font-semibold tracking-wide uppercase mb-5 drop-shadow-[0_2px_3px_rgba(0,0,0,1)]">
+                        Un programa interactivo para <strong class="text-yellow-400 font-bold">Futuros Directores de Marketing</strong>
+                    </p>
+
+                    <div class="w-full max-w-xs relative">
+                        <button onclick="enterTheShow(event)" class="w-full py-4 bg-gradient-to-r from-red-600 via-yellow-500 to-orange-500 hover:brightness-110 text-white font-game text-xl rounded-2xl shadow-[0_8px_20px_rgba(239,68,68,0.4)] active:scale-95 transition-all uppercase tracking-widest border border-white/15">
+                            ¡EMPEZAR EL SHOW!
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANTALLA DE REGLAS GENERALES -->
+            <div id="rules-screen" class="absolute inset-0 z-50 hidden flex-col justify-start pt-8 items-center text-center overflow-hidden bg-cover bg-center transition-all duration-500 rounded-3xl" style="background-image: url('https://lh3.googleusercontent.com/d/1riLtVF0ACImfWt5SDkwdnNPwfvbP47AK');">
+                <div class="absolute inset-0 bg-slate-950/40"></div>
+                <div class="relative z-10 max-w-4xl w-11/12 bg-slate-900/95 border-2 border-slate-800 p-6 md:p-8 rounded-3xl shadow-2xl flex flex-col items-center">
+                    <span class="text-5xl mb-2 animate-bounce">📘</span>
+                    <h2 class="text-2xl md:text-3xl font-game text-yellow-400 mb-4 uppercase tracking-wider">Reglas del Concurso de Marketing</h2>
+                    <div id="general-rules-text" class="text-sm md:text-base lg:text-lg text-slate-100 leading-relaxed text-left mb-6 space-y-2.5">
+                        <p class="font-bold text-yellow-400 text-center uppercase tracking-wide mb-2 text-base md:text-lg">¡Bienvenidos a la competición de agencias!</p>
+                        <p>• Competiréis en un total de <strong class="text-amber-400 font-bold">7 paneles de estrategia y branding</strong>.</p>
+                        <p>• Girad la ruleta para <strong class="text-amber-400 font-bold">acumular presupuesto publicitario</strong> con consonantes acertadas.</p>
+                        <p>• Las vocales se adquieren con una inversión obligatoria de <strong class="text-amber-400 font-bold">50€</strong>.</p>
+                        <p>• ¡Cuidado con la <strong class="text-red-400 font-bold">Quiebra del Presupuesto</strong> y el <strong class="text-red-400 font-bold">Retraso de Campaña</strong>!</p>
+                        <p>• Solo quien <strong class="text-emerald-400 font-bold">resuelva el concepto del panel</strong> consolida el presupuesto de la ronda.</p>
+                        <p>• ¡La agencia líder jugará la gran <strong class="text-yellow-400 font-game">Final del Director de Marketing (CMO)</strong>!</p>
+                    </div>
+                    <div class="flex gap-4 w-full">
+                        <button onclick="toggleLocution('general-rules-text')" class="btn-speak-voice flex-1 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl transition duration-150 flex items-center justify-center space-x-2 text-xs uppercase tracking-wider">
+                            <span>🔊</span> <span>Escuchar Locución</span>
+                        </button>
+                        <button onclick="proceedToSetupScreen()" class="flex-1 py-3 bg-gradient-to-r from-yellow-500 to-amber-500 text-slate-950 font-game rounded-2xl transition duration-150 text-sm uppercase tracking-wider shadow-lg">
+                            Continuar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANTALLA PORTADA DE LA PRUEBA -->
+            <div id="panel-cover-screen" class="absolute inset-0 z-50 hidden flex-col justify-end items-center text-center overflow-hidden bg-cover bg-center transition-all duration-500 rounded-3xl">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent"></div>
+                <div class="relative z-10 w-full pb-16 px-6 flex flex-col items-center animate-fade-in">
+                    <span id="cover-round-badge" class="text-xs font-bold tracking-widest text-amber-400 bg-slate-950/90 border border-slate-800 px-4 py-1.5 rounded-full uppercase shadow-lg mb-3">
+                        PRUEBA EN CAMINO
+                    </span>
+                    <h2 id="cover-round-title" class="text-3xl md:text-5xl font-game text-yellow-400 mb-6 uppercase tracking-wider drop-shadow-[0_3px_6px_rgba(0,0,0,0.95)]">
+                        NOMBRE DE LA PRUEBA
+                    </h2>
+
+                    <!-- Botones de Accion incluyendo Empiezo Yo -->
+                    <div id="cover-actions-container" class="flex flex-col gap-3 items-center w-full max-w-md">
+                        <button onclick="transitionToExplanationScreen()" class="w-full py-4 bg-gradient-to-r from-yellow-500 to-amber-500 hover:brightness-110 text-slate-950 font-game text-base rounded-2xl shadow-[0_8px_25px_rgba(245,158,11,0.35)] active:scale-95 transition-all uppercase tracking-widest border border-white/10">
+                            Ver Explicación ➔
+                        </button>
+                        <div id="start-me-up-option-container" class="hidden w-full bg-slate-900/90 border-2 border-emerald-500 p-3 rounded-2xl text-center">
+                            <p id="start-me-up-label" class="text-xs text-emerald-400 font-bold uppercase tracking-wider mb-2">🎟️ ¡TICKET EMPIEZO YO DISPONIBLE!</p>
+                            <div class="flex gap-2">
+                                <button onclick="useStartMeUpTicket()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-game text-xs rounded-xl uppercase tracking-wider transition">Usar Ticket</button>
+                                <button onclick="ignoreStartMeUpTicket()" class="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-400 font-bold text-[10px] rounded-xl uppercase tracking-wider transition">Guardar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANTALLA DE EXPLICACION DE PANEL INDIVIDUAL -->
+            <div id="panel-explain-screen" class="absolute inset-0 z-50 hidden flex-col justify-start pt-8 items-center text-center overflow-hidden bg-cover bg-center transition-all duration-500 rounded-3xl" style="background-image: url('https://lh3.googleusercontent.com/d/1riLtVF0ACImfWt5SDkwdnNPwfvbP47AK');">
+                <div class="absolute inset-0 bg-slate-950/40"></div>
+                <div class="relative z-10 max-w-4xl w-11/12 bg-slate-900/95 border-2 border-slate-800 p-6 md:p-8 rounded-3xl shadow-2xl flex flex-col items-center">
+                    <span id="explain-panel-icon" class="text-5xl mb-2 animate-bounce">🎮</span>
+                    <h3 id="explain-panel-subtitle" class="text-[10px] md:text-xs text-amber-400 font-extrabold uppercase tracking-widest mb-1">PROGRAMA DE GALA MONFE</h3>
+                    <h2 id="explain-panel-title" class="text-2xl md:text-3xl font-game text-yellow-400 mb-4 uppercase tracking-wider">EXPLICACIÓN DEL PANEL</h2>
+                    <div id="explain-panel-text" class="text-sm md:text-base lg:text-lg text-slate-100 leading-relaxed text-left mb-6 space-y-2.5">
+                        Texto de explicación descriptiva de la ronda.
+                    </div>
+                    <div class="flex gap-4 w-full">
+                        <button onclick="toggleLocution('explain-panel-text')" class="btn-speak-voice flex-1 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-2xl transition duration-150 flex items-center justify-center space-x-2 text-xs uppercase tracking-wider">
+                            <span>🔊</span> <span>Escuchar Locución</span>
+                        </button>
+                        <button onclick="proceedToRoundGameplay()" class="flex-1 py-3 bg-gradient-to-r from-yellow-500 to-amber-500 text-slate-950 font-game rounded-2xl transition duration-150 text-sm uppercase tracking-wider shadow-lg">
+                            Comenzar Prueba
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANTALLA SETUP INICIAL (UNA SOLA PANTALLA DIRECTA DE JUGADORES CON AVATARES ESPECTACULARES) -->
+            <div id="setup-screen" class="absolute inset-0 z-40 hidden flex-col items-center justify-center p-4 rounded-3xl bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/d/1riLtVF0ACImfWt5SDkwdnNPwfvbP47AK');">
+                
+                <div id="setup-players-step" class="bg-slate-950/85 backdrop-blur-md border-4 border-amber-500/80 rounded-3xl p-4 max-w-5xl w-full shadow-2xl text-center flex flex-col justify-between h-[580px]">
+                    <div>
+                        <h1 class="text-2xl font-game text-yellow-400 mb-0.5 tracking-wider uppercase">INTEGRANTES DE LAS AGENCIAS</h1>
+                        <p class="text-[9px] text-slate-300 font-semibold uppercase tracking-widest mb-2">Haz clic sobre las fotos individuales de los Monferrer Vicente para rotar los concursantes</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-3 my-0.5">
+                        <!-- Concursante 1 -->
+                        <div class="bg-slate-900/90 p-2.5 rounded-2xl border border-slate-700 relative flex flex-col items-center shadow-lg">
+                            <span class="absolute top-2 left-3 bg-red-600 text-white font-bold text-[8px] px-2.5 py-1 rounded-full uppercase tracking-wider">EQUIPO A</span>
+                            <div class="mt-2 flex flex-col items-center">
+                                <div class="relative group cursor-pointer" onclick="cycleAvatar(1)">
+                                    <div class="w-[190px] h-[190px] rounded-full overflow-hidden border-4 border-red-500 flex items-center justify-center shadow-xl bg-slate-950">
+                                        <img id="avatar-img-1" src="https://lh3.googleusercontent.com/d/1GW0O32XSo4J36EZqqGxv-guiReW1bpDc" class="w-full h-full object-cover" />
+                                    </div>
+                                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-slate-950 text-yellow-400 border border-slate-800 text-[8px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-widest whitespace-nowrap shadow-md">🔄 ROTAR</span>
+                                </div>
+                                <input type="text" id="p1-name" value="Clara" class="w-full mt-3 text-center bg-slate-950 border border-slate-700 rounded-xl px-2 py-1 text-xs font-bold focus:outline-none focus:border-red-500 text-white">
+                            </div>
+                        </div>
+
+                        <!-- Concursante 2 -->
+                        <div class="bg-slate-900/90 p-2.5 rounded-2xl border border-slate-700 relative flex flex-col items-center shadow-lg">
+                            <span class="absolute top-2 left-3 bg-blue-600 text-white font-bold text-[8px] px-2.5 py-1 rounded-full uppercase tracking-wider">EQUIPO B</span>
+                            <div class="mt-2 flex flex-col items-center">
+                                <div class="relative group cursor-pointer" onclick="cycleAvatar(2)">
+                                    <div class="w-[190px] h-[190px] rounded-full overflow-hidden border-4 border-blue-500 flex items-center justify-center shadow-xl bg-slate-950">
+                                        <img id="avatar-img-2" src="https://lh3.googleusercontent.com/d/1OyCE3YvAZsMGllGYk9ogIAPiubpXloua" class="w-full h-full object-cover" />
+                                    </div>
+                                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-slate-950 text-yellow-400 border border-slate-800 text-[8px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-widest whitespace-nowrap shadow-md">🔄 ROTAR</span>
+                                </div>
+                                <input type="text" id="p2-name" value="Diego" class="w-full mt-3 text-center bg-slate-950 border border-slate-700 rounded-xl px-2 py-1 text-xs font-bold focus:outline-none focus:border-blue-500 text-white">
+                            </div>
+                        </div>
+
+                        <!-- Concursante 3 -->
+                        <div class="bg-slate-900/90 p-2.5 rounded-2xl border border-slate-700 relative flex flex-col items-center shadow-lg">
+                            <span class="absolute top-2 left-3 bg-yellow-500 text-slate-950 font-bold text-[8px] px-2.5 py-1 rounded-full uppercase tracking-wider">EQUIPO C</span>
+                            <div class="mt-2 flex flex-col items-center">
+                                <div class="relative group cursor-pointer" onclick="cycleAvatar(3)">
+                                    <div class="w-[190px] h-[190px] rounded-full overflow-hidden border-4 border-yellow-500 flex items-center justify-center shadow-xl bg-slate-950">
+                                        <img id="avatar-img-3" src="https://lh3.googleusercontent.com/d/1nOMG5Z9x_LfT7nZyffx2vTyfFv4akx64" class="w-full h-full object-cover" />
+                                    </div>
+                                    <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-slate-950 text-yellow-400 border border-slate-800 text-[8px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-widest whitespace-nowrap shadow-md">🔄 ROTAR</span>
+                                </div>
+                                <input type="text" id="p3-name" value="Mía" class="w-full mt-3 text-center bg-slate-950 border border-slate-700 rounded-xl px-2 py-1 text-xs font-bold focus:outline-none focus:border-yellow-500 text-white">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CONFIGURACIÓN DE LA RULETA -->
+                    <div class="bg-slate-950/90 p-2 rounded-2xl border border-slate-800 text-left max-w-2xl mx-auto w-full">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-1">MÉTODO DE GIRO</label>
+                                <select id="setup-wheel-mode" onchange="toggleSpeedSelectorVisibility()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1 text-xs font-bold focus:outline-none focus:border-amber-500 text-white">
+                                    <option value="aleatorio" selected>🌀 Giro Aleatorio (Física clásica)</option>
+                                    <option value="stop">🛑 Modo Stop (Detención manual)</option>
+                                </select>
+                            </div>
+                            <div id="setup-speed-container" class="opacity-55 pointer-events-none transition-all">
+                                <label class="block text-[8px] font-bold text-slate-400 uppercase tracking-widest mb-1">VELOCIDAD EN MODO STOP</label>
+                                <select id="setup-wheel-speed" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1 text-xs font-bold focus:outline-none focus:border-amber-500 text-white">
+                                    <option value="150" selected>🚶 Estándar (150ms)</option>
+                                    <option value="80">🏃 Rápido (80ms)</option>
+                                    <option value="40">⚡ Muy Rápido (40ms)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-center">
+                        <div class="flex flex-col items-center">
+                            <button id="btn-start-contest" onclick="requestIAPanelsAndStart()" class="px-16 disabled:opacity-50 py-3 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-slate-950 font-game text-base rounded-xl shadow-xl transition-all active:scale-95 uppercase tracking-wide">
+                                ¡EMPEZAR EL CONCURSO DE GALA!
+                            </button>
+                            <div id="ia-loading-indicator" class="hidden mt-0.5 text-[8px] text-yellow-400 font-bold tracking-widest uppercase animate-pulse">
+                                🎲 Preparando 7 paneles no jugados en emisiones anteriores...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANTALLA EXCLUSIVA DE RULETA DE LETRAS (RONDA 7 PREVIA) -->
+            <div id="r7-envelope-screen" class="absolute inset-0 z-40 bg-slate-950/95 hidden flex-col items-center justify-center p-6 rounded-3xl">
+                <div class="bg-slate-900 border-4 border-amber-500 rounded-3xl p-6 max-w-4xl w-full shadow-2xl text-center flex flex-col justify-between h-[520px]">
+                    <div class="flex flex-col items-center">
+                        <div class="relative w-24 h-24 rounded-full overflow-hidden border-4 border-amber-400 shadow-lg mb-2">
+                            <img id="r7-champion-avatar" src="" class="w-full h-full object-cover" />
+                        </div>
+                        <h2 class="text-2xl font-game text-yellow-400 mt-1 mb-0.5 uppercase tracking-wider">LA GRAN RULETA DE SOBRES</h2>
+                        <p id="r7-envelope-player-name" class="text-xs text-slate-400 font-bold uppercase tracking-wider">EL MEJOR ESTRATEGA ELIGE SU SOBRE DE LA FINAL</p>
+                    </div>
+
+                    <!-- Fila de Letras de la Ruleta Secuencial -->
+                    <div id="r7-letters-row" class="grid grid-cols-11 gap-2 justify-center max-w-3xl mx-auto my-4 w-full">
+                        <!-- Generado dinámicamente -->
+                    </div>
+
+                    <div class="flex flex-col items-center gap-3">
+                        <button id="btn-r7-spin" onclick="startR7SequentialFlash()" class="px-10 py-4 bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-110 text-white font-game text-lg rounded-2xl shadow-xl active:scale-95 transition-all uppercase tracking-widest">
+                            ¡INICIAR SORTEO!
+                        </button>
+                        <button id="btn-r7-stop" onclick="stopR7SequentialFlash()" class="hidden px-10 py-4 bg-red-600 hover:bg-red-500 text-white font-game text-lg rounded-2xl shadow-xl animate-pulse uppercase tracking-widest">
+                            ¡PARAR RULETA DE PREMIOS!
+                        </button>
+
+                        <div id="r7-selected-envelope-banner" class="hidden mt-2 p-3 bg-slate-950 border border-slate-800 rounded-xl max-w-md w-full">
+                            <span class="text-[10px] text-amber-500 font-extrabold uppercase tracking-widest block mb-1">SOBRE CONFIRMADO</span>
+                            <p class="text-sm font-bold text-white">Has guardado el sobre de la letra <span id="r7-selected-char" class="text-yellow-400 font-game text-lg">X</span> para el panel de los sinónimos.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANTALLA DE RANKING INTERMEDIO -->
+            <div id="intermediate-ranking-screen" class="absolute inset-0 z-50 hidden flex-col justify-start pt-8 items-center text-center overflow-hidden bg-cover bg-center transition-all duration-500 rounded-3xl" style="background-image: url('https://lh3.googleusercontent.com/d/1riLtVF0ACImfWt5SDkwdnNPwfvbP47AK');">
+                <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
+                <div class="relative z-10 max-w-4xl w-11/12 bg-slate-900/95 border-2 border-slate-800 p-6 rounded-3xl shadow-2xl flex flex-col items-center">
+                    <span class="text-5xl mb-2">📊</span>
+                    <h2 class="text-2xl font-game text-yellow-400 mb-1 uppercase tracking-wider">MARCADORES DE LAS AGENCIAS</h2>
+                    <p class="text-[10px] text-slate-400 font-bold tracking-widest uppercase mb-6">PRESUPUESTOS DE CAMPAÑA TRAS LA ÚLTIMA RESOLUCIÓN</p>
+                    
+                    <div id="intermediate-ranking-cards" class="grid grid-cols-3 gap-6 w-full max-w-2xl mb-8">
+                        <!-- Inyectado dinámicamente -->
+                    </div>
+
+                    <button onclick="closeIntermediateRankingAndContinue()" class="px-12 py-4 bg-gradient-to-r from-yellow-500 to-amber-500 hover:brightness-110 text-slate-950 font-game text-base rounded-2xl shadow-xl active:scale-95 transition-all uppercase tracking-widest border border-white/10">
+                        Siguiente Ronda de Negocio ➔
+                    </button>
+                </div>
+            </div>
+
+            <!-- CONTENEDOR PRINCIPAL DEL JUEGO -->
+            <div id="game-layout" class="hidden flex-col justify-between h-full">
+                <!-- CABECERA DE JUEGO -->
+                <header class="flex justify-between items-center bg-slate-900 border border-slate-800 rounded-2xl px-6 py-2 shadow-lg h-[64px]">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-2xl animate-spin" style="animation-duration: 8s;">🎡</span>
+                        <div>
+                            <div class="flex items-baseline space-x-2">
+                                <h1 class="text-xl font-game tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-500">LA RULETA DEL MARKETING</h1>
+                            </div>
+                            <p id="panel-type-badge" class="text-[10px] text-amber-500 font-extrabold uppercase tracking-widest leading-none mt-0.5">TIPO: PANEL ESTÁNDAR</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-3 items-center">
+                        <button id="btn-mute-toggle-game" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 text-xs flex items-center space-x-2 font-bold uppercase tracking-wider text-slate-200">
+                            <span>SINTONÍA</span> <span id="mute-icon-text">🔊</span>
+                        </button>
+                        <div id="bote-container" class="bg-amber-950/50 border border-amber-500/50 px-3 py-1 rounded-xl flex flex-col items-center">
+                            <span class="text-[8px] font-bold text-amber-400 uppercase">💰 BOTE DE VENTAS</span>
+                            <span id="bote-score" class="text-sm font-game text-yellow-300">300€</span>
+                        </div>
+                        <div class="bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 text-xs font-semibold">
+                            RONDA: <span id="ronda-index" class="text-yellow-400 font-game">1 / 7</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- DISTRIBUCIÓN HORIZONTAL COMPACTADA -->
+                <main class="grid grid-cols-12 gap-4 mt-2 mb-1 flex-grow overflow-hidden h-[600px]">
+                    
+                    <!-- COLUMNA IZQUIERDA: Ruleta Maximizada a 410px -->
+                    <div class="col-span-5 bg-slate-900/60 border border-slate-800 rounded-2xl p-2 flex flex-col justify-between items-center relative overflow-hidden h-full">
+                        <div class="absolute top-1 z-10 text-yellow-400 flex flex-col items-center">
+                            <span class="text-3xl filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">▼</span>
+                        </div>
+
+                        <!-- Ruleta gigante a 410px -->
+                        <div id="wheel-container" class="relative w-[410px] h-[410px] mt-1 shadow-2xl rounded-full bg-slate-950 border-4 border-slate-800 flex items-center justify-center transition-all duration-300">
+                            <svg id="wheel-svg" class="w-full h-full transform" viewBox="0 0 300 300">
+                                <!-- Pintado dinamico de sectores -->
+                            </svg>
+                            <div class="absolute inset-0 m-auto w-10 h-10 bg-white border-4 border-slate-950 rounded-full shadow-lg flex items-center justify-center">
+                                <div class="w-4 h-4 bg-yellow-500 rounded-full"></div>
+                            </div>
+                        </div>
+
+                        <!-- Botonera y Live Banner -->
+                        <div class="w-full mt-auto flex flex-col gap-1">
+                            <div class="flex gap-1.5 w-full font-bold">
+                                <button id="btn-spin" onclick="triggerSpinAction()" class="flex-grow py-3 bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white font-game text-sm rounded-xl transition active:scale-95 tracking-wide shadow-lg disabled:opacity-40">
+                                    ¡GIRAR!
+                                </button>
+                                <button id="btn-stop-lights" onclick="stopWheelLightsSelection()" class="hidden flex-grow py-3 bg-red-600 hover:bg-red-500 text-white font-game text-sm rounded-xl animate-pulse tracking-wide shadow-lg">
+                                    ¡STOP!
+                                </button>
+                                <button id="btn-vowel" onclick="tryBuyVowel()" class="px-4 py-3 bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-xs font-bold rounded-xl transition shadow-lg text-white">
+                                    VOCAL (-50€)
+                                </button>
+                                <button id="btn-solve" onclick="triggerSolveModal()" class="px-4 py-3 bg-green-600 hover:bg-green-500 disabled:opacity-40 text-xs font-bold uppercase rounded-xl tracking-wider transition shadow-lg text-white">
+                                    RESOLVER
+                                </button>
+                            </div>
+
+                            <div id="live-banner" class="w-full h-[46px] min-h-[46px] bg-slate-950/95 rounded-xl px-3 py-1 border border-slate-800 text-center flex flex-col justify-center items-center shadow-inner">
+                                <span id="live-banner-title" class="text-[8px] font-bold text-amber-500 uppercase tracking-widest animate-pulse leading-none mb-0.5">MÉTRICAS DE NEGOCIO EN VIVO</span>
+                                <p id="live-banner-text" class="text-[11px] font-bold text-white tracking-wide leading-tight line-clamp-1">
+                                    ¡Bienvenidos a la sesión de simulación estratégica de marketing!
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- CRÉDITOS E INFO -->
+                        <div class="w-full flex justify-between items-center text-[9px] bg-slate-950/60 px-3 py-1 rounded-lg border border-slate-800/80">
+                            <div class="flex items-center space-x-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span id="current-instructions" class="font-semibold text-slate-400">Iniciando simulación...</span>
+                            </div>
+                            <span class="text-[8px] text-slate-400 font-mono font-bold tracking-wide">EDICIÓN UNIVERSITARIA</span>
+                        </div>
+                    </div>
+
+                    <!-- COLUMNA CENTRAL-DERECHA (Panel verde y teclado de botones) -->
+                    <div class="col-span-7 flex flex-col justify-between space-y-2 h-full">
+                        
+                        <!-- PANEL VERDE CON AJUSTE AUTOMÁTICO REVOLUCIONARIO CONTRA OVERFLOW -->
+                        <div class="h-[260px] min-h-[260px] bg-gradient-to-b from-teal-800 to-emerald-950 p-2.5 rounded-2xl border-4 border-yellow-500/80 shadow-2xl flex flex-col justify-between relative overflow-hidden">
+                            <div class="flex justify-start">
+                                <span class="px-3 py-0.5 bg-yellow-400 text-slate-950 font-extrabold text-[10px] rounded-full shadow uppercase z-10">
+                                    <span id="panel-category-display" class="font-bold">Categoría</span>
+                                </span>
+                            </div>
+                            
+                            <div id="panel-grid" class="flex flex-col gap-1.5 justify-center items-center flex-grow py-2">
+                                <!-- Filas dinamicas -->
+                            </div>
+
+                            <div id="special-timer-overlay" class="hidden absolute top-2.5 right-4 bg-red-600/95 text-white font-game text-xs px-3 py-1 rounded-full shadow animate-pulse z-10">
+                                Tiempo: <span id="special-timer-value">30s</span><span id="special-timer-prize" class="hidden"></span>
+                            </div>
+                        </div>
+
+                        <!-- TECLADO DE LETRAS COMPACTADO (200px) -->
+                        <div class="bg-slate-900 border border-slate-800 p-2 rounded-2xl shadow-md flex-grow flex flex-col justify-center">
+                            <div id="keyboard-header" class="flex justify-between items-center mb-1 text-[10px] text-slate-400 uppercase tracking-wider">
+                                <span id="prompt-action-text" class="font-bold text-yellow-400">¡Turno de tu equipo!</span>
+                                <span id="keyboard-legend">🟢 Consonantes | 🔵 Vocales</span>
+                            </div>
+                            
+                            <div id="keyboard" class="grid grid-cols-9 gap-1 shadow-inner">
+                                <!-- Teclado dinamico -->
+                            </div>
+
+                            <div id="buzzer-area" class="hidden grid-cols-3 gap-4 py-4">
+                                <!-- Botones de pulsacion rapida -->
+                            </div>
+                        </div>
+
+                        <!-- MARCADOR DE CONCURSANTES (155px) -->
+                        <div class="h-[155px] min-h-[155px] flex flex-col space-y-1">
+                            <div class="flex justify-between items-center px-1">
+                                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">AGENCIAS Y PRESUPUESTOS</span>
+                                <button id="btn-legend" onclick="triggerLegendModal()" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded border border-slate-700 text-[8px] font-bold uppercase tracking-wider flex items-center space-x-1">
+                                    <span>ℹ️</span> <span>Métricas de Ayuda</span>
+                                </button>
+                            </div>
+                            <div id="players-dashboard" class="grid grid-cols-3 gap-3 flex-grow">
+                                <!-- Se poblara dinamicamente -->
+                            </div>
+                        </div>
+
+                    </div>
+                </main>
+            </div>
+
+            <!-- MODAL DE COMODÍN SELECTIVO -->
+            <div id="comodin-selection-modal" class="fixed inset-0 bg-slate-950/90 hidden items-center justify-center p-4 z-50">
+                <div class="bg-slate-900 border-4 border-purple-500 rounded-3xl p-6 max-w-md w-full text-center">
+                    <span class="text-4xl">🃏</span>
+                    <h3 class="text-2xl font-game text-purple-400 mt-2 mb-2">¿USAR PLAN DE CONTINGENCIA?</h3>
+                    <p class="text-sm text-slate-300 mb-6">Has caído en un desajuste de campaña o fallado un turno. ¿Deseas gastar tu comodín de contingencia para conservar tu turno estratégico?</p>
+                    <div class="flex gap-4">
+                        <button onclick="resolveComodinDecision(true)" class="flex-1 py-3 bg-purple-600 hover:bg-purple-500 rounded-xl font-game text-white text-sm uppercase tracking-wider">Sí, Usar</button>
+                        <button onclick="resolveComodinDecision(false)" class="flex-1 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl text-slate-300 font-bold text-xs uppercase tracking-wider">No, Pasar Turno</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAL DE LEYENDA EXPLICATIVA -->
+            <div id="legend-modal" class="fixed inset-0 bg-slate-950/90 hidden items-center justify-center p-4 z-50">
+                <div class="bg-slate-900 border-4 border-amber-500 rounded-3xl p-6 max-w-md w-full text-center">
+                    <h3 class="text-xl font-game text-yellow-400 mb-4">📘 LEYENDA DE COMODINES Y VENTAJAS</h3>
+                    <div class="space-y-4 text-left text-xs text-slate-300 max-h-[400px] overflow-y-auto pr-1">
+                        <div class="flex items-start space-x-3 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-2xl">🃏</span>
+                            <div>
+                                <strong class="text-purple-400 block font-bold text-sm">Comodín (C.)</strong>
+                                Te salva automáticamente de la Quiebra Financiera, del Retraso de Campaña, del "Te lo Doy" o "Se lo Doy", permitiendo conservar tu presupuesto.
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-2xl">🎟️</span>
+                            <div>
+                                <strong class="text-blue-400 block font-bold text-sm">Ayuda de Campaña</strong>
+                                Se obtiene al descubrir la letra en la casilla morada. Da una ventaja en el panel final (tiempo extra, consonante o vocal adicional para el CMO).
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-2xl">🔵</span>
+                            <div>
+                                <strong class="text-pink-400 block font-bold text-sm">Vocales Gratuitas (V.G.)</strong>
+                                Te permite adquirir todas las vocales que desees durante la ronda en curso sin coste de inversión publicitaria (50€).
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-3 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-2xl">⭐</span>
+                            <div>
+                                <strong class="text-emerald-400 block font-bold text-sm">Empiezo Yo (E.Y.)</strong>
+                                Te permite elegir liderar la salida en cualquier ronda posterior. Consúmelo al inicio de la prueba desde la pantalla de presentación.
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="closeLegendModal()" class="mt-6 w-full py-2.5 bg-amber-500 text-slate-950 font-game rounded-xl">Entendido</button>
+                </div>
+            </div>
+
+            <!-- MODAL DE AYUDA FINAL -->
+            <div id="help-selection-modal" class="fixed inset-0 bg-slate-950/90 hidden items-center justify-center p-4 z-50">
+                <div class="bg-slate-900 border-4 border-blue-500 rounded-3xl p-6 max-w-md w-full text-center">
+                    <h3 class="text-2xl font-game text-blue-400 mb-2">¡AYUDA DE LA GRAN FINAL DE MARCAS!</h3>
+                    <p class="text-sm text-slate-300 mb-6">Elige un bando para descubrir tu ayuda ganada para el panel definitivo de los sinónimos:</p>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button onclick="revealHelp('rojo')" class="py-4 bg-red-600 hover:bg-red-500 rounded-xl font-game text-white text-sm">ROJO</button>
+                        <button onclick="revealHelp('verde')" class="py-4 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-game text-white text-sm">VERDE</button>
+                        <button onclick="revealHelp('azul')" class="py-4 bg-blue-600 hover:bg-blue-500 rounded-xl font-game text-white text-sm">AZUL</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAL DE RESOLVER -->
+            <div id="solve-modal" class="fixed inset-0 bg-slate-950/90 hidden items-center justify-center p-4 z-50">
+                <div class="bg-slate-900 border-4 border-green-500 rounded-3xl p-6 max-w-lg w-full text-center">
+                    <h3 class="text-2xl font-game text-green-400 mb-2">RESOLVER EL CONCEPTO</h3>
+                    <p class="text-xs text-slate-400 mb-4 uppercase tracking-widest" id="solve-modal-cat-display"></p>
+                    
+                    <input type="text" id="solve-input" class="w-full bg-slate-950 text-white font-game text-center tracking-widest rounded-xl py-3.5 px-4 border-2 border-slate-700 focus:border-green-500 focus:outline-none uppercase text-lg mb-6" placeholder="RESOLUCIÓN..." autofocus>
+
+                    <div class="flex gap-3">
+                        <button onclick="closeSolveModal()" class="flex-1 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs font-bold uppercase tracking-wider">Volver</button>
+                        <button onclick="submitSolution()" class="flex-1 py-2.5 bg-green-600 hover:bg-green-500 text-white rounded-xl font-game text-sm uppercase tracking-wider">Comprobar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAL DE REGALO COMPLETADO -->
+            <div id="prize-modal" class="fixed inset-0 bg-slate-950/95 hidden items-center justify-center p-4 z-50">
+                <div class="bg-slate-900 border-4 border-yellow-500 rounded-3xl p-6 max-w-sm w-full text-center">
+                    <span class="text-5xl">🎁</span>
+                    <h3 class="text-2xl font-game text-yellow-400 mt-3 mb-1">¡PREMIO ADQUIRIDO!</h3>
+                    <p id="prize-modal-title" class="text-base text-white font-bold mb-4">NOMBRE DEL PREMIO</p>
+                    <img id="prize-modal-img" src="" class="w-full h-40 object-cover rounded-xl border border-slate-800 mb-4" onerror="this.src='https://placehold.co/400x300/e2e8f0/0f172a?text=Regalazo+Monfe'">
+                    <p id="prize-modal-desc" class="text-xs text-slate-300 mb-6">Valor del regalo añadido de forma directa a tu marcador.</p>
+                    <button onclick="closePrizeModal()" class="w-full py-2 bg-yellow-500 text-slate-950 font-game rounded-xl">¡FANTÁSTICO!</button>
+                </div>
+            </div>
+
+            <!-- MODAL DE STATUS -->
+            <div id="status-modal" class="fixed inset-0 bg-slate-950/95 hidden items-center justify-center p-4 z-50">
+                <div class="bg-slate-900 border-4 border-yellow-500 rounded-3xl p-6 max-w-xl w-full text-center shadow-2xl">
+                    <div id="status-icon" class="w-16 h-16 bg-yellow-500 text-slate-950 flex items-center justify-center rounded-full mx-auto mb-4 text-3xl">🏆</div>
+                    <h3 id="status-title" class="text-3xl font-game text-yellow-400 mb-2">TÍTULO</h3>
+                    <div id="status-body" class="text-sm text-slate-300 space-y-4 mb-6 text-center"></div>
+                    <button id="status-action-btn" class="w-full py-4 bg-gradient-to-r from-yellow-500 to-amber-500 text-slate-950 font-game text-lg rounded-2xl shadow-lg hover:brightness-110 active:scale-95 transition-all">
+                        ACEPTAR
+                    </button>
+                </div>
+            </div>
+
+            <!-- PANTALLA FIN DE JUEGO (CEREMONIA DE CLAUSURA LIMPIA CON SECCIÓN DE RANKING DETRÁS) -->
+            <div id="final-gameover-screen" class="absolute inset-0 z-50 hidden flex-col justify-start pt-8 items-center text-center overflow-hidden bg-cover bg-center transition-all duration-500 rounded-3xl" style="background-image: url('https://lh3.googleusercontent.com/d/18lSt2ba3IsNFLeCkcpv5t3RcO9EbvLTV');">
+                <div class="absolute top-4 left-6 z-10">
+                    <span class="text-[10px] font-bold tracking-widest text-amber-400 bg-slate-950/80 border border-slate-800/60 px-4 py-1.5 rounded-full uppercase shadow-lg animate-pulse">
+                        👑 GRAN GALA DE CLAUSURA - RULETA DEL MARKETING
+                    </span>
+                </div>
+
+                <!-- Botón de apertura del ranking en la parte baja -->
+                <div id="btn-ver-ranking-container" class="absolute bottom-12 left-0 right-0 flex items-center justify-center z-20">
+                    <button onclick="revealFinalRanking()" class="px-16 py-6 bg-gradient-to-r from-yellow-500 via-amber-500 to-orange-500 hover:brightness-110 text-slate-950 font-game text-2xl rounded-3xl shadow-[0_15px_35px_rgba(245,158,11,0.5)] active:scale-95 transition-all uppercase tracking-widest border-4 border-white/30 animate-bounce">
+                        🏆 VER RANKING FINAL
+                    </button>
+                </div>
+
+                <!-- CONTENEDOR DE RESULTADOS OCULTO INICIALMENTE -->
+                <div id="final-results-wrapper" class="hidden w-full max-w-4xl bg-slate-950/70 border border-slate-800/60 p-5 rounded-3xl z-10 flex-col items-center mt-6 shadow-2xl animate-fade-in">
+                    <h2 class="text-3xl md:text-4xl font-game text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-500 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] tracking-wider uppercase mb-2">
+                        ¡FIN DE LA EMISIÓN!
+                    </h2>
+                    
+                    <!-- PODIO GRANDE DE CONCURSANTES -->
+                    <div class="bg-slate-900/90 border-2 border-slate-800/80 p-4 rounded-3xl w-full max-w-3xl mb-4 shadow-2xl">
+                        <h3 class="text-yellow-400 font-game text-xs tracking-widest uppercase mb-3">🏆 CLASIFICACIÓN FINAL DE CAMPAÑAS 🏆</h3>
+                        <div id="final-podium-cards" class="flex justify-center items-end gap-6 min-h-[220px]">
+                            <!-- Inyectado por JS con fotos de alta resolucion y el ganador 2 veces más grande -->
+                        </div>
+                    </div>
+
+                    <!-- Cuadro del ganador destacado -->
+                    <div class="flex items-center gap-4 bg-slate-950/95 border-2 border-amber-500/80 px-6 py-3 rounded-2xl mb-4 max-w-md shadow-2xl">
+                        <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-yellow-400 shadow-lg">
+                            <img id="final-winner-big-img" src="" class="w-full h-full object-cover" />
+                        </div>
+                        <div class="text-left">
+                            <span class="text-[9px] text-amber-400 font-bold block uppercase tracking-wider">CMO del Año - Agencia Campeona</span>
+                            <p class="text-sm font-bold text-slate-100">¡Felicidades <span id="final-screen-winner-name" class="text-yellow-400 font-extrabold">X</span> por liderar con <span id="final-screen-winner-score" class="text-emerald-400 font-extrabold">0€</span>!</p>
+                        </div>
+                    </div>
+
+                    <div class="w-full max-w-xs">
+                        <button onclick="location.reload()" class="w-full py-3 bg-gradient-to-r from-emerald-600 via-yellow-500 to-amber-500 hover:brightness-110 text-slate-950 font-game text-base rounded-2xl shadow-[0_6px_18px_rgba(234,179,8,0.25)] active:scale-95 transition-all uppercase tracking-widest border border-white/10">
+                            ¡NUEVO SEMINARIO!
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SCRIPT DE COMPORTAMIENTO PRINCIPAL -->
+    <script>
+        const GAME_PASSWORD = "MONFE"; // Clave secreta configurable para acceder al show
+
+        const GENERAL_BG_URL = "https://lh3.googleusercontent.com/d/1riLtVF0ACImfWt5SDkwdnNPwfvbP47AK";
+        const RULES_BG_URL = "https://lh3.googleusercontent.com/d/1riLtVF0ACImfWt5SDkwdnNPwfvbP47AK";
+        const COVER_BG_URL = "https://lh3.googleusercontent.com/d/1ZcOJgDpz5Oc4siEHcPTD55mF3PGpSTcV";
+        const FINAL_BG_URL = "https://lh3.googleusercontent.com/d/18lSt2ba3IsNFLeCkcpv5t3RcO9EbvLTV";
+        
+        const PANEL_EXPLAIN_BGS = [
+            "https://lh3.googleusercontent.com/d/1tk914oKqjPXFscIzDTh9_dRepAGa5Y1X", // Ronda 1 (Briefing)
+            "https://lh3.googleusercontent.com/d/1mKnRx3inKXYvQuodqy56S0F2Loh_RpnN", // Ronda 2 (Académica)
+            "https://lh3.googleusercontent.com/d/1mKnRx3inKXYvQuodqy56S0F2Loh_RpnN", // Ronda 3 (Académica)
+            "https://lh3.googleusercontent.com/d/1mKnRx3inKXYvQuodqy56S0F2Loh_RpnN", // Ronda 4 (Académica)
+            "https://lh3.googleusercontent.com/d/1mKnRx3inKXYvQuodqy56S0F2Loh_RpnN", // Ronda 5 (Académica)
+            "https://lh3.googleusercontent.com/d/1mKnRx3inKXYvQuodqy56S0F2Loh_RpnN", // Ronda 6 (Académica)
+            "https://lh3.googleusercontent.com/d/1XvZWHU4UmDgV0YhIdkrdjb5PhA-U4ljI"  // Ronda 7 (Clímax final)
+        ];
+
+        // POOL UNIFICADO DE LOS MONFERRER VICENTE
+        const AVATARS_POOL = [
+            { name: "Clara", url: "https://lh3.googleusercontent.com/d/1GW0O32XSo4J36EZqqGxv-guiReW1bpDc" },
+            { name: "Diego", url: "https://lh3.googleusercontent.com/d/1OyCE3YvAZsMGllGYk9ogIAPiubpXloua" },
+            { name: "Mía", url: "https://lh3.googleusercontent.com/d/1nOMG5Z9x_LfT7nZyffx2vTyfFv4akx64" },
+            { name: "Noa", url: "https://lh3.googleusercontent.com/d/1Jc9kd6dXdr9ceL1WjTjwzzk9B79wXRHt" }
+        ];
+
+        // Explicaciones de las 7 pruebas de marketing
+        const PANEL_EXPLAIN_TEXTS = [
+            {
+                titulo: "Ronda 1: Panel de Fundamentos",
+                icono: "🎡",
+                desc: "<p class='font-bold text-yellow-400 text-center mb-2'>¡Comienza el seminario de marketing!</p><p>• Gira la ruleta de 25 sectores para sumar presupuesto publicitario con consonantes.</p><p>• Compra las vocales necesarias para asegurar tus tiradas.</p><p>• ¡Resuelve el concepto de marketing antes que nadie para consolidar tu marcador de agencia!</p>"
+            },
+            {
+                titulo: "Ronda 2: Panel de la Letra Oculta",
+                icono: "🟣",
+                desc: "<p class='font-bold text-yellow-400 text-center mb-2'>¡Análisis estratégico de celdas moradas!</p><p>• Varias casillas ocultas parpadearán de color morado en el panel.</p><p>• Acierta la consonante oculta para obtener una <strong>Ayuda Final de Campaña</strong>.</p><p>• ¡Una ventaja determinante para el panel definitivo de los sinónimos!</p>"
+            },
+            {
+                titulo: "Ronda 3: Palabra Clave Oculta",
+                icono: "🚨",
+                desc: "<p class='font-bold text-yellow-400 text-center mb-2'>¡Velocidad en el posicionamiento orgánico!</p><p>• Sin tiradas de ruleta. Las letras de la palabra clave se desvelarán en un orden <strong>totalmente aleatorio</strong>, ocultándose la anterior al instante.</p><p>• ¡Presiona tu pulsador de inmediato en cuanto adivines el concepto estratégico! Quien acierte se lleva <strong>1.000€</strong>.</p><p>• Si fallas, tu pulsador queda bloqueado hasta que fallen también los demás.</p>"
+            },
+            {
+                titulo: "Ronda 4: Jingles y Slogans Históricos",
+                icono: "🎵",
+                desc: "<p class='font-bold text-yellow-400 text-center mb-2'>¡A afinar el oído creativo!</p><p>• El panel es el eslogan o marca de un mítico spot publicitario clásico.</p><p>• El jugador que logre resolver este panel con éxito encenderá la megafonía.</p><p>• ¡Y hará sonar una sintonía de celebración en directo!</p>"
+            },
+            {
+                titulo: "Ronda 5: Métricas y Cuenta Atrás",
+                icono: "⏰",
+                desc: "<p class='font-bold text-yellow-400 text-center mb-2'>¡El presupuesto publicitario decae con el tiempo!</p><p>• Sin tiradas de ruleta. Por turnos directos, di una vocal o consonante.</p><p>• ¡Si aciertas, dispondrás de un <strong>reloj estricto de 3 segundos</strong> para pulsar RESOLVER!</p><p>• El premio arranca en 2.000€ y decrece cada segundo durante 2 minutos. ¡Sé el más rápido!</p>"
+            },
+            {
+                titulo: "Ronda 6: El Bote de Ventas",
+                icono: "💰",
+                desc: "<p class='font-bold text-yellow-400 text-center mb-2'>¡Es la hora de lograr el máximo Retorno de Inversión!</p><p>• El Bote arranca en 1.000€ y va creciendo con cada tirada de las agencias.</p><p>• Cae en la celda del Bote, di una consonante correcta y resuelve el panel en esa misma tirada para conquistarlo.</p>"
+            },
+            {
+                titulo: "Ronda 7: La Gran Final del CMO",
+                icono: "🌟",
+                desc: "<p class='font-bold text-yellow-400 text-center mb-2'>¡El clímax definitivo del seminario corporativo!</p><p>• Se revelan de regalo las letras M, O, N y F en los 3 sinónimos de marketing.</p><p>• Elige con calma 3 consonantes y 1 vocal adicionales (¡más tus ayudas ganadas!).</p><p>• Justo tras tu última elección, se activará la cuenta atrás definitiva para adivinar los 3 sinónimos secretos (en cualquier orden y con tantos intentos como permita el reloj).</p>"
+            }
+        ];
+
+        // BASE DE DATOS DE PANELES DE MARKETING UNIVERSITARIO (NUEVOS E INÉDITOS)
+        const GRAND_PANEL_DATABASE = {
+            r1: [
+                { categoria: "FUNDAMENTOS", frase: ["LAS CUATRO", "P DEL", "MARKETING"] }, 
+                { categoria: "ESTRATEGIA", frase: ["SELECCIONAR", "EL MERCADO", "OBJETIVO"] },
+                { categoria: "INVESTIGACIÓN", frase: ["ENCUESTAS", "DE SATISFACCIÓN", "AL CLIENTE"] },
+                { categoria: "VALOR DE MARCA", frase: ["CONSTRUIR", "UNA IDENTIDAD", "FUERTE"] },
+                { categoria: "CONSUMIDOR", frase: ["COMPORTAMIENTO", "DEL", "CONSUMIDOR"] },
+                { categoria: "PRODUCTO", frase: ["EL CICLO DE", "VIDA DEL", "PRODUCTO"] },
+                { categoria: "ESTRATEGIA", frase: ["LA PROPUESTA", "DE VALOR", "AL CLIENTE"] },
+                { categoria: "ESTRATEGIA", frase: ["LA MATRIZ", "DE CRECIMIENTO", "DE ANSOFF"] },
+                { categoria: "CONSUMIDOR", frase: ["LA PIRÁMIDE", "DE MASLOW"] },
+                { categoria: "ENFOQUES", frase: ["EL MARKETING", "RELACIONAL"] }
+            ],
+            r2: [
+                { categoria: "PROMOCIÓN", frase: ["CAMPAÑA", "DE PUBLICIDAD", "DIGITAL"], letraOculta: "D" },
+                { categoria: "ESTRATEGIA", frase: ["ANÁLISIS", "DAFO DE LA", "EMPRESA"], letraOculta: "D" },
+                { categoria: "DISTRIBUCIÓN", frase: ["LOGÍSTICA", "Y CANALES", "DIRECTOS"], letraOculta: "G" },
+                { categoria: "REDES SOCIALES", frase: ["CONSEGUIR", "SEGUIDORES", "ORGÁNICOS"], letraOculta: "G" },
+                { categoria: "PRECIO", frase: ["FIJACIÓN", "DE PRECIOS", "PSICOLÓGICOS"], letraOculta: "P" },
+                { categoria: "DISTRIBUCIÓN", frase: ["MARCA", "BLANCA DEL", "DISTRIBUIDOR"], letraOculta: "R" },
+                { categoria: "COMUNICACIÓN", frase: ["PUBLICIDAD", "EN EL PUNTO", "DE VENTA"], letraOculta: "T" },
+                { categoria: "PRECIO", frase: ["ESTRATEGIA", "DE PRECIOS", "DE PENETRACIÓN"], letraOculta: "C" },
+                { categoria: "CONSUMIDOR", frase: ["EL CICLO", "DE COMPRA", "DEL CLIENTE"], letraOculta: "L" }
+            ],
+            r3: [
+                { categoria: "CONCEPTO DE MARCA", frase: ["BRANDING"], palabraOculta: true },
+                { categoria: "CONCEPTO DE MARCA", frase: ["FIDELIDAD"], palabraOculta: true },
+                { categoria: "ESTRATEGIA", frase: ["PATROCINIO"], palabraOculta: true },
+                { categoria: "PROCESO", frase: ["SEGMENTO"], palabraOculta: true },
+                { categoria: "IDENTIDAD VISUAL", frase: ["LOGOTIPO"], palabraOculta: true },
+                { categoria: "ESTRATEGIA", frase: ["POSICIONAMIENTO"], palabraOculta: true },
+                { categoria: "PUNTO DE VENTA", frase: ["MERCHANDISING"], palabraOculta: true },
+                { categoria: "PRODUCTO", frase: ["PACKAGING"], palabraOculta: true },
+                { categoria: "COMUNICACIÓN", frase: ["ESLOGAN"], palabraOculta: true },
+                { categoria: "INVESTIGACIÓN", frase: ["NEUROMARKETING"], palabraOculta: true }
+            ],
+            r4: [
+                { categoria: "ESLOGAN Y CANCIÓN", frase: ["VUELVE", "A CASA POR", "NAVIDAD"], musical: true },
+                { categoria: "PUBLICIDAD HISTÓRICA", frase: ["LAS MUÑECAS", "DE FAMOSA", "SE DIRIGEN"], musical: true },
+                { categoria: "ESLOGAN DE BEBIDA ENERGÉTICA", frase: ["RED BULL", "TE DA ALAS"], musical: true },
+                { categoria: "ESLOGAN DE COSMÉTICA", frase: ["PORQUE", "YO LO VALGO"], musical: true },
+                { categoria: "ESLOGAN DE REFRESCO", frase: ["DESTAPA", "LA FELICIDAD"], musical: true },
+                { categoria: "ESLOGAN DE LIMPIEZA", frase: ["EL ALGODÓN", "NO ENGAÑA"], musical: true },
+                { categoria: "ESLOGAN DE ELECTRÓNICA", frase: ["YO NO", "SOY TONTO"], musical: true },
+                { categoria: "ESLOGAN DE CERVEZA", frase: ["PIENSA", "EN VERDE"], musical: true }
+            ],
+            r5: [
+                { categoria: "DESAFÍO", frase: ["ANALIZAR", "LA CONDUCTA", "COMPRADORA"], cuentaAtras: true },
+                { categoria: "PLANIFICACIÓN", frase: ["DISEÑAR", "UN PLAN DE", "ACCIÓN"], cuentaAtras: true },
+                { categoria: "MÉTRICA CLAVE", frase: ["CALCULAR EL", "RETORNO DE LA", "INVERSIÓN"], cuentaAtras: true },
+                { categoria: "MARKETING DIGITAL", frase: ["MONITORIZAR", "EL EMBUDO DE", "VENTAS"], cuentaAtras: true },
+                { categoria: "INVESTIGACIÓN", frase: ["MEDIR LA", "SATISFACCIÓN", "DEL CLIENTE"], cuentaAtras: true },
+                { categoria: "PLANIFICACIÓN", frase: ["FIJAR LOS", "OBJETIVOS", "SMART"], cuentaAtras: true },
+                { categoria: "PLANIFICACIÓN", frase: ["ELABORAR EL", "PRESUPUESTO DE", "MARKETING"], cuentaAtras: true },
+                { categoria: "CRM", frase: ["SEGMENTAR", "LA BASE DE", "CLIENTES"], cuentaAtras: true },
+                { categoria: "MARKETING DIGITAL", frase: ["OPTIMIZAR LA", "TASA DE", "CONVERSIÓN"], cuentaAtras: true }
+            ],
+            r6: [
+                { categoria: "FILOSOFÍA COMERCIAL", frase: ["EL CLIENTE", "SIEMPRE TIENE", "LA RAZÓN"], conBote: true },
+                { categoria: "AXIOMA DIGITAL", frase: ["EL CONTENIDO", "ES EL REY DE", "INTERNET"], conBote: true },
+                { categoria: "SABIDURÍA DE VENTAS", frase: ["VENDER", "BENEFICIOS NO", "CARACTERÍSTICAS"], conBote: true },
+                { categoria: "MÉTRICAS", frase: ["LO QUE NO SE", "MIDE NO SE", "PUEDE MEJORAR"], conBote: true },
+                { categoria: "AXIOMA DE MARCA", frase: ["LA PERCEPCIÓN", "ES LA", "REALIDAD"], conBote: true },
+                { categoria: "FIDELIZACIÓN", frase: ["CAPTAR CUESTA", "MÁS QUE", "FIDELIZAR"], conBote: true },
+                { categoria: "COMUNICACIÓN VISUAL", frase: ["UNA IMAGEN", "VALE MÁS QUE", "MIL PALABRAS"], conBote: true },
+                { categoria: "REFRÁN COMERCIAL", frase: ["QUIEN NO", "ANUNCIA", "NO VENDE"], conBote: true }
+            ],
+            r7: [
+                { categoria: "SINÓNIMOS DE MARKETING", frase: ["AUDIENCIA", "TARGET", "PÚBLICO"], final: true },
+                { categoria: "SINÓNIMOS DE MARKETING", frase: ["ESLOGAN", "LEMA", "CLAIM"], final: true },
+                { categoria: "SINÓNIMOS DE MARKETING", frase: ["LEADS", "PROSPECTOS", "CONTACTOS"], final: true },
+                { categoria: "SINÓNIMOS DE MARKETING", frase: ["PRECIO", "TARIFA", "IMPORTE"], final: true },
+                { categoria: "SINÓNIMOS DE MARKETING", frase: ["LEALTAD", "FIDELIDAD", "LOYALTY"], final: true },
+                { categoria: "SINÓNIMOS DE MARKETING", frase: ["COMPETIDORES", "RIVALES", "COMPETENCIA"], final: true },
+                { categoria: "SINÓNIMOS DE MARKETING", frase: ["INFLUENCER", "CREADOR", "PRESCRIPTOR"], final: true },
+                { categoria: "SINÓNIMOS DE MARKETING", frase: ["VENTAS", "FACTURACIÓN", "INGRESOS"], final: true }
+            ]
+        };
+
+        // Estado de celdas de la ruleta (Rondas 1 a 6)
+        let globalWheelSpecialStates = {
+            vocalesGratis_won: false,
+            comodin_won: false,
+            empiezoYo_won: false,
+            premiosGlobalCollected: 0, 
+            teLoDoyRounds: []
+        };
+
+        const PREMIO_COMPLETO_VALOR = 2500;
+
+        // ===== UTILIDADES DE LETRAS (la Ñ es una letra propia; las tildes no cuentan) =====
+        const VOWELS = ["A", "E", "I", "O", "U"];
+        function baseLetter(ch) {
+            const u = String(ch).toUpperCase();
+            if (u === "Ñ") return "Ñ";
+            return u.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+        function isPanelLetter(ch) {
+            return /^[A-ZÑ]$/.test(baseLetter(ch));
+        }
+        // Normalización tolerante para comparar resoluciones escritas (sin tildes, Ñ≈N, sin signos)
+        function normalizeAnswer(txt) {
+            return String(txt).toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^A-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+        }
+        function panelLettersRemaining(type) {
+            // type: "consonant" | "vowel" | "all"
+            let count = 0;
+            currentPanel.frase.forEach(line => {
+                for (let char of line) {
+                    if (!isPanelLetter(char)) continue;
+                    const b = baseLetter(char);
+                    if (revealedLetters.includes(b)) continue;
+                    const isVow = VOWELS.includes(b);
+                    if (type === "all" || (type === "vowel" && isVow) || (type === "consonant" && !isVow)) count++;
+                }
+            });
+            return count;
+        }
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        }
+
+        let isMusicMuted = false;
+        let isSpeechSpeaking = false;
+        let activeSpeechUtterance = null;
+        
+        const sfxCtxClass = window.AudioContext || window.webkitAudioContext;
+        const sfxCtx = sfxCtxClass ? new sfxCtxClass() : null;
+        
+        // EFECTOS DE SONIDO: Siempre habilitados (Incluso si isMusicMuted es true)
+        function playTone(freq, duration, vol = 0.05, type = 'sine') {
+            if (!sfxCtx) return;
+            try {
+                if (sfxCtx.state === 'suspended') sfxCtx.resume();
+                const osc = sfxCtx.createOscillator();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, sfxCtx.currentTime);
+                const gainNode = sfxCtx.createGain();
+                osc.connect(gainNode);
+                gainNode.connect(sfxCtx.destination); 
+                gainNode.gain.setValueAtTime(vol, sfxCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.0001, sfxCtx.currentTime + duration);
+                osc.start();
+                osc.stop(sfxCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playSuccess() {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((f, i) => {
+                setTimeout(() => playTone(f, 0.6, 0.05, 'sine'), i * 100);
+            });
+        }
+        
+        function playFail() {
+            playTone(196, 0.4, 0.06, 'triangle');
+            setTimeout(() => playTone(147, 0.6, 0.06, 'triangle'), 150);
+        }
+
+        // VALIDACIÓN DE LA CLAVE SECRETA DE ACCESO
+        function checkGamePassword() {
+            const input = document.getElementById("game-password-input");
+            const errorMsg = document.getElementById("password-error-msg");
+            if (input.value.trim().toUpperCase() === GAME_PASSWORD.toUpperCase()) {
+                playSuccess();
+                document.getElementById("password-screen").classList.add("hidden");
+                // Asegurarse de que el contexto de audio se reanude correctamente tras la contraseña
+                if (sfxCtx && sfxCtx.state === 'suspended') sfxCtx.resume();
+            } else {
+                playFail();
+                errorMsg.classList.remove("hidden");
+                input.value = "";
+                input.focus();
+            }
+        }
+        
+        function playTick() {
+            playTone(880, 0.05, 0.03, 'sine');
+        }
+
+        function playBuzzer() {
+            playTone(330, 0.35, 0.06, 'sawtooth');
+        }
+
+        // MELODÍA DEL PANEL MUSICAL POTENCIADA Y AUDIBLE
+        function playMusicalResolveSound() {
+            const bgMusic = document.getElementById("bg-music");
+            if (bgMusic && !isMusicMuted) {
+                bgMusic.volume = 0.01;
+            }
+            if (sfxCtx && sfxCtx.state === 'suspended') sfxCtx.resume();
+
+            const melody = [
+                { f: 261.63, d: 0.25 }, { f: 261.63, d: 0.25 }, { f: 261.63, d: 0.25 },
+                { f: 349.23, d: 0.45 }, { f: 440.00, d: 0.45 },
+                { f: 261.63, d: 0.25 }, { f: 261.63, d: 0.25 }, { f: 261.63, d: 0.25 },
+                { f: 349.23, d: 0.45 }, { f: 440.00, d: 0.45 },
+                { f: 349.23, d: 0.25 }, { f: 349.23, d: 0.25 }, { f: 329.63, d: 0.25 },
+                { f: 293.66, d: 0.25 }, { f: 261.63, d: 0.55 }
+            ];
+            melody.forEach((note, i) => {
+                setTimeout(() => {
+                    playTone(note.f, note.d, 0.15, 'triangle'); 
+                }, i * 240);
+            });
+            setTimeout(() => {
+                if (bgMusic && !isMusicMuted) {
+                    bgMusic.volume = 0.12;
+                }
+            }, melody.length * 240 + 300);
+        }
+
+        function startPlayoutMusicLoop() {
+            const audio = document.getElementById("bg-music");
+            if (audio) {
+                audio.volume = 0.12;
+                audio.play().catch(() => {});
+            }
+        }
+
+        function forcePlayBackgroundMusic() {
+            const audio = document.getElementById("bg-music");
+            const finalScreenActive = !document.getElementById("final-gameover-screen").classList.contains("hidden");
+            if (finalScreenActive) {
+                const finalAudio = document.getElementById("final-music");
+                if (finalAudio && finalAudio.paused && !isMusicMuted) {
+                    finalAudio.volume = 0.15;
+                    finalAudio.play().catch(() => {});
+                }
+            } else {
+                if (audio && audio.paused && !isMusicMuted) {
+                    audio.volume = 0.12;
+                    audio.play().catch(() => {});
+                }
+            }
+        }
+
+        function toggleMuteMusic() {
+            isMusicMuted = !isMusicMuted;
+            const iconText = document.getElementById("mute-icon-text");
+            if (iconText) iconText.innerHTML = isMusicMuted ? "🔇" : "🔊";
+            const bgMusic = document.getElementById("bg-music");
+            const finalMusic = document.getElementById("final-music");
+            const finalScreenActive = !document.getElementById("final-gameover-screen").classList.contains("hidden");
+
+            if (isMusicMuted) {
+                if (bgMusic) bgMusic.pause();
+                if (finalMusic) finalMusic.pause();
+            } else {
+                if (finalScreenActive) {
+                    if (finalMusic) { 
+                        finalMusic.volume = 0.15; 
+                        finalMusic.play().catch(() => {}); 
+                    }
+                } else {
+                    if (bgMusic) { 
+                        bgMusic.volume = 0.12; 
+                        bgMusic.play().catch(() => {}); 
+                    }
+                }
+            }
+        }
+
+        function restoreMusicVolume() {
+            const bgMusic = document.getElementById("bg-music");
+            if (bgMusic && !isMusicMuted) {
+                bgMusic.volume = 0.12;
+            }
+            const finalMusic = document.getElementById("final-music");
+            if (finalMusic && !isMusicMuted) {
+                finalMusic.volume = 0.15;
+            }
+        }
+
+        // CONTROL DE LOCUCIONES ALTAMENTE COMPATIBLE Y RESILIENTE (Fallo seguro de voz)
+        function stopAllLocutions() {
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            isSpeechSpeaking = false;
+            updateSpeechButtonsUI();
+            restoreMusicVolume();
+        }
+
+        function toggleLocution(elementId) {
+            if (!window.speechSynthesis) return;
+            if (isSpeechSpeaking) {
+                stopAllLocutions();
+                return;
+            }
+
+            const el = document.getElementById(elementId);
+            let textToSpeak = el.innerText || el.textContent;
+            textToSpeak = textToSpeak.replace(/•/g, " ... ").replace(/\s+/g, " ").trim();
+            
+            window.speechSynthesis.cancel();
+            
+            // Re-instanciar Speech para forzar compatibilidad en iOS/Chrome antiguos
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'es-ES';
+            utterance.rate = 1.10;
+            utterance.pitch = 1.15;
+
+            // Selección de voz robusta
+            let voices = window.speechSynthesis.getVoices() || [];
+            const esVoice = voices.find(v => v.lang.startsWith('es') && 
+                (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Monica') || v.name.includes('Jorge') || v.name.includes('Castilian')));
+            if (esVoice) utterance.voice = esVoice;
+
+            const bgMusic = document.getElementById("bg-music");
+            if (bgMusic && !isMusicMuted) {
+                bgMusic.volume = 0.02;
+            }
+            const finalMusic = document.getElementById("final-music");
+            if (finalMusic && !isMusicMuted) {
+                finalMusic.volume = 0.02;
+            }
+
+            utterance.onend = () => {
+                isSpeechSpeaking = false;
+                updateSpeechButtonsUI();
+                restoreMusicVolume();
+            };
+            utterance.onerror = () => {
+                isSpeechSpeaking = false;
+                updateSpeechButtonsUI();
+                restoreMusicVolume();
+            };
+
+            activeSpeechUtterance = utterance;
+            isSpeechSpeaking = true;
+            updateSpeechButtonsUI();
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function updateSpeechButtonsUI() {
+            document.querySelectorAll(".btn-speak-voice").forEach(btn => {
+                if (isSpeechSpeaking) {
+                    btn.innerHTML = "<span>⏹️</span> <span>DETENER LOCUCIÓN</span>";
+                    btn.classList.remove("bg-blue-600", "hover:bg-blue-500");
+                    btn.classList.add("bg-red-600", "hover:bg-red-500");
+                } else {
+                    btn.innerHTML = "<span>🔊</span> <span>ESCUCHAR LOCUCIÓN</span>";
+                    btn.classList.remove("bg-red-600", "hover:bg-red-500");
+                    btn.classList.add("bg-blue-600", "hover:bg-blue-500");
+                }
+            });
+        }
+
+        // Cargar voces en background para evitar latencia inicial
+        if (window.speechSynthesis) {
+            window.speechSynthesis.getVoices();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+        }
+
+        let activeRoundIndexForTransition = 0;
+        let isCoverUnlocked = false;
+
+        function unlockCover(event) {
+            if (isCoverUnlocked) return;
+            isCoverUnlocked = true;
+            
+            startPlayoutMusicLoop();
+            if (sfxCtx && sfxCtx.state === 'suspended') sfxCtx.resume();
+            
+            const badge = document.getElementById("cover-badge");
+            if (badge) {
+                badge.classList.remove("hidden");
+                badge.classList.add("flex");
+            }
+            
+            const contents = document.getElementById("cover-contents");
+            if (contents) {
+                contents.classList.remove("hidden");
+                contents.classList.add("flex");
+            }
+        }
+
+        function enterTheShow(event) {
+            if (event) event.stopPropagation();
+            if (sfxCtx && sfxCtx.state === 'suspended') sfxCtx.resume();
+            
+            playSuccess();
+            document.getElementById("cover-screen").classList.add("hidden");
+            const rulesScreen = document.getElementById("rules-screen");
+            rulesScreen.style.backgroundImage = `url('${RULES_BG_URL}')`;
+            rulesScreen.classList.remove("hidden");
+            rulesScreen.classList.add("flex");
+        }
+
+        function proceedToSetupScreen() {
+            stopAllLocutions();
+            playTick();
+            document.getElementById("rules-screen").classList.add("hidden");
+            document.getElementById("setup-screen").classList.remove("hidden");
+            document.getElementById("setup-screen").classList.add("flex");
+            
+            // Garantizar que iniciamos siempre en el Paso de Jugadores directo
+            document.getElementById("setup-players-step").classList.remove("hidden");
+            document.getElementById("setup-players-step").classList.add("flex");
+        }
+
+        function showPanelCover(roundIndex) {
+            stopAllLocutions();
+            activeRoundIndexForTransition = roundIndex;
+            const data = PANEL_EXPLAIN_TEXTS[roundIndex];
+            document.getElementById("cover-round-title").textContent = data.titulo;
+            document.getElementById("cover-round-badge").textContent = `PRUEBA ${roundIndex + 1} DE 7`;
+
+            const bgUrl = PANEL_EXPLAIN_BGS[roundIndex] || GENERAL_BG_URL;
+            const coverScreen = document.getElementById("panel-cover-screen");
+            coverScreen.style.backgroundImage = `url('${bgUrl}')`;
+
+            document.getElementById("game-layout").classList.add("hidden");
+            document.getElementById("game-layout").classList.remove("flex");
+            document.getElementById("panel-explain-screen").classList.add("hidden");
+            document.getElementById("panel-explain-screen").classList.remove("flex");
+
+            const ticketContainer = document.getElementById("start-me-up-option-container");
+            ticketContainer.classList.add("hidden");
+            
+            // El ticket solo tiene sentido en rondas por turnos (no en la R3 de pulsadores ni en la final)
+            if (roundIndex > 0 && roundIndex < 6 && roundIndex !== 2) {
+                const holder = players.find(p => p.empiezoYo);
+                if (holder) {
+                    document.getElementById("start-me-up-label").textContent = `🎟️ ¡${holder.name} tiene el ticket EMPIEZO YO!`;
+                    ticketContainer.classList.remove("hidden");
+                }
+            }
+
+            coverScreen.classList.remove("hidden");
+            coverScreen.classList.add("flex");
+        }
+
+        function useStartMeUpTicket() {
+            playSuccess();
+            let selectedPlayerIdx = -1;
+            players.forEach((p, idx) => {
+                if (p.empiezoYo) selectedPlayerIdx = idx;
+            });
+
+            if (selectedPlayerIdx !== -1) {
+                players[selectedPlayerIdx].empiezoYo = false; 
+                currentPlayerIndex = selectedPlayerIdx;
+                pendingRoundIntroMsg = `⭐ ¡Ticket EMPIEZO YO usado! ${players[selectedPlayerIdx].name} comienza esta ronda.`;
+            }
+            document.getElementById("start-me-up-option-container").classList.add("hidden");
+            transitionToExplanationScreen();
+        }
+
+        function ignoreStartMeUpTicket() {
+            playTick();
+            document.getElementById("start-me-up-option-container").classList.add("hidden");
+            transitionToExplanationScreen();
+        }
+
+        function transitionToExplanationScreen() {
+            document.getElementById("panel-cover-screen").classList.add("hidden");
+            document.getElementById("panel-cover-screen").classList.remove("flex");
+            showPanelExplanation(activeRoundIndexForTransition);
+        }
+
+        function showPanelExplanation(roundIndex) {
+            stopAllLocutions();
+            const data = PANEL_EXPLAIN_TEXTS[roundIndex];
+            document.getElementById("explain-panel-icon").textContent = data.icono;
+            document.getElementById("explain-panel-title").textContent = data.titulo;
+            document.getElementById("explain-panel-text").innerHTML = data.desc;
+
+            const explainScreen = document.getElementById("panel-explain-screen");
+            explainScreen.style.backgroundImage = `url('${GENERAL_BG_URL}')`;
+            explainScreen.classList.remove("hidden");
+            explainScreen.classList.add("flex");
+        }
+
+        function proceedToRoundGameplay() {
+            stopAllLocutions();
+            playSuccess();
+            document.getElementById("panel-explain-screen").classList.add("hidden");
+            if (currentRoundIndex === 6) {
+                triggerBigFinalGameplay();
+            } else {
+                document.getElementById("game-layout").classList.remove("hidden");
+                document.getElementById("game-layout").classList.add("flex");
+                initRound();
+            }
+        }
+
+        let players = [];
+        let currentPlayerIndex = 0;
+        let currentRoundIndex = 0; 
+        let currentPanel = null;
+        let revealedLetters = [];
+        let guessedLetters = [];
+        let systemPanels = []; 
+        let gameState = "idle";
+        let boteAcumulado = 300;
+        let activeWheelAngle = 0;
+        let currentSelectedSector = null;
+
+        let activeTimer = null;
+        let timerSecondsRemaining = 0;
+        let countdownInitialPrize = 2000;
+        let originalCountdownPrize = 2000;
+
+        let currentlyHighlightedLetterIdx = -1;
+        let palabraOcultaActivePulsador = null;
+        let palabraOcultaTimer = null;
+
+        let round5BuzzerTimer = null;
+        let round5SecondsLeft = 0;
+
+        let isStopModeActive = false;
+        let stopModeInterval = null;
+        let stopModeActiveIndex = 0;
+
+        let pendingNegativeAction = null;
+        let avatarIndices = [0, 1, 2]; // Clara (0), Diego (1), Mía (2) por defecto, igual que el HTML
+        let pendingRoundIntroMsg = null;
+        let pendingHelpAfterPrize = false;
+        let palabraOcultaLocked = [];   // jugadores que han fallado en la R3
+        let r7Finished = false;
+
+        // Estado especial para el Panel de Bote (R6)
+        let pendingBoteWinThisTurn = false;
+
+        // Estado de selección de la Gran Final (R7)
+        let r7PickMode = false;
+        let r7ConsonantsNeeded = 3;
+        let r7VocalsNeeded = 1;
+        let r7ConsonantsPicked = 0;
+        let r7VocalsPicked = 0;
+
+        function refreshSetupAvatars() {
+            for (let i = 1; i <= 3; i++) {
+                const idx = avatarIndices[i - 1] % AVATARS_POOL.length;
+                const chosen = AVATARS_POOL[idx];
+                document.getElementById(`avatar-img-${i}`).src = chosen.url;
+                document.getElementById(`p${i}-name`).value = chosen.name;
+            }
+        }
+
+        function cycleAvatar(playerNum) {
+            playTick();
+            avatarIndices[playerNum - 1] = (avatarIndices[playerNum - 1] + 1) % AVATARS_POOL.length;
+            const chosen = AVATARS_POOL[avatarIndices[playerNum - 1]];
+            document.getElementById(`avatar-img-${playerNum}`).src = chosen.url;
+            document.getElementById(`p${playerNum}-name`).value = chosen.name;
+        }
+
+        function toggleSpeedSelectorVisibility() {
+            const mode = document.getElementById("setup-wheel-mode").value;
+            const speedContainer = document.getElementById("setup-speed-container");
+            if (mode === "stop") {
+                speedContainer.classList.remove("opacity-55", "pointer-events-none");
+            } else {
+                speedContainer.classList.add("opacity-55", "pointer-events-none");
+            }
+        }
+
+        // HISTORIAL DE PREGUNTAS SÓLO DE LA EMISIÓN ACTUAL (EVITA REPETICIONES DE FORMA ESTRICTA)
+        async function requestIAPanelsAndStart() {
+            const startBtn = document.getElementById("btn-start-contest");
+            if (startBtn.disabled) return; // evita doble clic
+            startBtn.disabled = true;
+            const indicator = document.getElementById("ia-loading-indicator");
+            indicator.classList.remove("hidden");
+            
+            players = [
+                {
+                    name: document.getElementById("p1-name").value.trim() || AVATARS_POOL[avatarIndices[0] % AVATARS_POOL.length].name,
+                    avatar: AVATARS_POOL[avatarIndices[0] % AVATARS_POOL.length].url,
+                    roundScore: 0,
+                    totalScore: 0,
+                    comodines: 0,
+                    premiosCollected: 0, // Contador unificado individual para premios
+                    ayudaFinal: null,
+                    vocalesGratis: false,
+                    empiezoYo: false
+                },
+                {
+                    name: document.getElementById("p2-name").value.trim() || AVATARS_POOL[avatarIndices[1] % AVATARS_POOL.length].name,
+                    avatar: AVATARS_POOL[avatarIndices[1] % AVATARS_POOL.length].url,
+                    roundScore: 0,
+                    totalScore: 0,
+                    comodines: 0,
+                    premiosCollected: 0,
+                    ayudaFinal: null,
+                    vocalesGratis: false,
+                    empiezoYo: false
+                },
+                {
+                    name: document.getElementById("p3-name").value.trim() || AVATARS_POOL[avatarIndices[2] % AVATARS_POOL.length].name,
+                    avatar: AVATARS_POOL[avatarIndices[2] % AVATARS_POOL.length].url,
+                    roundScore: 0,
+                    totalScore: 0,
+                    comodines: 0,
+                    premiosCollected: 0,
+                    ayudaFinal: null,
+                    vocalesGratis: false,
+                    empiezoYo: false
+                }
+            ];
+
+            isStopModeActive = (document.getElementById("setup-wheel-mode").value === "stop");
+
+            globalWheelSpecialStates.vocalesGratis_won = false;
+            globalWheelSpecialStates.comodin_won = false;
+            globalWheelSpecialStates.empiezoYo_won = false;
+            globalWheelSpecialStates.premiosGlobalCollected = 0;
+
+            // Rondas con ruleta y sin Bote (la R6 usa esa casilla para el BOTE)
+            let eligibleRounds = [0, 1, 3];
+            eligibleRounds.sort(() => Math.random() - 0.5);
+            globalWheelSpecialStates.teLoDoyRounds = [eligibleRounds[0], eligibleRounds[1]];
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 1200)); 
+
+                let playedHistory = [];
+                try {
+                    const stored = localStorage.getItem("MONFE_PLAYED_PANELES_HISTORY_SUPREME");
+                    if (stored) playedHistory = JSON.parse(stored);
+                } catch(e) { playedHistory = []; }
+
+                systemPanels = [];
+
+                for (let r = 1; r <= 7; r++) {
+                    const roundKey = `r${r}`;
+                    const pool = GRAND_PANEL_DATABASE[roundKey];
+                    
+                    let unplayed = pool.filter(panel => {
+                        const uniqueId = panel.frase.join(" ");
+                        return !playedHistory.includes(uniqueId);
+                    });
+
+                    // Si ya se jugaron todos, limpiar caché histórica de esta prueba específica
+                    if (unplayed.length === 0) {
+                        unplayed = [...pool];
+                        const poolIds = pool.map(p => p.frase.join(" "));
+                        playedHistory = playedHistory.filter(id => !poolIds.includes(id));
+                    }
+
+                    const chosenPanel = unplayed[Math.floor(Math.random() * unplayed.length)];
+                    systemPanels.push(JSON.parse(JSON.stringify(chosenPanel)));
+                    playedHistory.push(chosenPanel.frase.join(" "));
+                }
+
+                localStorage.setItem("MONFE_PLAYED_PANELES_HISTORY_SUPREME", JSON.stringify(playedHistory));
+
+            } catch (err) {
+                systemPanels = [];
+                for (let r = 1; r <= 7; r++) {
+                    systemPanels.push(JSON.parse(JSON.stringify(GRAND_PANEL_DATABASE[`r${r}`][0])));
+                }
+            } finally {
+                indicator.classList.add("hidden");
+                document.getElementById("setup-screen").classList.add("hidden");
+                currentRoundIndex = 0;
+                showPanelCover(currentRoundIndex);
+            }
+        }
+
+        // CADA RULETA DEBE CONTENER EXACTAMENTE 2 QUIEBRAS Y 2 PIERDE TURNO
+        function getSectorsForRound(roundIdx) {
+            let sectors = [
+                { label: "100€", value: 100, color: "#10b981", textColor: "#ffffff" },
+                { label: "50€", value: 50, color: "#f59e0b", textColor: "#ffffff" },
+                { label: "150€", value: 150, color: "#06b6d4", textColor: "#ffffff" },
+                { label: "QUIEBRA 💥", value: "QUIEBRA", color: "#020617", textColor: "#ffffff" }, // Quiebra 1
+                { label: "PIERDE TURNO ❌", value: "PIERDE_TURNO", color: "#ef4444", textColor: "#ffffff" }, // Pierde Turno 1
+                { label: "200€", value: 200, color: "#8b5cf6", textColor: "#ffffff" },
+                { label: "75€", value: 75, color: "#14b8a6", textColor: "#ffffff" },
+                { label: "125€", value: 125, color: "#3b82f6", textColor: "#ffffff" },
+                { label: "50€", value: 50, color: "#eab308", textColor: "#ffffff" },
+                { label: "100€", value: 100, color: "#f97316", textColor: "#ffffff" },
+                { label: "150€", value: 150, color: "#06b6d4", textColor: "#ffffff" },
+                { label: "QUIEBRA 💥", value: "QUIEBRA", color: "#020617", textColor: "#ffffff" }, // Quiebra 2 (ESTRICTO)
+                { label: "PIERDE TURNO ❌", value: "PIERDE_TURNO", color: "#ef4444", textColor: "#ffffff" }, // Pierde Turno 2 (ESTRICTO)
+                { label: "MULTIPLICA X2", value: "MULTIPLICA_X2", color: "#3b82f6", textColor: "#ffffff" },
+                { label: "DIVIDE /2", value: "DIVIDE_M2", color: "#a855f7", textColor: "#ffffff" },
+                { label: "75€", value: 75, color: "#14b8a6", textColor: "#ffffff" },
+                { label: "250€", value: 250, color: "#ec4899", textColor: "#ffffff" },
+                { label: "50€", value: 50, color: "#f59e0b", textColor: "#ffffff" },
+                { label: "100€", value: 100, color: "#10b981", textColor: "#ffffff" }
+            ];
+
+            if (!globalWheelSpecialStates.comodin_won) {
+                sectors.push({ label: "COMODÍN 🃏", value: "COMODIN", color: "#d946ef", textColor: "#ffffff" });
+            } else {
+                sectors.push({ label: "200€", value: 200, color: "#8b5cf6", textColor: "#ffffff" });
+            }
+
+            if (!globalWheelSpecialStates.vocalesGratis_won) {
+                sectors.push({ label: "VOCALES GRATIS", value: "VOCALES_GRATIS", color: "#22d3ee", textColor: "#ffffff" });
+            } else {
+                sectors.push({ label: "100€", value: 100, color: "#10b981", textColor: "#ffffff" });
+            }
+
+            // UNIFICACIÓN DE PREMIO: Coexisten dos celdas independientes de "PREMIO"
+            sectors.push({ label: "🎁 PREMIO 🎁", value: "PREMIO", color: "#fb923c", textColor: "#ffffff" });
+            sectors.push({ label: "🎁 PREMIO 🎁", value: "PREMIO", color: "#facc15", textColor: "#ffffff" });
+
+            if (!globalWheelSpecialStates.empiezoYo_won) {
+                sectors.push({ label: "EMPIEZO YO ⭐", value: "EMPIEZO_YO", color: "#34d399", textColor: "#ffffff" });
+            } else {
+                sectors.push({ label: "150€", value: 150, color: "#06b6d4", textColor: "#ffffff" });
+            }
+
+            if (roundIdx === 5) { 
+                sectors.push({ label: "BOTE 💰", value: "BOTE", color: "#eab308", textColor: "#ffffff" });
+            } else if (globalWheelSpecialStates.teLoDoyRounds.includes(roundIdx)) {
+                if (roundIdx % 2 === 0) {
+                    sectors.push({ label: "TE LO DOY", value: "TE_LO_DOY", color: "#f97316", textColor: "#ffffff" });
+                } else {
+                    sectors.push({ label: "SE LO DOY", value: "SE_LO_DOY", color: "#ef4444", textColor: "#ffffff" });
+                }
+            } else {
+                sectors.push({ label: "100€", value: 100, color: "#10b981", textColor: "#ffffff" });
+            }
+
+            return sectors;
+        }
+
+        function initRound() {
+            currentPanel = systemPanels[currentRoundIndex];
+            revealedLetters = [];
+            guessedLetters = [];
+            currentlyHighlightedLetterIdx = -1;
+            pendingBoteWinThisTurn = false;
+            pendingHelpAfterPrize = false;
+            palabraOcultaLocked = [];
+
+            // Las Vocales Gratis valen solo para la ronda en curso
+            players.forEach(p => { p.roundScore = 0; p.vocalesGratis = false; });
+
+            document.getElementById("ronda-index").textContent = `${currentRoundIndex + 1} / 7`;
+
+            // El marcador del Bote solo se muestra en la ronda 6 (arranca en 1000€)
+            const boteBox = document.getElementById("bote-container");
+            if (currentRoundIndex === 5) {
+                boteAcumulado = 1000;
+                boteBox.classList.remove("hidden");
+                boteBox.classList.add("flex");
+            } else {
+                boteBox.classList.add("hidden");
+                boteBox.classList.remove("flex");
+            }
+            document.getElementById("bote-score").textContent = `${boteAcumulado}€`;
+            document.getElementById("special-timer-prize").classList.add("hidden");
+
+            const badge = document.getElementById("panel-type-badge");
+            if (currentPanel.letraOculta) badge.textContent = "TIPO: LETRA OCULTA (OBTIENE AYUDA FINAL)";
+            else if (currentPanel.palabraOculta) badge.textContent = "TIPO: PALABRA OCULTA (PULSADOR GIGANTE)";
+            else if (currentPanel.musical) badge.textContent = "TIPO: PANEL MUSICAL (FESTIVAL DE AUDIO)";
+            else if (currentPanel.cuentaAtras) badge.textContent = "TIPO: CUENTA ATRÁS (RELOJ POR TURNOS)";
+            else if (currentPanel.conBote) badge.textContent = "TIPO: EL GRAN BOTE";
+            else if (currentPanel.final) badge.textContent = "TIPO: LA GRAN FINAL";
+            else badge.textContent = "TIPO: PANEL ESTÁNDAR";
+
+            if (activeTimer) clearInterval(activeTimer);
+            if (palabraOcultaTimer) clearInterval(palabraOcultaTimer);
+            if (round5BuzzerTimer) clearInterval(round5BuzzerTimer);
+            
+            document.getElementById("special-timer-overlay").classList.add("hidden");
+
+            gameState = "idle";
+
+            if (currentPanel.palabraOculta) {
+                configurePalabraOcultaUI();
+            } else if (currentPanel.cuentaAtras) {
+                configureCuentaAtrasUI();
+            } else {
+                configureStandardUI();
+            }
+
+            drawWheelSVG();
+            buildPanelBoard();
+            buildKeyboard();
+            updateDashboard();
+            updateGameControls();
+            
+            if (pendingRoundIntroMsg) {
+                setLiveBanner(pendingRoundIntroMsg, "success");
+                pendingRoundIntroMsg = null;
+            } else {
+                setLiveBanner(`¡Comienza la prueba! Categoría: ${currentPanel.categoria}. Turno de ${players[currentPlayerIndex].name}.`, "info");
+            }
+        }
+
+        function drawWheelSVG() {
+            const svg = document.getElementById("wheel-svg");
+            svg.innerHTML = "";
+            const currentRoundSectors = getSectorsForRound(currentRoundIndex);
+            const total = currentRoundSectors.length; 
+            const angle = 360 / total; 
+
+            currentRoundSectors.forEach((sect, i) => {
+                let currentLabel = sect.label;
+                let currentColor = sect.color;
+
+                const rad = Math.PI / 180;
+                const startAngle = i * angle - 90;
+                const endAngle = (i + 1) * angle - 90;
+
+                const x1 = 150 + 132 * Math.cos(startAngle * rad);
+                const y1 = 150 + 132 * Math.sin(startAngle * rad);
+                const x2 = 150 + 132 * Math.cos(endAngle * rad);
+                const y2 = 150 + 132 * Math.sin(endAngle * rad);
+
+                const arcFlag = angle > 180 ? 1 : 0;
+                const pathData = `M 150 150 L ${x1} ${y1} A 132 132 0 ${arcFlag} 1 ${x2} ${y2} Z`;
+
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                path.setAttribute("d", pathData);
+                path.setAttribute("fill", currentColor);
+                path.setAttribute("stroke", "#0f172a");
+                path.setAttribute("stroke-width", "1.5");
+                path.setAttribute("id", `sector-path-${i}`);
+                svg.appendChild(path);
+
+                const relativeAngle = i * angle + (angle / 2);
+                
+                const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                g.setAttribute("transform", `rotate(${relativeAngle}, 150, 150)`);
+
+                const fontSize = currentLabel.length > 8 ? "8" : "11";
+
+                const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("x", "150");
+                text.setAttribute("y", "32");
+                text.setAttribute("transform", "rotate(90, 150, 32)");
+                text.setAttribute("fill", "#ffffff"); 
+                text.setAttribute("font-size", fontSize);
+                text.setAttribute("font-weight", "bold");
+                text.setAttribute("text-anchor", "start");
+                text.textContent = currentLabel;
+
+                g.appendChild(text);
+                svg.appendChild(g);
+            });
+        }
+
+        // CONTROL EXCLUSIVO DE ADAPTABILIDAD MILIMÉTRICA CONTRA OVERFLOW LATERAL
+        function buildPanelBoard() {
+            const grid = document.getElementById("panel-grid");
+            grid.innerHTML = "";
+            document.getElementById("panel-category-display").textContent = currentPanel.categoria;
+
+            const lines = currentPanel.frase;
+            let tileCounter = 0; 
+
+            // Medir la fila con mayor número de caracteres para escalar dinámicamente las fichas
+            let maxRowLength = 0;
+            lines.forEach(lineText => {
+                if (lineText.length > maxRowLength) {
+                    maxRowLength = lineText.length;
+                }
+            });
+
+            // Dimensiones por defecto de gala
+            let tileWidth = "w-[48px]";
+            let tileHeight = "h-[64px]";
+            let fontSize = "text-2xl";
+            let spaceWidth = "w-4";
+            let spaceHeight = "h-[64px]";
+
+            // Escalado dinámico inteligente si hay peligro de desbordamiento lateral
+            if (maxRowLength > 13) {
+                tileWidth = "w-[34px]";
+                tileHeight = "h-[50px]";
+                fontSize = "text-lg";
+                spaceWidth = "w-2.5";
+                spaceHeight = "h-[50px]";
+            } else if (maxRowLength > 11) {
+                tileWidth = "w-[40px]";
+                tileHeight = "h-[56px]";
+                fontSize = "text-xl";
+                spaceWidth = "w-3";
+                spaceHeight = "h-[56px]";
+            }
+
+            lines.forEach((lineText) => {
+                const lineDiv = document.createElement("div");
+                lineDiv.className = "flex gap-1.5 justify-center w-full";
+
+                const words = lineText.split(" ");
+                words.forEach((word, wordIdx) => {
+                    const wordDiv = document.createElement("div");
+                    wordDiv.className = "flex gap-1";
+
+                    for (let char of word) {
+                        const tile = document.createElement("div");
+                        tile.className = `${tileWidth} ${tileHeight} bg-white border-2 border-blue-500 rounded-xl relative shadow-md tile-container`;
+
+                        const flip = document.createElement("div");
+                        flip.className = "tile-flip w-full h-full relative duration-500";
+
+                        const front = document.createElement("div");
+                        front.className = `tile-front absolute inset-0 bg-white rounded-lg flex items-center justify-center font-game text-slate-800 shadow-inner border-2 border-blue-400 ${fontSize}`;
+
+                        const back = document.createElement("div");
+                        back.className = `tile-back absolute inset-0 bg-amber-400 text-slate-950 rounded-lg flex items-center justify-center font-game shadow-md ${fontSize}`;
+
+                        const charUpper = char.toUpperCase();
+                        const charBase = baseLetter(char);
+                        const isLetter = isPanelLetter(char);
+
+                        if (isLetter) {
+                            const isLetraOcultaTarget = (currentPanel.letraOculta && charBase === currentPanel.letraOculta);
+
+                            if (isLetraOcultaTarget && !revealedLetters.includes(charBase)) {
+                                front.classList.remove("bg-white", "border-blue-400");
+                                front.classList.add("bg-purple-600", "border-purple-400", "animate-pulse");
+                                front.innerHTML = "🟣";
+                            } else {
+                                front.innerHTML = "";
+                            }
+
+                            back.textContent = charUpper;
+                            flip.appendChild(front);
+                            flip.appendChild(back);
+                            tile.appendChild(flip);
+
+                            if (currentPanel.palabraOculta) {
+                                if (currentlyHighlightedLetterIdx === tileCounter || revealedLetters.includes(charBase)) {
+                                    flip.classList.add("tile-flipped");
+                                } else {
+                                    flip.classList.remove("tile-flipped");
+                                }
+                            } else {
+                                if (revealedLetters.includes(charBase)) {
+                                    flip.classList.add("tile-flipped");
+                                }
+                            }
+                        } else {
+                            front.textContent = char;
+                            flip.appendChild(front);
+                            tile.appendChild(flip);
+                        }
+                        
+                        wordDiv.appendChild(tile);
+                        if (isLetter) tileCounter++;
+                    }
+                    lineDiv.appendChild(wordDiv);
+
+                    if (wordIdx < words.length - 1) {
+                        const spacer = document.createElement("div");
+                        spacer.className = `${spaceWidth} ${spaceHeight}`;
+                        lineDiv.appendChild(spacer);
+                    }
+                });
+                grid.appendChild(lineDiv);
+            });
+        }
+
+        function buildKeyboard() {
+            const container = document.getElementById("keyboard");
+            container.innerHTML = "";
+            const letters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+            const vowels = VOWELS;
+
+            if (r7PickMode) {
+                letters.forEach(letter => {
+                    const isVow = vowels.includes(letter);
+                    const isGuessed = guessedLetters.includes(letter);
+                    const isDefaultR7 = ["M","O","N","F"].includes(letter);
+
+                    const btn = document.createElement("button");
+                    btn.textContent = letter;
+                    btn.id = `key-${letter}`;
+
+                    let style = "py-2 font-game text-xs rounded-xl transition duration-150 border-2 shadow-inner uppercase tracking-wider ";
+                    if (isGuessed || isDefaultR7) {
+                        style += "bg-slate-900 border-slate-950 text-slate-700 cursor-not-allowed";
+                        btn.disabled = true;
+                    } else if (r7ConsonantsPicked < r7ConsonantsNeeded) {
+                        if (isVow) {
+                            style += "bg-slate-900/40 border-slate-800 text-slate-700 cursor-not-allowed";
+                            btn.disabled = true;
+                        } else {
+                            style += "bg-emerald-950 border-emerald-600 text-emerald-200 hover:bg-emerald-600 hover:text-white";
+                            btn.disabled = false;
+                        }
+                    } else if (r7VocalsPicked < r7VocalsNeeded) {
+                        if (!isVow) {
+                            style += "bg-slate-900/40 border-slate-800 text-slate-700 cursor-not-allowed";
+                            btn.disabled = true;
+                        } else {
+                            style += "bg-blue-900/60 border-blue-600 text-blue-200 hover:bg-blue-600 hover:text-white";
+                            btn.disabled = false;
+                        }
+                    } else {
+                        style += "bg-slate-900 border-slate-950 text-slate-700 cursor-not-allowed";
+                        btn.disabled = true;
+                    }
+
+                    btn.className = style;
+                    btn.onclick = () => handleR7PickInput(letter);
+                    container.appendChild(btn);
+                });
+                return;
+            }
+
+            letters.forEach(letter => {
+                const isVowel = vowels.includes(letter);
+                const isGuessed = guessedLetters.includes(letter);
+                const btn = document.createElement("button");
+                btn.textContent = letter;
+                
+                let style = "py-2 font-game text-xs rounded-xl transition duration-150 border-2 shadow-inner uppercase tracking-wider ";
+                if (isGuessed) {
+                    style += "bg-slate-900 border-slate-950 text-slate-700 cursor-not-allowed";
+                } else if (isVowel) {
+                    style += "bg-blue-900/60 border-blue-600 text-blue-200 hover:bg-blue-600 hover:text-white";
+                } else {
+                    style += "bg-emerald-950 border-emerald-600 text-emerald-200 hover:bg-emerald-600 hover:text-white";
+                }
+
+                btn.className = style;
+                btn.disabled = true; 
+                btn.onclick = () => handleKeyboardInput(letter);
+                btn.id = `key-${letter}`;
+                container.appendChild(btn);
+            });
+        }
+
+        function updateGameControls() {
+            const activePlayer = players[currentPlayerIndex];
+            const remainingLetters = getUnrevealedLettersCount();
+
+            // Ronda terminada o R3 (Palabra Oculta, solo pulsadores): todo bloqueado
+            if (gameState === "ended" || currentPanel.palabraOculta) {
+                if (gameState === "ended") disableKeyboardEntirely();
+                document.getElementById("btn-spin").disabled = true;
+                document.getElementById("btn-vowel").disabled = true;
+                document.getElementById("btn-solve").disabled = true;
+                return;
+            }
+
+            if (remainingLetters === 0 && !currentPanel.cuentaAtras && !r7PickMode && currentRoundIndex < 6 && gameState === "idle") {
+                setLiveBanner(`¡No quedan letras por adivinar! ${activePlayer.name}, ¡ES OBLIGATORIO RESOLVER!`, "error");
+                document.getElementById("btn-spin").disabled = true;
+                document.getElementById("btn-vowel").disabled = true;
+                document.getElementById("btn-solve").disabled = false;
+                disableKeyboardEntirely();
+                return;
+            }
+
+            if (currentPanel.cuentaAtras) {
+                document.getElementById("btn-spin").disabled = true;
+                document.getElementById("btn-vowel").disabled = true;
+                
+                if (gameState === "round5_buzzer") {
+                    document.getElementById("btn-solve").disabled = false; 
+                    disableKeyboardEntirely();
+                } else {
+                    document.getElementById("btn-solve").disabled = true;
+                    activateKeyboardSection("all_letters");
+                }
+            } else if (gameState === "idle") {
+                // Como en el programa: si no quedan consonantes no se gira; si no quedan vocales no se compran
+                const consonantsLeft = panelLettersRemaining("consonant");
+                const vowelsLeft = panelLettersRemaining("vowel");
+                document.getElementById("btn-spin").disabled = consonantsLeft === 0;
+                document.getElementById("btn-solve").disabled = false;
+                const hasVowelFund = activePlayer.roundScore >= 50 || activePlayer.vocalesGratis;
+                document.getElementById("btn-vowel").disabled = !hasVowelFund || vowelsLeft === 0;
+                disableKeyboardEntirely();
+                if (consonantsLeft === 0) {
+                    setLiveBanner(`🔤 ¡Ya no quedan consonantes! ${activePlayer.name}: compra vocal o resuelve.`, "info");
+                } else if (vowelsLeft === 0 && hasVowelFund) {
+                    document.getElementById("keyboard-legend").textContent = "🔒 YA NO QUEDAN VOCALES EN EL PANEL";
+                }
+            } else if (gameState === "waiting_consonant") {
+                document.getElementById("btn-spin").disabled = true;
+                document.getElementById("btn-vowel").disabled = true;
+                document.getElementById("btn-solve").disabled = true;
+                activateKeyboardSection("consonant");
+            } else if (gameState === "waiting_vowel") {
+                document.getElementById("btn-spin").disabled = true;
+                document.getElementById("btn-vowel").disabled = true;
+                document.getElementById("btn-solve").disabled = true;
+                activateKeyboardSection("vowel");
+            } else {
+                document.getElementById("btn-spin").disabled = true;
+                document.getElementById("btn-vowel").disabled = true;
+                document.getElementById("btn-solve").disabled = true;
+                disableKeyboardEntirely();
+            }
+        }
+
+        function setLiveBanner(text, type = "info") {
+            const liveText = document.getElementById("live-banner-text");
+            liveText.textContent = text;
+            liveText.className = "text-[11px] font-bold tracking-wide leading-tight line-clamp-1 " + 
+                (type === "error" ? "text-red-400" : type === "success" ? "text-emerald-400" : "text-white");
+        }
+
+        function triggerSpinAction() {
+            if (gameState !== "idle" || currentPanel.cuentaAtras) return;
+            gameState = "spinning";
+            updateGameControls();
+            if (isStopModeActive) {
+                runStopModeLightsLoop();
+            } else {
+                runRandomPhysicsSpin();
+            }
+        }
+
+        function runRandomPhysicsSpin() {
+            playTick();
+            const container = document.getElementById("wheel-container");
+            container.classList.remove("wheel-winner-zoom");
+
+            const sectorsForCurrentRound = getSectorsForRound(currentRoundIndex);
+            const sectorsCount = sectorsForCurrentRound.length; 
+            const targetIndex = Math.floor(Math.random() * sectorsCount);
+            currentSelectedSector = sectorsForCurrentRound[targetIndex];
+
+            const sectorAngleSize = 360 / sectorsCount;
+            const sectorCenterAngle = (targetIndex * sectorAngleSize) + (sectorAngleSize / 2);
+            
+            const extraSpins = (6 + Math.floor(Math.random() * 4)) * 360;
+            const targetRotation = extraSpins + (360 - sectorCenterAngle);
+            activeWheelAngle += targetRotation - (activeWheelAngle % 360);
+
+            const svg = document.getElementById("wheel-svg");
+            svg.style.transform = `rotate(${activeWheelAngle}deg)`;
+
+            let ticks = 0;
+            const totalTicks = 22;
+            const tickInterval = setInterval(() => {
+                if (ticks < totalTicks) {
+                    playTick();
+                    ticks++;
+                } else {
+                    clearInterval(tickInterval);
+                }
+            }, 180);
+
+            setTimeout(() => {
+                resolveWheelLanding();
+            }, 4600);
+        }
+
+        function runStopModeLightsLoop() {
+            const container = document.getElementById("wheel-container");
+            container.classList.add("wheel-grand-zoom");
+
+            document.getElementById("btn-spin").classList.add("hidden");
+            document.getElementById("btn-stop-lights").classList.remove("hidden");
+
+            const delaySpeed = parseInt(document.getElementById("setup-wheel-speed").value) || 150;
+            const sectorsForCurrentRound = getSectorsForRound(currentRoundIndex);
+            const sectorsCount = sectorsForCurrentRound.length;
+            
+            // Arranque en un sector aleatorio para que no sea predecible
+            stopModeActiveIndex = Math.floor(Math.random() * sectorsCount);
+            highlightSingleWheelSector(stopModeActiveIndex);
+
+            stopModeInterval = setInterval(() => {
+                playTick();
+                stopModeActiveIndex = (stopModeActiveIndex + 1) % sectorsCount;
+                highlightSingleWheelSector(stopModeActiveIndex);
+            }, delaySpeed);
+        }
+
+        function highlightSingleWheelSector(activeIndex) {
+            const currentRoundSectors = getSectorsForRound(currentRoundIndex);
+            const sectorsCount = currentRoundSectors.length;
+            for (let i = 0; i < sectorsCount; i++) {
+                const path = document.getElementById(`sector-path-${i}`);
+                if (path) {
+                    if (i === activeIndex) {
+                        path.setAttribute("fill-opacity", "1");
+                        path.setAttribute("stroke", "#fbbf24");
+                        path.setAttribute("stroke-width", "4");
+                    } else {
+                        path.setAttribute("fill-opacity", "0.15");
+                        path.setAttribute("stroke", "#0f172a");
+                        path.setAttribute("stroke-width", "1");
+                    }
+                }
+            }
+        }
+
+        function stopWheelLightsSelection() {
+            if (!stopModeInterval) return;
+            clearInterval(stopModeInterval);
+            stopModeInterval = null;
+
+            playSuccess();
+            const currentRoundSectors = getSectorsForRound(currentRoundIndex);
+            currentSelectedSector = currentRoundSectors[stopModeActiveIndex];
+            highlightSingleWheelSector(stopModeActiveIndex);
+
+            document.getElementById("btn-stop-lights").classList.add("hidden");
+            document.getElementById("btn-spin").classList.remove("hidden");
+
+            setTimeout(() => {
+                const container = document.getElementById("wheel-container");
+                container.classList.remove("wheel-grand-zoom");
+                
+                const sectorsCount = currentRoundSectors.length;
+                for (let i = 0; i < sectorsCount; i++) {
+                    const path = document.getElementById(`sector-path-${i}`);
+                    if (path) {
+                        path.setAttribute("fill-opacity", "1");
+                        path.setAttribute("stroke", "#0f172a");
+                        path.setAttribute("stroke-width", "1.5");
+                    }
+                }
+                resolveWheelLanding();
+            }, 2000);
+        }
+
+        function resolveWheelLanding() {
+            const container = document.getElementById("wheel-container");
+            container.classList.add("wheel-winner-zoom");
+
+            const activePlayer = players[currentPlayerIndex];
+            let label = currentSelectedSector.label;
+            let val = currentSelectedSector.value;
+
+            setLiveBanner(`¡La ruleta se ha parado en: ${label}!`, "info");
+
+            if (val === "QUIEBRA") {
+                playFail();
+                if (activePlayer.comodines > 0) {
+                    pendingNegativeAction = { type: "QUIEBRA" };
+                    triggerComodinModal();
+                } else {
+                    executeQuiebraAction();
+                }
+            } else if (val === "PIERDE_TURNO") {
+                playFail();
+                if (activePlayer.comodines > 0) {
+                    pendingNegativeAction = { type: "PIERDE_TURNO" };
+                    triggerComodinModal();
+                } else {
+                    executePassTurnAction();
+                }
+            } else if (val === "TE_LO_DOY") {
+                playFail();
+                if (activePlayer.comodines > 0) {
+                    pendingNegativeAction = { type: "TE_LO_DOY" };
+                    triggerComodinModal();
+                } else {
+                    executeTeLoDoyAction();
+                }
+            } else if (val === "SE_LO_DOY") {
+                playFail();
+                if (activePlayer.comodines > 0) {
+                    pendingNegativeAction = { type: "SE_LO_DOY" };
+                    triggerComodinModal();
+                } else {
+                    executeSeLoDoyAction();
+                }
+            } else if (val === "DIVIDE_M2") {
+                playFail();
+                activePlayer.roundScore = Math.round(activePlayer.roundScore / 2);
+                setLiveBanner(`¡Oh, no! Se divide por la mitad tu saldo acumulado en esta ronda.`, "error");
+                gameState = "idle";
+                updateDashboard();
+                updateGameControls();
+            } else {
+                gameState = "waiting_consonant";
+                if (["COMODIN", "VOCALES_GRATIS", "MULTIPLICA_X2", "PREMIO", "EMPIEZO_YO"].includes(val)) {
+                    setLiveBanner(`¡Elige una consonante para ganar el/la ${label}!`, "info");
+                } else if (val === "BOTE") {
+                    setLiveBanner(`¡OPORTUNIDAD DE BOTE! Elige una consonante para ganar los ${boteAcumulado}€ del Bote acumulado.`, "info");
+                } else {
+                    setLiveBanner(`¡Elige una consonante! Valor en juego: ${label}`, "info");
+                }
+                updateGameControls();
+            }
+        }
+
+        function triggerComodinModal() {
+            document.getElementById("comodin-selection-modal").classList.remove("hidden");
+            document.getElementById("comodin-selection-modal").classList.add("flex");
+        }
+
+        function resolveComodinDecision(useComodin) {
+            document.getElementById("comodin-selection-modal").classList.add("hidden");
+            document.getElementById("comodin-selection-modal").classList.remove("flex");
+            const activePlayer = players[currentPlayerIndex];
+
+            if (useComodin) {
+                activePlayer.comodines--;
+                setLiveBanner(`¡Comodín de salvación gastado con éxito! Conservas tu turno.`, "success");
+                gameState = "idle";
+                pendingNegativeAction = null;
+                updateDashboard();
+                updateGameControls();
+            } else {
+                const act = pendingNegativeAction.type;
+                pendingNegativeAction = null;
+                if (act === "QUIEBRA") executeQuiebraAction();
+                else if (act === "PIERDE_TURNO") executePassTurnAction();
+                else if (act === "TE_LO_DOY") executeTeLoDoyAction();
+                else if (act === "SE_LO_DOY") executeSeLoDoyAction();
+            }
+        }
+
+        function executeQuiebraAction() {
+            const activePlayer = players[currentPlayerIndex];
+            activePlayer.roundScore = 0;
+            activePlayer.vocalesGratis = false; 
+            setLiveBanner(`💥 ${activePlayer.name} ha caído en Quiebra. ¡Bancarrota y cambio de turno!`, "error");
+            passActiveTurn();
+        }
+
+        function executePassTurnAction() {
+            setLiveBanner(`❌ Pierde Turno. Pasando emisión al siguiente equipo...`, "error");
+            passActiveTurn();
+        }
+
+        function executeTeLoDoyAction() {
+            const activePlayer = players[currentPlayerIndex];
+            const originalScore = activePlayer.roundScore;
+            activePlayer.roundScore = 0;
+
+            const nextIdx = (currentPlayerIndex + 1) % 3;
+            players[nextIdx].roundScore += originalScore;
+
+            setLiveBanner(`🎁 ¡Te Lo Doy! Todo el acumulado de ${activePlayer.name} (${originalScore}€) se regala a ${players[nextIdx].name}.`, "error");
+            passActiveTurn();
+        }
+
+        function executeSeLoDoyAction() {
+            const activePlayer = players[currentPlayerIndex];
+            const originalScore = activePlayer.roundScore;
+            activePlayer.roundScore = 0;
+
+            const prevIdx = (currentPlayerIndex - 1 + 3) % 3;
+            players[prevIdx].roundScore += originalScore;
+
+            setLiveBanner(`🎁 ¡Se Lo Doy! Todo el acumulado de ${activePlayer.name} (${originalScore}€) se regala a ${players[prevIdx].name}.`, "error");
+            passActiveTurn();
+        }
+
+        function triggerPrizeGlowModal() {
+            playSuccess();
+            const gift = { name: "Pack Especial Escapada Spa de las Monfe", desc: "Dos noches de relax absoluto para toda la familia." };
+            
+            document.getElementById("prize-modal-title").textContent = gift.name;
+            document.getElementById("prize-modal-img").src = "https://placehold.co/400x300/a8a29e/ffffff?text=Spa+Rural";
+            document.getElementById("prize-modal-desc").textContent = `${gift.desc} Su valor de +${PREMIO_COMPLETO_VALOR}€ se ha sumado a tu panel.`;
+
+            document.getElementById("prize-modal").classList.remove("hidden");
+            document.getElementById("prize-modal").classList.add("flex");
+        }
+
+        function closePrizeModal() {
+            document.getElementById("prize-modal").classList.add("hidden");
+            document.getElementById("prize-modal").classList.remove("flex");
+            if (pendingHelpAfterPrize) {
+                pendingHelpAfterPrize = false;
+                triggerHelpSelection();
+                return;
+            }
+            gameState = "idle";
+            updateDashboard();
+            updateGameControls();
+        }
+
+        function activateKeyboardSection(mode) {
+            const vowels = VOWELS;
+            document.querySelectorAll("#keyboard button").forEach(btn => {
+                const char = btn.textContent;
+                const isVow = vowels.includes(char);
+                const isGuessed = guessedLetters.includes(char);
+
+                if (isGuessed) {
+                    btn.disabled = true;
+                } else if (mode === "consonant") {
+                    btn.disabled = isVow;
+                } else if (mode === "vowel") {
+                    btn.disabled = !isVow;
+                } else if (mode === "all_letters") {
+                    btn.disabled = false;
+                }
+            });
+            
+            if (mode === "all_letters") {
+                document.getElementById("keyboard-legend").textContent = "👉 ELIGE VOCAL O CONSONANTE";
+            } else {
+                document.getElementById("keyboard-legend").textContent = 
+                    (mode === "consonant" ? "👉 ELIGE UNA CONSONANTE" : "👉 ELIGE UNA VOCAL EN AZUL");
+            }
+        }
+
+        function disableKeyboardEntirely() {
+            document.querySelectorAll("#keyboard button").forEach(btn => btn.disabled = true);
+            document.getElementById("keyboard-legend").textContent = "🔒 TECLADO BLOQUEADO (GIRA LA RULETA)";
+        }
+
+        // MANEJO DE TECLADO Y REQUISITO DE PREMIO UNIFICADO (2 Caídas en PREMIO de cualquier jugador)
+        function handleKeyboardInput(letter) {
+            if (guessedLetters.includes(letter)) return; // doble clic o tecla repetida
+            if (!["waiting_consonant", "waiting_vowel"].includes(gameState) && !(currentPanel.cuentaAtras && gameState === "idle")) return;
+            guessedLetters.push(letter);
+            buildKeyboard();
+            disableKeyboardEntirely();
+
+            const occurrences = countLetterInPanel(letter);
+            const activePlayer = players[currentPlayerIndex];
+
+            if (currentPanel.cuentaAtras) {
+                if (occurrences > 0) {
+                    playSuccess();
+                    revealLetter(letter);
+                    
+                    gameState = "round5_buzzer";
+                    updateGameControls();
+
+                    round5SecondsLeft = 3;
+                    setLiveBanner(`⚡ ¡ACIERTO! ${activePlayer.name}, ¡tienes 3 SEGUNDOS para pulsar RESOLVER!`, "success");
+
+                    round5BuzzerTimer = setInterval(() => {
+                        round5SecondsLeft--;
+                        if (round5SecondsLeft <= 0) {
+                            clearInterval(round5BuzzerTimer);
+                            round5BuzzerTimer = null;
+                            playBuzzer();
+                            setLiveBanner("⏰ ¡Tiempo de resolución agotado! Pasa el turno...", "error");
+                            passActiveTurn();
+                        } else {
+                            playTone(880, 0.05); 
+                        }
+                    }, 1000);
+
+                } else {
+                    playFail();
+                    setLiveBanner(`😢 No hay '${letter}' en el panel. ¡Cambio de turno directo!`, "error");
+                    passActiveTurn();
+                }
+                return;
+            }
+
+            if (gameState === "waiting_consonant") {
+                const spinValue = currentSelectedSector.value;
+                if (occurrences > 0) {
+                    playSuccess();
+                    revealLetter(letter);
+
+                    let earned = 0;
+                    let prizeCanjeado = false;
+                    const ganaAyudaFinal = (currentPanel.letraOculta && letter === currentPanel.letraOculta);
+
+                    if (spinValue === "COMODIN") {
+                        globalWheelSpecialStates.comodin_won = true;
+                        activePlayer.comodines++;
+                        setLiveBanner(`¡Acierto! ${activePlayer.name} gana la letra y el Comodín de Salvamento.`, "success");
+                    } else if (spinValue === "VOCALES_GRATIS") {
+                        globalWheelSpecialStates.vocalesGratis_won = true;
+                        activePlayer.vocalesGratis = true;
+                        setLiveBanner(`¡Acierto! ${activePlayer.name} gana la letra y compra libre de Vocales Gratis.`, "success");
+                    } else if (spinValue === "EMPIEZO_YO") {
+                        globalWheelSpecialStates.empiezoYo_won = true;
+                        activePlayer.empiezoYo = true;
+                        setLiveBanner(`¡Acierto! ${activePlayer.name} gana la letra y un ticket de EMPIEZO YO.`, "success");
+                    } else if (spinValue === "MULTIPLICA_X2") {
+                        activePlayer.roundScore = activePlayer.roundScore * 2;
+                        setLiveBanner(`¡Acierto! Se duplica tu saldo de ronda acumulado en este panel.`, "success");
+                    } else if (spinValue === "PREMIO") {
+                        activePlayer.premiosCollected++;
+                        
+                        if (activePlayer.premiosCollected === 1) {
+                            setLiveBanner(`🎁 ¡Acierto! ${activePlayer.name} consigue su primer PREMIO. ¡Cae otra vez para canjear los 2500€!`, "success");
+                        } else if (activePlayer.premiosCollected >= 2) {
+                            activePlayer.roundScore += PREMIO_COMPLETO_VALOR;
+                            activePlayer.premiosCollected = 0; // el canje consume las dos casillas
+                            prizeCanjeado = true;
+                        }
+                    } else if (spinValue === "BOTE") {
+                        activePlayer.roundScore += boteAcumulado;
+                        setLiveBanner(`¡Acierto! Consigues la oportunidad del BOTE de ${boteAcumulado}€. ¡ES OBLIGATORIO RESOLVER EL PANEL AHORA!`, "success");
+                        pendingBoteWinThisTurn = true;
+                        updateDashboard();
+                        triggerSolveModal();
+                        return; 
+                    } else if (typeof spinValue === "number") {
+                        earned = spinValue * occurrences;
+                        activePlayer.roundScore += earned;
+                        setLiveBanner(`¡Acertado! La letra '${letter}' aparece ${occurrences} veces. Ganas +${earned}€`, "success");
+                    } else {
+                        earned = 100 * occurrences;
+                        activePlayer.roundScore += earned;
+                        setLiveBanner(`¡Acertado! Consigues +${earned}€`, "success");
+                    }
+
+                    if (currentRoundIndex === 5 && earned > 0) {
+                        boteAcumulado += earned;
+                        document.getElementById("bote-score").textContent = `${boteAcumulado}€`;
+                        setLiveBanner(`¡Acierto! Sumas +${earned}€ y el BOTE sube a ${boteAcumulado}€`, "success");
+                    }
+
+                    if (prizeCanjeado) {
+                        pendingHelpAfterPrize = ganaAyudaFinal;
+                        drawWheelSVG();
+                        updateDashboard();
+                        triggerPrizeGlowModal();
+                        return;
+                    }
+
+                    if (ganaAyudaFinal) {
+                        triggerHelpSelection();
+                        drawWheelSVG();
+                        updateDashboard();
+                        return;
+                    }
+
+                    drawWheelSVG(); 
+                    gameState = "idle";
+                    updateDashboard();
+                    updateGameControls();
+                } else {
+                    playFail();
+                    setLiveBanner(`😢 No hay consonante '${letter}' en el panel. ¡Pierdes el turno y la ventaja se descarta!`, "error");
+                    passActiveTurn();
+                }
+            } else if (gameState === "waiting_vowel") {
+                if (!activePlayer.vocalesGratis) {
+                    activePlayer.roundScore = Math.max(0, activePlayer.roundScore - 50);
+                }
+
+                if (occurrences > 0) {
+                    playSuccess();
+                    setLiveBanner(`¡Vocal '${letter}' acertada! Aparece ${occurrences} veces.`, "success");
+                    revealLetter(letter);
+                    gameState = "idle";
+                    updateDashboard();
+                    updateGameControls();
+                } else {
+                    playFail();
+                    setLiveBanner(`😢 No hay vocal '${letter}' en el panel. Cambio de turno.`, "error");
+                    passActiveTurn();
+                }
+            }
+        }
+
+        function triggerHelpSelection() {
+            playSuccess();
+            document.getElementById("help-selection-modal").classList.remove("hidden");
+            document.getElementById("help-selection-modal").classList.add("flex");
+        }
+
+        function revealHelp(color) {
+            document.getElementById("help-selection-modal").classList.add("hidden");
+            document.getElementById("help-selection-modal").classList.remove("flex");
+
+            const activePlayer = players[currentPlayerIndex];
+            const benefits = [
+                { id: "vocal", label: "Vocal Extra" },
+                { id: "consonante", label: "Consonante Extra" },
+                { id: "tiempo", label: "5 Segundos de Tiempo Extra" }
+            ];
+            // Sorteo real: cada color esconde una ayuda distinta en cada partida
+            const benefit = benefits[Math.floor(Math.random() * benefits.length)];
+            activePlayer.ayudaFinal = benefit;
+
+            triggerGalaStatusModal("¡AYUDA REVELADA!", `Has elegido el sobre ${color.toUpperCase()}.<br><br>¡Obtienes un ticket de <strong>${benefit.label}</strong> para usar en la Gran Final!`, "Aceptar", () => {
+                gameState = "idle";
+                updateDashboard();
+                updateGameControls();
+            });
+        }
+
+        function countLetterInPanel(letter) {
+            let count = 0;
+            currentPanel.frase.forEach(line => {
+                for (let char of line) {
+                    if (isPanelLetter(char) && baseLetter(char) === letter) count++;
+                }
+            });
+            return count;
+        }
+
+        function getUnrevealedLettersCount() {
+            return panelLettersRemaining("all");
+        }
+
+        // revealedLetters guarda letras base (A, B... Ñ): al decir "A" se destapan también las "Á"
+        function revealLetter(letter) {
+            const target = baseLetter(letter);
+            if (!revealedLetters.includes(target)) revealedLetters.push(target);
+            buildPanelBoard();
+        }
+
+        function revealWholePanel() {
+            revealedLetters = [];
+            currentPanel.frase.forEach(line => {
+                for (let char of line) {
+                    if (isPanelLetter(char) && !revealedLetters.includes(baseLetter(char))) revealedLetters.push(baseLetter(char));
+                }
+            });
+            buildPanelBoard();
+        }
+
+        function tryBuyVowel() {
+            if (gameState !== "idle" || currentPanel.cuentaAtras) return;
+            const activePlayer = players[currentPlayerIndex];
+            if (activePlayer.roundScore < 50 && !activePlayer.vocalesGratis) {
+                setLiveBanner("⚠️ No tienes los 50€ requeridos para comprar una vocal.", "error");
+                return;
+            }
+            gameState = "waiting_vowel";
+            setLiveBanner("Comprando vocal... Elige una vocal azul del teclado.", "info");
+            updateGameControls();
+        }
+
+        function passActiveTurn() {
+            if (round5BuzzerTimer) {
+                clearInterval(round5BuzzerTimer);
+                round5BuzzerTimer = null;
+            }
+            currentPlayerIndex = (currentPlayerIndex + 1) % 3;
+            gameState = "idle";
+            updateDashboard();
+            updateGameControls();
+            setLiveBanner(`Cambio de turno. ¡Es el turno de ${players[currentPlayerIndex].name}!`, "info");
+        }
+
+        function updateDashboard() {
+            const container = document.getElementById("players-dashboard");
+            container.innerHTML = "";
+
+            players.forEach((p, idx) => {
+                const isActive = (idx === currentPlayerIndex);
+                let cardStyle = "relative flex flex-col justify-between p-2 rounded-2xl border transition-all duration-300 h-full ";
+                if (isActive) {
+                    cardStyle += "bg-gradient-to-br from-yellow-500 to-amber-600 border-yellow-300 text-slate-950 scale-105 shadow-lg";
+                } else {
+                    cardStyle += "bg-slate-900/90 border-slate-800 text-slate-100 hover:border-slate-700 shadow";
+                }
+
+                container.innerHTML += `
+                    <div class="${cardStyle}">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-12 h-12 rounded-full overflow-hidden border-2 ${isActive ? 'border-slate-950' : 'border-slate-700'} shadow-md">
+                                <img src="${p.avatar}" alt="" class="w-full h-full object-cover" />
+                            </div>
+                            <div class="overflow-hidden">
+                                <span class="text-[10px] uppercase tracking-widest font-extrabold block truncate">${escapeHtml(p.name)}</span>
+                                <span class="text-[8px] font-bold ${isActive ? 'text-slate-800' : 'text-slate-400'}">AGENCIA MKT</span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-baseline mt-1">
+                            <span class="text-[8px] font-extrabold uppercase ${isActive ? 'text-slate-950' : 'text-slate-400'}">Presupuesto</span>
+                            <span class="text-xl font-game leading-none">${p.roundScore}€</span>
+                        </div>
+                        <div class="flex justify-between items-center text-[9px] font-bold border-t mt-1 pt-1 ${isActive ? 'border-slate-950/20 text-slate-900' : 'border-slate-800 text-slate-400'}">
+                            <span>PRESUPUESTO ACUMULADO</span>
+                            <span class="font-game">${p.totalScore}€</span>
+                        </div>
+
+                        <!-- Panel de Ventajas -->
+                        <div class="flex space-x-1 mt-1 justify-end">
+                            ${p.premiosCollected > 0 ? `<span class="bg-amber-950 text-yellow-300 text-[8px] px-1.5 py-0.5 rounded-full font-bold shadow-inner border border-amber-800">🎁 Premio (x${p.premiosCollected})</span>` : ''}
+                            ${p.comodines > 0 ? `<span class="bg-purple-950 text-purple-300 text-[8px] px-1.5 py-0.5 rounded-full font-bold shadow-inner border border-purple-800">🃏 C. (x${p.comodines})</span>` : ''}
+                            ${p.ayudaFinal ? `<span class="bg-blue-950 text-blue-300 text-[8px] px-1.5 py-0.5 rounded-full font-bold shadow-inner border border-blue-800">🎟️ Final</span>` : ''}
+                            ${p.vocalesGratis ? `<span class="bg-pink-950 text-pink-300 text-[8px] px-1.5 py-0.5 rounded-full font-bold shadow-inner border border-pink-800">🔵 V.G.</span>` : ''}
+                            ${p.empiezoYo ? `<span class="bg-emerald-950 text-emerald-300 text-[8px] px-1.5 py-0.5 rounded-full font-bold shadow-inner border border-emerald-800">⭐ E.Y.</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function triggerLegendModal() {
+            document.getElementById("legend-modal").classList.remove("hidden");
+            document.getElementById("legend-modal").classList.add("flex");
+        }
+        function closeLegendModal() {
+            document.getElementById("legend-modal").classList.add("hidden");
+            document.getElementById("legend-modal").classList.remove("flex");
+        }
+
+        let currentStatusCallback = null;
+
+        function triggerGalaStatusModal(title, bodyHtml, actionText = "ACEPTAR", callback = null) {
+            document.getElementById("status-title").textContent = title;
+            document.getElementById("status-body").innerHTML = bodyHtml;
+            document.getElementById("status-action-btn").textContent = actionText;
+            currentStatusCallback = callback;
+            document.getElementById("status-modal").classList.remove("hidden");
+            document.getElementById("status-modal").classList.add("flex");
+        }
+
+        document.getElementById("status-action-btn").onclick = function() {
+            document.getElementById("status-modal").classList.add("hidden");
+            document.getElementById("status-modal").classList.remove("flex");
+            if (currentStatusCallback) currentStatusCallback();
+        };
+
+        function configurePalabraOcultaUI() {
+            if (palabraOcultaTimer) { clearInterval(palabraOcultaTimer); palabraOcultaTimer = null; }
+            document.getElementById("keyboard").classList.add("hidden");
+            document.getElementById("buzzer-area").classList.remove("hidden");
+            document.getElementById("buzzer-area").classList.add("grid");
+
+            const buzzerArea = document.getElementById("buzzer-area");
+            buzzerArea.innerHTML = "";
+
+            players.forEach((p, idx) => {
+                const locked = palabraOcultaLocked.includes(idx);
+                buzzerArea.innerHTML += `
+                    <button onclick="triggerPulsadorActived(${idx})" ${locked ? "disabled" : ""} class="py-5 font-game text-sm rounded-2xl shadow-xl active:scale-95 transition-all uppercase tracking-widest text-slate-950 ${locked ? "bg-slate-700 opacity-40 cursor-not-allowed" : "bg-gradient-to-r from-yellow-400 to-amber-500 hover:brightness-110"} flex items-center justify-center gap-2">
+                        <img src="${p.avatar}" alt="" class="w-8 h-8 rounded-full border border-slate-950 object-cover" />
+                        <span>${locked ? "🔒 BLOQUEADO" : "🔔 PULSAR"}: ${escapeHtml(p.name)}</span>
+                    </button>
+                `;
+            });
+
+            const wordLength = currentPanel.frase.join("").split("").filter(isPanelLetter).length;
+            
+            currentlyHighlightedLetterIdx = -1;
+            palabraOcultaActivePulsador = null;
+
+            let indices = Array.from({length: wordLength}, (_, i) => i);
+            function shuffleArray(arr) {
+                for (let i = arr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+            }
+            shuffleArray(indices);
+            let tickCount = 0;
+
+            palabraOcultaTimer = setInterval(() => {
+                if (tickCount >= indices.length) {
+                    shuffleArray(indices);
+                    tickCount = 0;
+                }
+                currentlyHighlightedLetterIdx = indices[tickCount];
+                buildPanelBoard();
+                tickCount++;
+            }, 1200);
+        }
+
+        function triggerPulsadorActived(playerIndex) {
+            if (palabraOcultaActivePulsador !== null || palabraOcultaLocked.includes(playerIndex)) return;
+            playBuzzer();
+            if (palabraOcultaTimer) clearInterval(palabraOcultaTimer);
+
+            palabraOcultaActivePulsador = playerIndex;
+            setLiveBanner(`🚨 ¡PULSADOR ACTIVADO POR ${players[playerIndex].name}!`, "error");
+            currentPlayerIndex = playerIndex;
+            updateDashboard();
+            triggerSolveModal();
+        }
+
+        function configureCuentaAtrasUI() {
+            document.getElementById("keyboard").classList.remove("hidden");
+            document.getElementById("buzzer-area").classList.add("hidden");
+            document.getElementById("buzzer-area").classList.remove("grid");
+            document.getElementById("special-timer-overlay").classList.remove("hidden");
+            
+            timerSecondsRemaining = 120;
+            countdownInitialPrize = 2000;
+            originalCountdownPrize = 2000;
+            const prizeSpan = document.getElementById("special-timer-prize");
+            prizeSpan.classList.remove("hidden");
+            const paintTimer = () => {
+                document.getElementById("special-timer-value").textContent = `${timerSecondsRemaining}s`;
+                prizeSpan.textContent = ` · Premio: ${countdownInitialPrize}€`;
+            };
+            paintTimer();
+
+            activeTimer = setInterval(() => {
+                timerSecondsRemaining--;
+                const perc = timerSecondsRemaining / 120;
+                countdownInitialPrize = Math.max(100, Math.round(originalCountdownPrize * perc));
+                // El premio se muestra en el reloj, así el banner conserva los mensajes de juego
+                paintTimer();
+
+                if (timerSecondsRemaining <= 0) {
+                    clearInterval(activeTimer);
+                    activeTimer = null;
+                    if (round5BuzzerTimer) { clearInterval(round5BuzzerTimer); round5BuzzerTimer = null; }
+                    gameState = "ended";
+                    forceCloseSolveModal();
+                    disableKeyboardEntirely();
+                    document.getElementById("btn-solve").disabled = true;
+                    playFail();
+                    revealWholePanel();
+                    triggerGalaStatusModal("¡TIEMPO AGOTADO!", `El reloj llegó a cero. Ninguna agencia ha resuelto a tiempo.<br><br>La solución era: <strong class="text-yellow-300">"${escapeHtml(currentPanel.frase.join(" "))}"</strong>`, "Ver Marcadores", () => {
+                        displayIntermediateRankingScreen();
+                    });
+                }
+            }, 1000);
+        }
+
+        function configureStandardUI() {
+            document.getElementById("keyboard").classList.remove("hidden");
+            document.getElementById("buzzer-area").classList.add("hidden");
+            document.getElementById("buzzer-area").classList.remove("grid");
+            document.getElementById("special-timer-overlay").classList.add("hidden");
+        }
+
+        function triggerSolveModal() {
+            if (round5BuzzerTimer) {
+                clearInterval(round5BuzzerTimer);
+                round5BuzzerTimer = null;
+            }
+            if (currentRoundIndex === 6 && r7Finished) return;
+            document.getElementById("solve-modal-cat-display").textContent = "Categoría: " + currentPanel.categoria;
+            const input = document.getElementById("solve-input");
+            input.value = "";
+            document.getElementById("solve-modal").classList.remove("hidden");
+            document.getElementById("solve-modal").classList.add("flex");
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function isSolveModalOpen() {
+            return !document.getElementById("solve-modal").classList.contains("hidden");
+        }
+
+        // Cierra el modal sin aplicar consecuencias de juego (p. ej., cuando se agota un reloj)
+        function forceCloseSolveModal() {
+            document.getElementById("solve-modal").classList.add("hidden");
+            document.getElementById("solve-modal").classList.remove("flex");
+        }
+
+        function lockPalabraOcultaPlayer(idx) {
+            if (!palabraOcultaLocked.includes(idx)) palabraOcultaLocked.push(idx);
+            if (palabraOcultaLocked.length >= players.length) palabraOcultaLocked = []; // todos han fallado: se desbloquean
+        }
+
+        function closeSolveModal() {
+            document.getElementById("solve-modal").classList.add("hidden");
+            document.getElementById("solve-modal").classList.remove("flex");
+            if (currentRoundIndex === 6) return; // en la final el reloj sigue corriendo
+
+            if (pendingBoteWinThisTurn) {
+                pendingBoteWinThisTurn = false;
+                const activePlayer = players[currentPlayerIndex];
+                activePlayer.roundScore = Math.max(0, activePlayer.roundScore - boteAcumulado);
+                setLiveBanner(`❌ No se resolvió el panel. ¡El Bote de ${boteAcumulado}€ sigue disponible!`, "error");
+                passActiveTurn();
+            } else if (currentPanel.palabraOculta && palabraOcultaActivePulsador !== null) {
+                lockPalabraOcultaPlayer(palabraOcultaActivePulsador);
+                palabraOcultaActivePulsador = null;
+                passActiveTurn();
+                configurePalabraOcultaUI();
+            } else if (currentPanel.cuentaAtras && gameState === "round5_buzzer") {
+                setLiveBanner("❌ No resolviste el panel a tiempo. ¡Pasa el turno!", "error");
+                passActiveTurn();
+            }
+        }
+
+        function submitSolution() {
+            const rawGuess = document.getElementById("solve-input").value.trim().toUpperCase();
+            document.getElementById("solve-modal").classList.add("hidden");
+            document.getElementById("solve-modal").classList.remove("flex");
+
+            if (gameState === "ended") return;
+
+            if (!rawGuess) {
+                closeSolveModal();
+                return;
+            }
+
+            const cleanGuess = normalizeAnswer(rawGuess);
+            const cleanTarget = normalizeAnswer(currentPanel.frase.join(" "));
+
+            if (cleanGuess === cleanTarget) {
+                pendingBoteWinThisTurn = false; 
+                triggerRoundSuccessResolution(currentPlayerIndex);
+            } else {
+                playFail();
+                setLiveBanner(`❌ Solución fallida de ${players[currentPlayerIndex].name}: "${rawGuess}"`, "error");
+                
+                if (pendingBoteWinThisTurn) {
+                    pendingBoteWinThisTurn = false;
+                    const activePlayer = players[currentPlayerIndex];
+                    activePlayer.roundScore = Math.max(0, activePlayer.roundScore - boteAcumulado);
+                    setLiveBanner(`❌ No has adivinado el panel. ¡El Bote de ${boteAcumulado}€ sigue en juego!`, "error");
+                    passActiveTurn();
+                } else if (currentPanel.palabraOculta) {
+                    lockPalabraOcultaPlayer(currentPlayerIndex);
+                    palabraOcultaActivePulsador = null;
+                    passActiveTurn();
+                    configurePalabraOcultaUI();
+                } else {
+                    passActiveTurn();
+                }
+            }
+        }
+
+        // PÁGINA DE RANKING ACTUAL INTERMEDIO ANTES DE PASAR AL SIGUIENTE PANEL
+        function triggerRoundSuccessResolution(winnerIndex) {
+            playSuccess();
+            if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+            if (palabraOcultaTimer) { clearInterval(palabraOcultaTimer); palabraOcultaTimer = null; }
+            if (round5BuzzerTimer) { clearInterval(round5BuzzerTimer); round5BuzzerTimer = null; }
+            gameState = "ended";
+            disableKeyboardEntirely();
+            ["btn-spin", "btn-vowel", "btn-solve"].forEach(id => document.getElementById(id).disabled = true);
+
+            const activePlayer = players[winnerIndex];
+            currentlyHighlightedLetterIdx = -1;
+            revealWholePanel();
+
+            let finalEarnedPoints = activePlayer.roundScore;
+            if (currentPanel.palabraOculta) {
+                finalEarnedPoints = 1000; 
+            } else if (currentPanel.cuentaAtras) {
+                finalEarnedPoints = countdownInitialPrize; 
+            }
+            activePlayer.totalScore += finalEarnedPoints;
+
+            if (currentPanel.musical) {
+                playMusicalResolveSound();
+            }
+
+            const resultHtml = `
+                <div class="flex flex-col items-center">
+                    <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-emerald-500 shadow-xl mb-4">
+                        <img src="${activePlayer.avatar}" alt="" class="w-full h-full object-cover" />
+                    </div>
+                    <p class="text-xl text-emerald-400 font-bold uppercase tracking-wider mb-2">¡CONCEPTO ADIVINADO POR ${escapeHtml(activePlayer.name.toUpperCase())}!</p>
+                    <p class="text-sm text-slate-300">Has resuelto la estrategia de marketing:</p>
+                    <p class="text-lg font-game text-yellow-300 my-3">"${escapeHtml(currentPanel.frase.join(' '))}"</p>
+                    <p class="text-sm text-slate-400">Presupuesto consolidado para la agencia:</p>
+                    <p class="text-3xl font-game text-amber-400 mt-1">${finalEarnedPoints}€</p>
+                </div>
+            `;
+
+            triggerGalaStatusModal("¡CAMPAÑA COMPLETADA!", resultHtml, "Siguiente Prueba", () => {
+                displayIntermediateRankingScreen();
+            });
+        }
+
+        // RENDERIZAR RANKING ACTUAL DE LA RONDA
+        function displayIntermediateRankingScreen() {
+            document.getElementById("game-layout").classList.add("hidden");
+            document.getElementById("game-layout").classList.remove("flex");
+
+            const container = document.getElementById("intermediate-ranking-cards");
+            container.innerHTML = "";
+
+            const sorted = [...players].sort((a, b) => b.totalScore - a.totalScore);
+            sorted.forEach((p, idx) => {
+                let cardStyle = "bg-slate-900 border-2 border-slate-800 p-4 rounded-3xl flex flex-col items-center shadow-lg relative ";
+                if (idx === 0) {
+                    cardStyle += "border-amber-400/60 shadow-[0_0_20px_rgba(245,158,11,0.2)]";
+                }
+                container.innerHTML += `
+                    <div class="${cardStyle}">
+                        ${idx === 0 ? `<span class="absolute -top-4 bg-amber-500 text-slate-950 font-bold text-[8px] px-2 py-0.5 rounded-full uppercase tracking-widest">Líder</span>` : ''}
+                        <div class="w-16 h-16 rounded-full overflow-hidden border-2 border-slate-700 mb-3 bg-slate-950">
+                            <img src="${p.avatar}" alt="" class="w-full h-full object-cover" />
+                        </div>
+                        <h4 class="text-base font-game uppercase text-white truncate max-w-[120px]">${escapeHtml(p.name)}</h4>
+                        <span class="text-[9px] text-slate-400 uppercase tracking-widest mt-1">${idx + 1}º Puesto</span>
+                        <p class="text-2xl font-game text-yellow-400 mt-4">${p.totalScore}€</p>
+                    </div>
+                `;
+            });
+
+            const screen = document.getElementById("intermediate-ranking-screen");
+            screen.classList.remove("hidden");
+            screen.classList.add("flex");
+        }
+
+        function closeIntermediateRankingAndContinue() {
+            playTick();
+            document.getElementById("intermediate-ranking-screen").classList.add("hidden");
+            document.getElementById("intermediate-ranking-screen").classList.remove("flex");
+            advanceToNextRoundStage();
+        }
+
+        function advanceToNextRoundStage() {
+            currentRoundIndex++;
+            if (currentRoundIndex < 7) {
+                showPanelCover(currentRoundIndex);
+            } else {
+                triggerBigFinalGameplay();
+            }
+        }
+
+        let r7WinnerIndex = 0;
+        let r7SelectedLetterChar = "";
+        let r7SelectedPrizeValue = 0;
+        let r7SelectedPrizeLabel = "";
+        let r7FinalTimer = null;
+        let r7SecondsLimit = 12;
+
+        const R7_LETTERS_ARRAY = "LA*RULETA*DE*LAS*MONFE".split("");
+        let r7SorteoPrizes = [];
+        let r7SorteoInterval = null;
+        let r7SorteoActiveIndex = 0;
+
+        function triggerBigFinalGameplay() {
+            stopAllLocutions();
+            let maxScore = -1;
+            r7WinnerIndex = 0;
+            players.forEach((p, idx) => {
+                if (p.totalScore > maxScore) {
+                    maxScore = p.totalScore;
+                    r7WinnerIndex = idx;
+                }
+            });
+
+            const winner = players[r7WinnerIndex];
+            r7SorteoPrizes = generateR7SorteoPrizes();
+
+            document.getElementById("game-layout").classList.add("hidden");
+            document.getElementById("r7-envelope-screen").classList.remove("hidden");
+            document.getElementById("r7-envelope-screen").classList.add("flex");
+
+            document.getElementById("r7-champion-avatar").src = winner.avatar;
+            document.getElementById("r7-envelope-player-name").textContent = 
+                `🏆 EL MONFE GANADOR ${winner.name.toUpperCase()} ELIGE SU SOBRE DE LA FINAL`;
+
+            const row = document.getElementById("r7-letters-row");
+            row.innerHTML = "";
+
+            R7_LETTERS_ARRAY.forEach((char, idx) => {
+                row.innerHTML += `
+                    <div id="r7-envelope-card-${idx}" class="p-3 bg-slate-800 border-2 border-slate-700 rounded-xl text-center shadow-md transition-all duration-150">
+                        <span class="text-xs text-slate-500 font-bold block">SOBRE ${idx+1}</span>
+                        <span class="text-xl font-game text-white">${char}</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById("r7-selected-envelope-banner").classList.add("hidden");
+            document.getElementById("btn-r7-spin").classList.remove("hidden");
+            document.getElementById("btn-r7-stop").classList.add("hidden");
+        }
+
+        // GENERACIÓN DE PREMIOS SORTEADOS DE LA RONDA 7 DE GALA
+        function generateR7SorteoPrizes() {
+            const values = [2000, 2500, 3000, 3500, 4000, 4500, 5000, 5500, 6000];
+            let arr = [];
+            for (let i = 0; i < R7_LETTERS_ARRAY.length; i++) {
+                const randomCash = values[Math.floor(Math.random() * values.length)];
+                arr.push({ label: `${randomCash}€ en metálico`, value: randomCash });
+            }
+            const gordoIdx = Math.floor(Math.random() * arr.length);
+            
+            // PREMIO ADAPTADO: Título de Experto Mundial en Marketing + Plan de Marca Personal para Redes
+            arr[gordoIdx] = { 
+                label: "🎓 TÍTULO: Experto Mundial en Marketing + Plan de Marca Personal para ser Influencer (Valor: 10.000€)", 
+                value: 10000 
+            };
+            return arr;
+        }
+
+        function startR7SequentialFlash() {
+            playTick();
+            document.getElementById("btn-r7-spin").classList.add("hidden");
+            document.getElementById("btn-r7-stop").classList.remove("hidden");
+
+            r7SorteoActiveIndex = 0;
+            highlightR7LetterCard(r7SorteoActiveIndex);
+
+            r7SorteoInterval = setInterval(() => {
+                playTick();
+                r7SorteoActiveIndex = (r7SorteoActiveIndex + 1) % R7_LETTERS_ARRAY.length;
+                highlightR7LetterCard(r7SorteoActiveIndex);
+            }, 80); 
+        }
+
+        function highlightR7LetterCard(activeIndex) {
+            for (let i = 0; i < R7_LETTERS_ARRAY.length; i++) {
+                const card = document.getElementById(`r7-envelope-card-${i}`);
+                if (card) {
+                    if (i === activeIndex) {
+                        card.classList.remove("bg-slate-800", "border-slate-700");
+                        card.classList.add("bg-yellow-400", "border-white", "scale-105");
+                    } else {
+                        card.classList.add("bg-slate-800", "border-slate-700");
+                        card.classList.remove("bg-yellow-400", "border-white", "scale-105");
+                    }
+                }
+            }
+        }
+
+        function stopR7SequentialFlash() {
+            if (!r7SorteoInterval) return;
+            clearInterval(r7SorteoInterval);
+            r7SorteoInterval = null;
+
+            playSuccess();
+            r7SelectedLetterChar = R7_LETTERS_ARRAY[r7SorteoActiveIndex];
+            const prizeObj = r7SorteoPrizes[r7SorteoActiveIndex];
+            r7SelectedPrizeValue = prizeObj.value;
+            r7SelectedPrizeLabel = prizeObj.label;
+
+            for (let i = 0; i < R7_LETTERS_ARRAY.length; i++) {
+                const card = document.getElementById(`r7-envelope-card-${i}`);
+                if (card) {
+                    if (i !== r7SorteoActiveIndex) {
+                        card.style.opacity = "0.25"; 
+                    }
+                }
+            }
+
+            document.getElementById("r7-selected-char").textContent = `${r7SelectedLetterChar} (Sobre nº ${r7SorteoActiveIndex+1})`;
+            document.getElementById("r7-selected-envelope-banner").classList.remove("hidden");
+            document.getElementById("btn-r7-stop").classList.add("hidden");
+
+            setTimeout(() => {
+                document.getElementById("r7-envelope-screen").classList.add("hidden");
+                document.getElementById("r7-envelope-screen").classList.remove("flex");
+
+                document.getElementById("game-layout").classList.remove("hidden");
+                document.getElementById("game-layout").classList.add("flex");
+                launchR7SynonymsBoard();
+            }, 3000);
+        }
+
+        function launchR7SynonymsBoard() {
+            currentPanel = systemPanels[6]; 
+            revealedLetters = [];
+            guessedLetters = [];
+
+            const defaultLetters = ["M", "O", "N", "F"];
+            defaultLetters.forEach(l => revealedLetters.push(l));
+
+            const winner = players[r7WinnerIndex];
+            currentPlayerIndex = r7WinnerIndex;
+
+            r7PickMode = true;
+            r7ConsonantsNeeded = 3;
+            r7VocalsNeeded = 1;
+            r7ConsonantsPicked = 0;
+            r7VocalsPicked = 0;
+
+            if (winner.ayudaFinal && winner.ayudaFinal.id === "consonante") {
+                r7ConsonantsNeeded = 4; 
+            }
+            if (winner.ayudaFinal && winner.ayudaFinal.id === "vocal") {
+                r7VocalsNeeded = 2; 
+            }
+
+            configureStandardUI();
+            document.getElementById("keyboard").classList.remove("hidden"); 
+            updateR7PickInstructions();
+
+            buildPanelBoard();
+            buildKeyboard();
+            updateDashboard();
+
+            document.getElementById("btn-spin").disabled = true;
+            document.getElementById("btn-vowel").disabled = true;
+            document.getElementById("btn-solve").disabled = true; 
+        }
+
+        function updateR7PickInstructions() {
+            const winner = players[r7WinnerIndex];
+            if (r7ConsonantsPicked < r7ConsonantsNeeded) {
+                const rem = r7ConsonantsNeeded - r7ConsonantsPicked;
+                setLiveBanner(`👑 ELECCIÓN DE CONSONANTES: ${winner.name}, elige ${rem} consonante${rem > 1 ? 's' : ''} más en el teclado.`, "success");
+                document.getElementById("prompt-action-text").textContent = `Fase de Elección: Consonantes (${r7ConsonantsPicked}/${r7ConsonantsNeeded})`;
+            } else if (r7VocalsPicked < r7VocalsNeeded) {
+                const rem = r7VocalsNeeded - r7VocalsPicked;
+                setLiveBanner(`👑 ELECCIÓN DE VOCALES: ${winner.name}, elige ${rem} vocal${rem > 1 ? 'es' : ''} más en el teclado.`, "success");
+                document.getElementById("prompt-action-text").textContent = `Fase de Elección: Vocales (${r7VocalsPicked}/${r7VocalsNeeded})`;
+            }
+        }
+
+        function handleR7PickInput(letter) {
+            playTick();
+            guessedLetters.push(letter);
+            revealLetter(letter); 
+
+            const vowels = "AEIOU".split("");
+            const isVow = vowels.includes(letter);
+            if (isVow) {
+                r7VocalsPicked++;
+            } else {
+                r7ConsonantsPicked++;
+            }
+
+            updateR7PickInstructions();
+            buildKeyboard();
+
+            if (r7ConsonantsPicked === r7ConsonantsNeeded && r7VocalsPicked === r7VocalsNeeded) {
+                r7PickMode = false;
+                document.getElementById("keyboard").classList.add("hidden"); 
+                startR7FinalCountdown();
+            }
+        }
+
+        function startR7FinalCountdown() {
+            playSuccess();
+            const winner = players[r7WinnerIndex];
+            r7Finished = false;
+            
+            r7SecondsLimit = 12; 
+            if (winner.ayudaFinal && winner.ayudaFinal.id === "tiempo") {
+                r7SecondsLimit = 17; 
+            }
+
+            document.getElementById("special-timer-overlay").classList.remove("hidden");
+            document.getElementById("special-timer-prize").classList.add("hidden");
+            document.getElementById("special-timer-value").textContent = `${r7SecondsLimit}s`;
+            document.getElementById("prompt-action-text").textContent = "⏱️ ¡CRONÓMETRO DE LA GRAN FINAL EN MARCHA!";
+            document.getElementById("btn-solve").disabled = false; 
+            
+            setLiveBanner(`⏰ ¡TIEMPO EN MARCHA! Tienes ${r7SecondsLimit} segundos para resolver los 3 sinónimos.`, "error");
+
+            r7FinalTimer = setInterval(() => {
+                r7SecondsLimit--;
+                document.getElementById("special-timer-value").textContent = `${r7SecondsLimit}s`;
+
+                if (r7SecondsLimit <= 0) {
+                    clearInterval(r7FinalTimer);
+                    r7FinalTimer = null;
+                    r7Finished = true;
+                    forceCloseSolveModal(); // una respuesta tecleada después del pitido ya no cuenta
+                    playBuzzer();
+                    setLiveBanner("⏳ ¡Tiempo agotado en la Gran Final!", "error");
+                    document.getElementById("btn-solve").disabled = true;
+                    displayR7ConocerRespuestaAction(false);
+                }
+            }, 1000);
+        }
+
+        // Acepta los 3 sinónimos en cualquier orden; si falla y queda tiempo, puede volver a intentarlo
+        function triggerR7DirectSolveCheck(rawInput) {
+            if (r7Finished) return;
+
+            const sortWords = txt => normalizeAnswer(txt).split(" ").filter(Boolean).sort().join(" ");
+            const cleanGuess = sortWords(rawInput);
+            const cleanTarget = sortWords(currentPanel.frase.join(" "));
+
+            if (cleanGuess && cleanGuess === cleanTarget) {
+                clearInterval(r7FinalTimer);
+                r7FinalTimer = null;
+                r7Finished = true;
+                document.getElementById("btn-solve").disabled = true;
+                playSuccess();
+                setLiveBanner("🎉 ¡SOLUCIÓN CORRECTA EN LA FINAL! ¡Eres un genio!", "success");
+                displayR7ConocerRespuestaAction(true);
+            } else if (cleanGuess) {
+                playFail();
+                setLiveBanner(`❌ "${rawInput.trim().toUpperCase()}" no es correcto. ¡Sigue intentándolo, el reloj corre!`, "error");
+            }
+        }
+
+        function displayR7ConocerRespuestaAction(isWinner) {
+            const keyboardHeader = document.getElementById("keyboard-header");
+            keyboardHeader.innerHTML = `<span class="font-bold text-yellow-400">FIN DE LA PRUEBA</span>`;
+
+            const keyboardArea = document.getElementById("keyboard");
+            keyboardArea.classList.remove("hidden");
+            keyboardArea.innerHTML = `
+                <div class="col-span-9 flex justify-center py-4">
+                    <button onclick="revealR7AnswersAndChosenEnvelope(${isWinner})" class="px-14 py-5 bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-600 hover:brightness-110 text-slate-950 font-game text-lg rounded-2xl shadow-2xl animate-bounce uppercase tracking-widest border-2 border-white/40">
+                        ✨ CONOCER LA RESPUESTA Y PREMIO SECRETO
+                    </button>
+                </div>
+            `;
+        }
+
+        function revealR7AnswersAndChosenEnvelope(isWinner) {
+            playSuccess();
+            stopAllLocutions();
+            document.getElementById("keyboard").innerHTML = ""; // evita sumar el premio dos veces con doble clic
+            document.getElementById("special-timer-overlay").classList.add("hidden");
+
+            revealWholePanel();
+
+            const finalChampion = players[r7WinnerIndex];
+            let bonusText = "";
+            if (isWinner) {
+                finalChampion.totalScore += r7SelectedPrizeValue;
+                bonusText = `<p class="text-xl text-emerald-400 font-bold uppercase mt-4">¡Felicidades! Sumas el premio de la final de forma directa a tu marcador.</p>`;
+            } else {
+                bonusText = `<p class="text-xl text-red-400 font-bold uppercase mt-4">¡Una pena! No has logrado sumar este premio a tu marcador.</p>`;
+            }
+
+            const bodyHtml = `
+                <div class="text-center flex flex-col items-center">
+                    <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-amber-400 shadow-md mb-2">
+                        <img src="${finalChampion.avatar}" alt="" class="w-full h-full object-cover" />
+                    </div>
+                    <p class="text-sm text-slate-300 uppercase tracking-wider mb-2">Has jugado la prueba de los sinónimos por el sobre de la letra <strong class="text-yellow-400 font-game">${r7SelectedLetterChar}</strong></p>
+                    <div class="my-3 p-5 bg-slate-950 rounded-2xl border border-slate-800 shadow-inner w-full max-w-md">
+                        <span class="text-xs text-slate-400 block uppercase font-bold tracking-widest">Premio Oculto Revelado</span>
+                        <p class="text-2xl font-game text-yellow-400 mt-2">${r7SelectedPrizeLabel}</p>
+                    </div>
+                    ${bonusText}
+                </div>
+            `;
+
+            triggerGalaStatusModal("🎁 APERTURA DEL SOBRE DE LA FINAL", bodyHtml, "Ver Marcador Final de Gala", () => {
+                displayFinalPodiumScreen();
+            });
+        }
+
+        function displayFinalPodiumScreen() {
+            document.getElementById("game-layout").classList.add("hidden");
+            document.getElementById("game-layout").classList.remove("flex");
+
+            const bgMusic = document.getElementById("bg-music");
+            if (bgMusic) bgMusic.pause();
+
+            const finalMusic = document.getElementById("final-music");
+            if (finalMusic && !isMusicMuted) {
+                finalMusic.volume = 0.15;
+                finalMusic.play().catch(() => {});
+            }
+
+            document.getElementById("final-results-wrapper").classList.add("hidden");
+            document.getElementById("final-results-wrapper").classList.remove("flex");
+            document.getElementById("btn-ver-ranking-container").classList.remove("hidden");
+
+            const sorted = [...players].sort((a, b) => b.totalScore - a.totalScore);
+            const absoluteWinner = sorted[0];
+
+            const container = document.getElementById("final-podium-cards");
+            container.innerHTML = "";
+
+            // Podio clásico: 2º a la izquierda, 1º en el centro, 3º a la derecha
+            const podiumOrder = sorted.length === 3 ? [1, 0, 2] : sorted.map((_, i) => i);
+            podiumOrder.forEach(idx => {
+                const p = sorted[idx];
+                const isChampion = (p === absoluteWinner);
+                let cardStyle = "rounded-3xl border flex flex-col justify-between text-center relative transition-all duration-500 ";
+                
+                let avatarSize = "w-16 h-16 border-2";
+                let nameSize = "text-sm";
+                let pointsSize = "text-xl";
+
+                if (isChampion) {
+                    cardStyle += "bg-gradient-to-b from-yellow-400/40 via-amber-500/30 to-slate-950/90 border-yellow-400 shadow-[0_0_45px_rgba(251,191,36,0.65)] scale-125 z-10 p-8 border-2 col-span-1 mx-4";
+                    avatarSize = "w-28 h-28 border-4 border-yellow-400";
+                    nameSize = "text-2xl";
+                    pointsSize = "text-4xl";
+                } else {
+                    cardStyle += "bg-slate-900 border-slate-800 opacity-70 scale-90 p-4 mt-8";
+                }
+
+                container.innerHTML += `
+                    <div class="${cardStyle}">
+                        ${isChampion ? `<span class="absolute -top-6 left-1/2 transform -translate-x-1/2 text-4xl filter drop-shadow animate-bounce">👑</span>` : ''}
+                        <div>
+                            <div class="${avatarSize} rounded-full overflow-hidden mx-auto mb-2 shadow-lg bg-slate-950">
+                                <img src="${p.avatar}" alt="" class="w-full h-full object-cover" />
+                            </div>
+                            <h4 class="${nameSize} font-game uppercase text-white truncate">${escapeHtml(p.name)}</h4>
+                            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">${idx+1}º PUESTO</span>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800">
+                            <span class="text-[9px] font-bold text-slate-400 block uppercase tracking-widest mb-1">Premio Total de Gala</span>
+                            <p class="${pointsSize} font-game text-yellow-400">${p.totalScore}€</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById("final-winner-big-img").src = absoluteWinner.avatar;
+            document.getElementById("final-screen-winner-name").textContent = absoluteWinner.name.toUpperCase();
+            document.getElementById("final-screen-winner-score").textContent = `${absoluteWinner.totalScore}€`;
+
+            const finalScreen = document.getElementById("final-gameover-screen");
+            finalScreen.style.backgroundImage = `url('${FINAL_BG_URL}')`;
+            finalScreen.classList.remove("hidden");
+            finalScreen.classList.add("flex");
+        }
+
+        function revealFinalRanking() {
+            playSuccess();
+            document.getElementById("btn-ver-ranking-container").classList.add("hidden");
+            document.getElementById("final-results-wrapper").classList.remove("hidden");
+            document.getElementById("final-results-wrapper").classList.add("flex");
+        }
+
+        function scaleApp() {
+            const wrapper = document.getElementById("app-wrapper");
+            if (!wrapper) return;
+            const targetWidth = 1280;
+            const targetHeight = 720;
+            const scaleX = window.innerWidth / targetWidth;
+            const scaleY = window.innerHeight / targetHeight;
+            const scale = Math.min(scaleX, scaleY);
+            wrapper.style.transform = `scale(${scale})`;
+        }
+
+        window.addEventListener("resize", scaleApp);
+
+        const originalSubmitSolution = submitSolution;
+        submitSolution = function() {
+            if (currentRoundIndex === 6) {
+                const rawInput = document.getElementById("solve-input").value;
+                document.getElementById("solve-modal").classList.add("hidden");
+                document.getElementById("solve-modal").classList.remove("flex");
+                triggerR7DirectSolveCheck(rawInput);
+            } else {
+                originalSubmitSolution();
+            }
+        };
+
+        // TECLADO FÍSICO: letras para el panel, Enter para comprobar y Escape para cerrar el modal de resolver
+        document.addEventListener("keydown", (e) => {
+            if (isSolveModalOpen()) {
+                if (e.key === "Enter") { e.preventDefault(); submitSolution(); }
+                else if (e.key === "Escape") { e.preventDefault(); closeSolveModal(); }
+                return;
+            }
+            const tag = (e.target && e.target.tagName) || "";
+            if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (document.getElementById("game-layout").classList.contains("hidden")) return;
+            const k = (e.key || "").toUpperCase();
+            if (/^[A-ZÑ]$/.test(k)) {
+                const btn = document.getElementById(`key-${k}`);
+                if (btn && !btn.disabled && !document.getElementById("keyboard").classList.contains("hidden")) {
+                    e.preventDefault();
+                    btn.click();
+                }
+            }
+        });
+
+        window.onload = function() {
+            scaleApp(); 
+            refreshSetupAvatars();
+            document.addEventListener('click', forcePlayBackgroundMusic);
+            
+            const muteBtnGame = document.getElementById("btn-mute-toggle-game");
+            if (muteBtnGame) {
+                muteBtnGame.onclick = toggleMuteMusic;
+            }
+        };
+    </script>
+</body>
+</html>

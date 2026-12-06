@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EL 1% - El Juego Televisivo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { darkMode:'class', theme:{ extend:{
+  colors:{ studio:'#0B0F19', panel:'#151C2C', accent:'#F59E0B', neonBlue:'#00F0FF', neonPurple:'#A855F7', gold:'#FFD700' },
+  fontFamily:{ sans:['Inter','sans-serif'], display:['Orbitron','sans-serif'] } } } };
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+  body{font-family:'Inter',sans-serif;background:#07090E;color:#F3F4F6;overflow-x:hidden}
+  .font-display{font-family:'Orbitron',sans-serif}
+  .glass-card{background:rgba(21,28,44,.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1)}
+  .glow-border-blue{border:1px solid rgba(0,240,255,.5);box-shadow:0 0 20px rgba(0,240,255,.2)}
+  .glow-border-gold{border:1px solid rgba(255,215,0,.6);box-shadow:0 0 25px rgba(255,215,0,.3)}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0b0f19}::-webkit-scrollbar-thumb{background:#1f293d;border-radius:4px}
+  :focus-visible{outline:3px solid #00F0FF;outline-offset:2px}
+  .screen{display:none}.screen.on{display:flex}
+  .modal{display:none}.modal.on{display:flex}
+  .ans-ok{background:rgba(16,185,129,.25)!important;border-color:#34d399!important}
+  .ans-bad{background:rgba(239,68,68,.25)!important;border-color:#f87171!important}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-400 selection:text-black">
+<audio id="bg-music" src="https://github.com/diegomonferrer/ruleta-de-las-monfe/raw/refs/heads/main/So%20Happy%20(Full%20Track)%20(online-audio-converter.com).mp3" loop preload="none"></audio>
+
+<header class="glass-card sticky top-0 z-40 border-b border-gray-800 px-4 py-3 md:px-8">
+  <div class="max-w-7xl mx-auto flex justify-between items-center gap-2">
+    <button id="brand" class="flex items-center gap-3" title="Ir a la portada">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-500 to-amber-400 p-[2px] shadow-lg shadow-cyan-500/20"><div class="w-full h-full bg-studio rounded-full flex items-center justify-center"><span class="font-display font-black text-amber-400 text-lg">1%</span></div></div>
+      <div class="text-left"><h1 class="font-display text-xl font-extrabold tracking-wider bg-gradient-to-r from-cyan-400 via-amber-300 to-purple-400 bg-clip-text text-transparent">EL 1%</h1><p class="text-[10px] text-gray-400 uppercase tracking-widest hidden sm:block">El juego televisivo de lógica</p></div>
+    </button>
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button data-open="multiplayer" class="px-3 py-2 rounded-xl bg-purple-900/40 hover:bg-purple-800/60 text-sm font-semibold text-purple-300 border border-purple-500/40 flex items-center gap-2"><i class="fas fa-users text-amber-400"></i><span class="hidden sm:inline">Multijugador</span></button>
+      <button id="muteBtn" class="p-2.5 rounded-xl bg-panel hover:bg-gray-800 border border-gray-700/50" title="Sonido"><i class="fas fa-volume-up text-cyan-400" id="muteIcon"></i></button>
+      <button data-open="rules" class="px-3 py-2 rounded-xl bg-panel hover:bg-gray-800 text-sm text-gray-200 border border-gray-700/50 flex items-center gap-2"><i class="fas fa-circle-info text-amber-400"></i><span class="hidden sm:inline">Reglas</span></button>
+      <button data-open="stats" class="px-3 py-2 rounded-xl bg-panel hover:bg-gray-800 text-sm text-gray-200 border border-gray-700/50 flex items-center gap-2"><i class="fas fa-trophy text-yellow-400"></i><span class="hidden sm:inline">Récords</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+
+  <!-- ACCESO -->
+  <section id="screen-auth" class="screen flex-col items-center justify-center my-auto py-8 text-center">
+    <div class="glass-card max-w-md w-full p-8 rounded-3xl space-y-6 glow-border-blue">
+      <div class="w-16 h-16 rounded-full bg-cyan-500/20 border border-cyan-400 flex items-center justify-center mx-auto text-cyan-400 text-2xl"><i class="fas fa-lock"></i></div>
+      <div><h2 class="font-display text-2xl font-black text-white tracking-wide uppercase">Acceso privado</h2><p class="text-xs text-gray-400 mt-1">Introduce la contraseña para entrar en el plató de El 1%</p></div>
+      <form id="authForm" class="space-y-4">
+        <input id="auth-password" type="password" autocomplete="off" placeholder="Contraseña" class="w-full p-4 rounded-2xl bg-studio border border-gray-700 text-white text-center font-bold text-lg focus:border-cyan-400 focus:outline-none tracking-widest">
+        <p id="auth-error" class="text-xs text-red-400 hidden font-semibold">Contraseña incorrecta. Inténtalo de nuevo.</p>
+        <button class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-cyan-500 to-blue-600 text-black font-display font-black tracking-wider">ENTRAR</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- PORTADA -->
+  <section id="screen-cover" class="screen flex-col items-center justify-center my-auto py-4 text-center">
+    <div class="max-w-4xl w-full mx-auto space-y-6 flex flex-col items-center">
+      <button data-go="welcome" class="relative w-full rounded-3xl overflow-hidden shadow-2xl border-2 border-cyan-500/40 group">
+        <img src="https://lh3.googleusercontent.com/d/1GRzwm5YEzIT3nv-cQY80q0vrTyDSopEq" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=80';" alt="Portada EL 1%" class="w-full h-auto max-h-[60vh] object-cover mx-auto rounded-3xl transition group-hover:scale-[1.01] duration-300">
+      </button>
+      <button data-go="welcome" class="px-10 py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black font-display font-black text-lg sm:text-xl tracking-wider shadow-2xl shadow-amber-500/30 hover:scale-105 active:scale-95 transition flex items-center gap-3 border-2 border-amber-300"><i class="fas fa-play"></i> ENTRAR AL PLATÓ</button>
+    </div>
+  </section>
+
+  <!-- BIENVENIDA -->
+  <section id="screen-welcome" class="screen flex-col my-auto text-center py-8">
+    <div class="max-w-3xl mx-auto space-y-6">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 text-xs font-semibold uppercase tracking-widest"><span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>Plató en vivo · Temporada oficial</div>
+      <h2 class="font-display text-4xl sm:text-6xl font-black text-white tracking-tight uppercase leading-none">¿Perteneces al <br class="hidden sm:inline"><span class="bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 bg-clip-text text-transparent">1% de la población?</span></h2>
+      <p class="text-gray-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">100 concursantes entran al plató. Empezamos con la pregunta que acierta el <strong class="text-cyan-300">90%</strong> y cada pregunta es más difícil que la anterior. Solo los mejores llegan a la pregunta final del <strong class="text-amber-400">1%</strong> y se llevan el bote de <strong class="text-emerald-400">100.000 €</strong>.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left my-8">
+        <div class="glass-card p-4 rounded-2xl border-l-4 border-l-cyan-400"><h3 class="font-semibold text-white mb-1">🧠 Sin memoria</h3><p class="text-xs text-gray-400">No hace falta cultura general: lógica, observación y deducción.</p></div>
+        <div class="glass-card p-4 rounded-2xl border-l-4 border-l-amber-400"><h3 class="font-semibold text-white mb-1">🎟️ Comodín de 1.000 €</h3><p class="text-xs text-gray-400">Una vez por partida, entre el 80% y el 10%, puedes saltarte una pregunta.</p></div>
+        <div class="glass-card p-4 rounded-2xl border-l-4 border-l-purple-400"><h3 class="font-semibold text-white mb-1">🎲 Siempre distintas</h3><p class="text-xs text-gray-400">Cada partida genera preguntas nuevas, ordenadas de más fácil a más difícil.</p></div>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center items-center pt-2">
+        <button data-go="instructions" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black font-display font-black text-lg tracking-wider shadow-xl shadow-amber-500/20 hover:-translate-y-1 transition flex items-center justify-center gap-3"><i class="fas fa-play"></i> JUGAR SOLO</button>
+        <button data-open="multiplayer" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-display font-black text-lg tracking-wider shadow-xl shadow-purple-900/30 hover:-translate-y-1 transition flex items-center justify-center gap-3"><i class="fas fa-users"></i> CON MÁS JUGADORES</button>
+        <button data-open="share" class="w-full sm:w-auto px-6 py-4 rounded-2xl glass-card hover:bg-gray-800 text-gray-300 text-sm flex items-center justify-center gap-2 border border-gray-700"><i class="fas fa-qrcode text-cyan-400"></i> QR para el móvil</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGISTRO DE CONCURSANTE -->
+  <section id="screen-instructions" class="screen flex-col max-w-5xl w-full mx-auto my-auto py-2">
+    <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-5 border border-gray-700">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-800 pb-3">
+        <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400"><i class="fas fa-user-gear text-xl"></i></div><div><h2 class="font-display text-xl sm:text-2xl font-black text-white">Registro de concursante</h2><p class="text-xs text-gray-400">Elige tu nombre y tu avatar antes de competir</p></div></div>
+        <button id="speechBtn" class="px-4 py-2 rounded-xl bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-500/50 text-cyan-300 text-xs font-bold flex items-center gap-2"><i class="fas fa-bullhorn text-amber-400"></i><span id="speechBtnText">Escuchar al presentador</span></button>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-studio/90 p-5 rounded-2xl border border-gray-800 space-y-4" id="profileBox"></div>
+        <div class="lg:col-span-7 flex flex-col justify-between space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px] text-gray-300">
+            <div class="bg-studio/80 p-3.5 rounded-xl border border-gray-800"><b class="text-cyan-400 block mb-1"><i class="fas fa-stairs"></i> 1. Once preguntas</b>De la pregunta del 90% a la del 1%. Cada una es más difícil que la anterior.</div>
+            <div class="bg-studio/80 p-3.5 rounded-xl border border-gray-800"><b class="text-amber-400 block mb-1"><i class="fas fa-clock"></i> 2. 40 segundos</b>Si fallas o se acaba el tiempo, quedas eliminado.</div>
+            <div class="bg-studio/80 p-3.5 rounded-xl border border-gray-800"><b class="text-purple-400 block mb-1"><i class="fas fa-ticket"></i> 3. Comodín de 1.000 €</b>Una sola vez, entre el 80% y el 10%: te saltas la pregunta.</div>
+            <div class="bg-studio/80 p-3.5 rounded-xl border border-gray-800"><b class="text-emerald-400 block mb-1"><i class="fas fa-lightbulb"></i> 4. Solución explicada</b>Tras cada pregunta verás la solución paso a paso.</div>
+          </div>
+          <div class="p-3 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-xs text-cyan-200 flex items-center gap-3"><i class="fas fa-lightbulb text-amber-400 text-lg"></i><span><strong>Consejo:</strong> lee la pregunta entera. En las más difíciles, la primera respuesta que se te ocurre suele ser la trampa.</span></div>
+          <div class="flex gap-3 pt-1"><button data-go="welcome" class="w-1/3 py-3 rounded-xl glass-card hover:bg-gray-800 text-gray-300 text-xs">Volver</button><button id="btnStart" class="w-2/3 py-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black font-display font-black text-sm tracking-wider flex items-center justify-center gap-2"><i class="fas fa-gamepad"></i> ¡EMPEZAR EL DESAFÍO!</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANUNCIO DE NIVEL -->
+  <section id="screen-level-announce" class="screen flex-col max-w-3xl w-full mx-auto my-auto py-6">
+    <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6 glow-border-blue text-center">
+      <div class="inline-flex mx-auto items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-950 border border-cyan-400/40 text-cyan-300 text-xs font-bold uppercase tracking-widest"><i class="fas fa-tv text-amber-400"></i> <span id="announce-mode">Plató televisivo</span></div>
+      <div class="flex items-center justify-center gap-3"><img id="announce-avatar" alt="" class="w-12 h-12 rounded-full object-cover border-2 border-amber-400"><span id="announce-name" class="font-display font-bold text-lg text-amber-300"></span></div>
+      <div class="space-y-2"><span class="text-xs font-extrabold uppercase tracking-widest text-gray-400">Siguiente desafío · <span id="announce-step"></span></span><h2 id="announce-title" class="font-display text-4xl sm:text-6xl font-black bg-gradient-to-r from-cyan-400 via-amber-300 to-yellow-400 bg-clip-text text-transparent"></h2><p id="announce-sub" class="text-sm text-gray-300 max-w-lg mx-auto"></p></div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-studio/90 p-4 rounded-2xl border border-gray-800">
+        <div><span class="text-[10px] text-gray-400 uppercase block" id="announce-alive-label">Concursantes vivos</span><span id="announce-alive" class="text-cyan-400 font-display font-bold text-xl"></span></div>
+        <div><span class="text-[10px] text-gray-400 uppercase block">Bote</span><span class="text-amber-400 font-display font-bold text-xl">100.000 €</span></div>
+        <div><span class="text-[10px] text-gray-400 uppercase block">Tu banco</span><span id="announce-bank" class="text-emerald-400 font-display font-bold text-xl"></span></div>
+        <div><span class="text-[10px] text-gray-400 uppercase block">Comodín</span><span id="announce-pass" class="text-purple-400 font-display font-bold text-xs"></span></div>
+      </div>
+      <div class="bg-amber-500/10 border border-amber-500/30 p-4 rounded-2xl text-xs text-amber-200 text-left flex items-start gap-3"><i class="fas fa-stopwatch text-amber-400 text-xl"></i><div><strong class="block text-amber-300 mb-0.5">Tienes 40 segundos para responder.</strong>Tu tiempo empieza al pulsar el botón.</div></div>
+      <button id="btnShowQuestion" class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-cyan-500 to-blue-600 text-black font-display font-black text-lg tracking-wider shadow-xl shadow-cyan-500/20 flex items-center justify-center gap-3"><i class="fas fa-play"></i> ¡VER PREGUNTA!</button>
+    </div>
+  </section>
+
+  <!-- JUEGO -->
+  <section id="screen-game" class="screen flex-col lg:flex-row gap-6 items-start w-full">
+    <aside class="w-full lg:w-72 shrink-0 glass-card rounded-2xl p-4 space-y-4 border border-gray-800 order-2 lg:order-1">
+      <div class="flex items-center gap-3 pb-3 border-b border-gray-800"><img id="game-avatar" alt="" class="w-10 h-10 rounded-full object-cover border-2 border-amber-400"><div class="overflow-hidden"><span id="game-name" class="font-bold text-sm text-white block truncate"></span><span id="game-mode" class="text-[10px] text-cyan-400 uppercase tracking-wider block"></span></div></div>
+      <div id="ladder" class="space-y-1.5"></div>
+      <div class="pt-3 border-t border-gray-800 space-y-2">
+        <div class="flex justify-between items-center text-xs"><span class="text-gray-400">Tu banco:</span><span id="game-bank" class="font-bold text-emerald-400 text-sm"></span></div>
+        <button id="pass-button" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center justify-center gap-2"><i class="fas fa-ticket text-amber-300"></i><span id="pass-btn-text">USAR COMODÍN (1.000 €)</span></button>
+        <div id="mp-mini" class="hidden text-xs text-gray-300 bg-studio/80 rounded-xl p-2 border border-purple-500/30"></div>
+      </div>
+    </aside>
+    <div class="flex-1 w-full space-y-4 order-1 lg:order-2">
+      <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-4 glow-border-blue">
+        <div class="flex items-center gap-3"><div id="tier-badge" class="w-14 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center font-display font-extrabold text-white text-lg"></div><div><span class="text-xs text-cyan-400 font-semibold uppercase">Pregunta <span id="q-step"></span> de 11</span><h3 id="tier-title" class="text-lg font-bold text-white"></h3></div></div>
+        <div class="flex items-center gap-3"><div class="text-right"><span class="text-[10px] text-gray-400 uppercase block">Tiempo</span><span id="timer-text" class="font-display font-black text-2xl text-cyan-400">40s</span></div>
+          <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="4" class="text-gray-800" fill="transparent"/><circle id="timer-circle" cx="24" cy="24" r="20" stroke="currentColor" stroke-width="4" class="text-cyan-400" fill="transparent" stroke-dasharray="125.6" stroke-dashoffset="0"/></svg></div>
+      </div>
+      <div class="glass-card rounded-2xl p-5 sm:p-8 space-y-6">
+        <div id="q-visual" class="w-full bg-studio/80 rounded-xl p-4 sm:p-6 border border-gray-800 flex items-center justify-center min-h-[160px]"></div>
+        <p id="q-text" class="text-lg sm:text-xl font-medium text-gray-100 leading-relaxed"></p>
+        <div id="q-answers" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESUMEN DE NIVEL -->
+  <section id="screen-level-summary" class="screen flex-col max-w-3xl w-full mx-auto my-auto py-6">
+    <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6 glow-border-gold text-center">
+      <div class="inline-flex mx-auto items-center gap-2 px-4 py-1.5 rounded-full bg-amber-950/60 border border-amber-400/50 text-amber-300 text-xs font-bold uppercase tracking-widest"><i class="fas fa-lightbulb"></i> Solución e informe</div>
+      <div class="space-y-2"><span id="sum-tier" class="text-xs font-black uppercase tracking-widest text-cyan-400"></span><h2 id="sum-status" class="font-display text-3xl sm:text-4xl font-black"></h2></div>
+      <div class="bg-studio/90 p-5 rounded-2xl border border-cyan-500/30 text-left space-y-2"><div class="text-cyan-400 font-bold text-sm"><i class="fas fa-circle-check text-emerald-400"></i> Respuesta correcta: <span id="sum-answer" class="text-white"></span></div><p id="sum-expl" class="text-gray-200 text-sm leading-relaxed"></p></div>
+      <div class="bg-panel/90 p-5 rounded-2xl border border-gray-800 text-left space-y-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex justify-between border-b border-gray-800 pb-2"><span><i class="fas fa-chart-line mr-2"></i>Informe del plató</span><span id="sum-label" class="text-[10px] text-gray-400 font-normal"></span></h3>
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-studio p-3 rounded-xl border border-emerald-500/30"><span class="text-[10px] text-gray-400 block uppercase font-bold">Siguen</span><span id="sum-ok" class="font-display font-black text-2xl text-emerald-400"></span></div>
+          <div class="bg-studio p-3 rounded-xl border border-red-500/30"><span class="text-[10px] text-gray-400 block uppercase font-bold">Eliminados</span><span id="sum-out" class="font-display font-black text-2xl text-red-400"></span></div>
+          <div class="bg-studio p-3 rounded-xl border border-purple-500/30"><span id="sum-third-label" class="text-[10px] text-gray-400 block uppercase font-bold">Comodín</span><span id="sum-third" class="font-display font-black text-2xl text-purple-400"></span></div>
+        </div>
+        <p id="sum-msg" class="text-xs text-gray-300 italic text-center"></p>
+      </div>
+      <button id="btnNext" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black font-display font-black tracking-wider flex items-center justify-center gap-2"></button>
+    </div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="screen-result" class="screen flex-col max-w-2xl w-full mx-auto my-auto text-center py-6">
+    <div class="glass-card rounded-3xl p-6 sm:p-8 border border-gray-700 space-y-6">
+      <div id="res-icon" class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl"></div>
+      <div class="space-y-2"><span id="res-sub" class="text-xs font-bold uppercase tracking-widest text-gray-400"></span><h2 id="res-title" class="font-display text-3xl sm:text-4xl font-black text-white"></h2><p id="res-desc" class="text-gray-300 text-sm sm:text-base max-w-md mx-auto"></p></div>
+      <div class="grid grid-cols-2 gap-4 bg-studio/70 p-4 rounded-2xl border border-gray-800"><div><span class="text-xs text-gray-400 block">Nivel alcanzado</span><span id="res-level" class="font-display font-bold text-cyan-400 text-xl"></span></div><div><span class="text-xs text-gray-400 block">Premio</span><span id="res-prize" class="font-display font-bold text-amber-400 text-xl"></span></div></div>
+      <div id="res-expl" class="hidden text-left bg-cyan-950/40 p-4 rounded-xl border border-cyan-500/30 text-sm space-y-1"><span class="font-bold text-cyan-300 block">Respuesta correcta: <span id="res-answer" class="text-white"></span></span><p id="res-expl-text" class="text-gray-300 leading-relaxed"></p></div>
+      <div id="mp-board" class="hidden text-left bg-studio/90 p-4 rounded-2xl border border-purple-500/40 space-y-3"><h4 class="font-display font-bold text-sm text-purple-300 flex justify-between"><span><i class="fas fa-list-ol mr-2"></i>Clasificación de la sala</span><span id="mp-board-code" class="text-xs px-2 py-0.5 rounded bg-purple-950 border border-purple-500/50 text-purple-200"></span></h4><div id="mp-board-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div></div>
+      <div id="res-buttons" class="flex flex-col sm:flex-row gap-3 justify-center pt-2"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="glass-card border-t border-gray-800/80 py-4 px-6 text-xs text-gray-400"><div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2"><p>Inspirado en el formato televisivo «El 1%» (The 1% Club).</p><p>Desarrollado por <a class="text-cyan-300 hover:underline" href="https://diegomonferrer.uji.es" target="_blank" rel="noopener">Diego Monferrer Tirado</a></p></div></footer>
+
+<!-- MODALES -->
+<div id="modal-rules" class="modal fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4">
+  <div class="glass-card rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-5 border border-gray-700 max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center pb-3 border-b border-gray-800"><h3 class="font-display font-bold text-xl text-white"><i class="fas fa-scroll text-amber-400"></i> Reglas del juego</h3><button data-close class="text-gray-400 hover:text-white p-2 text-lg" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div>
+    <ol class="space-y-3 text-sm text-gray-300 leading-relaxed list-decimal pl-5">
+      <li><b class="text-white">Once preguntas de lógica</b>, de la del 90% (la acierta casi todo el mundo) a la del 1% (casi nadie). Cada partida tiene preguntas nuevas, generadas al azar y ordenadas por dificultad.</li>
+      <li><b class="text-white">40 segundos por pregunta.</b> Si fallas o se acaba el tiempo, quedas eliminado.</li>
+      <li><b class="text-white">Comodín de 1.000 €:</b> empiezas con 1.000 € en el banco. Una sola vez, entre la pregunta del 80% y la del 10%, puedes gastarlos para saltarte una pregunta.</li>
+      <li><b class="text-white">Premio:</b> si superas la pregunta del 1%, ganas el bote de 100.000 €.</li>
+      <li><b class="text-white">Multijugador:</b> un jugador crea una sala y comparte el código de 6 letras. Todos reciben las mismas preguntas y cada uno juega con su propio reloj. Al final, se ve la clasificación.</li>
+    </ol>
+    <button data-close class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm">Entendido, ¡a jugar!</button>
+  </div>
+</div>
+
+<div id="modal-stats" class="modal fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4">
+  <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 border border-gray-700 text-center">
+    <div class="flex justify-between items-center pb-3 border-b border-gray-800"><h3 class="font-display font-bold text-lg text-white"><i class="fas fa-trophy text-yellow-400"></i> Tus récords</h3><button data-close class="text-gray-400 hover:text-white p-2 text-lg" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="bg-studio/80 p-4 rounded-2xl border border-gray-800"><span class="text-xs text-gray-400 block">Partidas</span><span id="stat-played" class="font-display font-bold text-cyan-400 text-2xl"></span></div>
+      <div class="bg-studio/80 p-4 rounded-2xl border border-gray-800"><span class="text-xs text-gray-400 block">Victorias (1%)</span><span id="stat-wins" class="font-display font-bold text-emerald-400 text-2xl"></span></div>
+      <div class="bg-studio/80 p-4 rounded-2xl border border-gray-800"><span class="text-xs text-gray-400 block">Mejor nivel</span><span id="stat-best" class="font-display font-bold text-amber-400 text-2xl"></span></div>
+      <div class="bg-studio/80 p-4 rounded-2xl border border-gray-800"><span class="text-xs text-gray-400 block">Ganancias</span><span id="stat-earned" class="font-display font-bold text-purple-400 text-2xl"></span></div>
+    </div>
+    <p class="text-[11px] text-gray-500">Los récords se guardan en este dispositivo.</p>
+    <div class="flex gap-2"><button id="btnResetStats" class="flex-1 py-3 rounded-xl bg-panel border border-gray-700 text-gray-300 text-xs">Borrar récords</button><button data-close class="flex-1 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs">Cerrar</button></div>
+  </div>
+</div>
+
+<div id="modal-share" class="modal fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4">
+  <div class="glass-card rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 border border-gray-700 text-center">
+    <div class="flex justify-between items-center pb-3 border-b border-gray-800"><h3 class="font-display font-bold text-lg text-white"><i class="fas fa-qrcode text-cyan-400"></i> Juega en tu móvil</h3><button data-close class="text-gray-400 hover:text-white p-2 text-lg" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div>
+    <p class="text-xs text-gray-300">Escanea el código con la cámara del móvil:</p>
+    <div class="bg-white p-4 rounded-2xl inline-block mx-auto"><img id="qr-img" alt="Código QR del juego" class="w-48 h-48 mx-auto"></div>
+    <button id="btnCopyLink" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs flex items-center justify-center gap-2"><i class="fas fa-copy"></i><span id="copy-text">Copiar el enlace del juego</span></button>
+  </div>
+</div>
+
+<div id="modal-multiplayer" class="modal fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4">
+  <div class="glass-card rounded-3xl max-w-4xl w-full p-6 space-y-5 border border-purple-500/50 max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-center pb-3 border-b border-gray-800"><h3 class="font-display font-bold text-lg sm:text-xl text-white"><i class="fas fa-users text-amber-400"></i> Salas multijugador</h3><button data-close class="text-gray-400 hover:text-white p-2 text-lg" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div>
+    <div id="mp-offline" class="hidden p-3 rounded-xl bg-red-950/50 border border-red-500/40 text-xs text-red-200"></div>
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+      <div class="md:col-span-5 bg-studio/90 p-4 rounded-2xl border border-gray-800 space-y-3" id="mpProfileBox"></div>
+      <div class="md:col-span-7 space-y-4">
+        <div id="mp-forms" class="space-y-4">
+          <div class="grid grid-cols-2 gap-2 p-1 bg-studio rounded-xl border border-gray-800"><button id="tab-create" class="py-2 rounded-lg font-bold text-xs">Crear sala</button><button id="tab-join" class="py-2 rounded-lg font-bold text-xs">Unirme a una sala</button></div>
+          <div id="mp-create" class="space-y-3"><p class="text-xs text-gray-300 leading-relaxed">Crea una sala y comparte el código. Todos tendréis las mismas preguntas y cada uno jugará con su propio reloj de 40 segundos.</p><button id="btnCreateRoom" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs tracking-wider flex items-center justify-center gap-2"><i class="fas fa-plus-circle"></i> CREAR SALA Y OBTENER CÓDIGO</button></div>
+          <div id="mp-join" class="space-y-3 hidden"><label class="block text-[11px] font-bold text-gray-400 uppercase">Código de la sala<input id="mp-join-code" maxlength="6" autocomplete="off" placeholder="Ej.: K7P2QX" class="mt-1 w-full p-3 rounded-xl bg-studio border border-gray-700 text-white text-center font-mono font-bold text-lg uppercase tracking-widest focus:border-cyan-400 focus:outline-none"></label><button id="btnJoinRoom" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-black font-bold text-xs tracking-wider flex items-center justify-center gap-2"><i class="fas fa-right-to-bracket"></i> UNIRME A LA SALA</button></div>
+        </div>
+        <div id="mp-lobby" class="hidden space-y-4">
+          <div class="bg-purple-950/40 p-3.5 rounded-2xl border border-purple-500/30 text-center"><span class="text-[10px] text-gray-400 uppercase font-bold tracking-widest block">Código de la sala</span><div id="mp-code" class="font-display font-black text-3xl text-amber-400 tracking-widest"></div><p class="text-[10px] text-purple-200">Los demás pueden escanear el QR con el móvil o pulsar «Unirme a una sala» y escribir el código.</p>
+            <div class="mt-3 flex flex-col sm:flex-row items-center justify-center gap-3"><div class="bg-white p-2 rounded-xl"><img id="mp-qr" alt="QR para entrar en la sala" class="w-36 h-36"></div><button id="btnCopyRoom" class="px-3 py-2 rounded-lg bg-panel border border-gray-700 text-xs text-cyan-300 font-bold"><i class="fas fa-copy"></i> Copiar enlace de la sala</button></div></div>
+          <div><div class="text-xs font-bold text-white uppercase flex justify-between mb-2"><span>Jugadores en el plató</span><span id="mp-count" class="text-cyan-400 font-normal"></span></div><div id="mp-players" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div></div>
+          <div class="flex gap-2"><button id="btnLeaveRoom" class="w-1/3 py-3 rounded-xl bg-panel border border-gray-700 text-gray-300 text-xs font-bold">Salir de la sala</button><button id="btnStartMP" class="w-2/3 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black font-display font-black text-xs tracking-wider flex items-center justify-center gap-2 disabled:opacity-50"><i class="fas fa-play"></i> INICIAR PARTIDA</button></div>
+          <p id="mp-wait" class="hidden text-xs text-center text-gray-300"><i class="fas fa-hourglass-half text-amber-400"></i> Esperando a que el anfitrión inicie la partida…</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-exit" class="modal fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4">
+  <div class="glass-card rounded-3xl max-w-sm w-full p-6 space-y-4 border border-gray-700 text-center"><h3 class="font-display font-bold text-lg text-white">¿Abandonar la partida?</h3><p class="text-sm text-gray-300">Si sales ahora, la partida contará como eliminada.</p><div class="flex gap-2"><button data-close class="flex-1 py-3 rounded-xl bg-panel border border-gray-700 text-gray-200 text-sm font-bold">Seguir jugando</button><button id="btnConfirmExit" class="flex-1 py-3 rounded-xl bg-red-600 text-white text-sm font-bold">Salir</button></div></div>
+</div>
+
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] hidden bg-slate-900 border border-cyan-500/40 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium text-center max-w-[90vw]"></div>
+
+<script>
+/* ==========================================================
+   MOTOR DE PREGUNTAS DE «EL 1%»
+   11 niveles (90% → 1%), 3 tipos de pregunta por nivel y
+   datos aleatorios en cada partida: las preguntas no se repiten.
+   Todas las respuestas se calculan por código (no hay errores).
+   ========================================================== */
+const PREG = (() => {
+  function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  const int=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+  const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
+  const shuffle=(r,arr)=>{ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const N=n=>Number(n).toLocaleString('es-ES');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  const DIAS=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+  const INI_DIAS=['L','M','X','J','V','S','D'];
+  const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const hhmm=min=>{ min=((min%1440)+1440)%1440; return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0'); };
+
+  /* opciones: la correcta + 3 distractores distintos, mezcladas */
+  function opts(r, correct, wrongs, f=String){
+    const seen=new Set([f(correct)]), w=[];
+    for(const x of wrongs){ if(x==null) continue; if(typeof x==='number' && (!isFinite(x) || x<0)) continue; const k=f(x); if(seen.has(k)) continue; seen.add(k); w.push(x); if(w.length===3) break; }
+    for(let k=1; w.length<3 && typeof correct==='number'; k++){ for(const x of [correct+k, correct-k]){ if(w.length<3 && x>=0 && !seen.has(f(x))){ seen.add(f(x)); w.push(x); } } }
+    const all=shuffle(r,[correct,...w]);
+    return { options: all.map(f), correct: all.indexOf(correct) };
+  }
+  /* piezas visuales */
+  const tiles=(arr,last='?')=>`<div class="flex flex-wrap justify-center gap-2 sm:gap-3 font-display font-black text-xl sm:text-2xl">${arr.map(x=>`<span class="min-w-[3rem] text-center px-3 py-2.5 bg-panel rounded-xl border border-gray-700 text-cyan-300">${esc(x)}</span>`).join('')}${last!==null?`<span class="min-w-[3rem] text-center px-3 py-2.5 rounded-xl border border-amber-400 bg-amber-500/20 text-amber-300">${last}</span>`:''}</div>`;
+  const icono=(e,txt='')=>`<div class="text-center space-y-2"><div class="text-5xl sm:text-6xl">${e}</div>${txt?`<div class="text-sm sm:text-base text-gray-300 font-semibold">${txt}</div>`:''}</div>`;
+  const lines=arr=>`<div class="space-y-2 text-center font-display font-bold text-lg sm:text-2xl text-cyan-300">${arr.map(l=>`<div>${l}</div>`).join('')}</div>`;
+
+  /* ====================== GENERADORES ====================== */
+  const G = [
+  /* ---------- NIVEL 0 · 90% ---------- */
+  [
+   function serieSuma(r){ const s=int(r,1,12), d=pick(r,[2,3,4,5,10]); const seq=[0,1,2,3,4].map(i=>s+i*d); const ans=s+5*d;
+     return { text:'¿Qué número continúa la serie?', visual:tiles(seq.map(N)), ...opts(r,ans,[ans+d,ans+1,ans-1,ans+2],N), explanation:`Cada número suma ${d} al anterior: ${N(seq[4])} + ${d} = ${N(ans)}.` }; },
+   function iniciales(r){ const dias=r()<.5; const names=dias?DIAS:MESES; const inis=dias?INI_DIAS:MESES.map(m=>m[0].toUpperCase()); const st=int(r,0,names.length-1);
+     const shown=[0,1,2,3,4].map(i=>inis[(st+i)%names.length]); const k=(st+5)%names.length; const ans=inis[k];
+     const pool=shuffle(r,[...new Set(dias?INI_DIAS:['E','F','M','A','J','S','O','N','D'])].filter(x=>x!==ans));
+     return { text:'¿Qué letra continúa la secuencia?', visual:tiles(shown), ...opts(r,ans,pool), explanation:`Son las iniciales de ${dias?'los días de la semana':'los meses del año'}: ${[0,1,2,3,4].map(i=>names[(st+i)%names.length]).join(', ')}… y después viene ${names[k]} (${ans}).${dias?' El miércoles se escribe con X para no confundirlo con el martes.':''}` }; },
+   function contar(r){ const sets=[['🍎','🍐','🍊'],['🐶','🐱','🐭'],['⭐','🌙','☀️'],['🚗','🚌','🚲'],['⚽','🏀','🎾'],['🌸','🌻','🌷']]; const kinds=pick(r,sets); let grid, c;
+     do{ const n=int(r,14,18); grid=Array.from({length:n},()=>pick(r,kinds)); c=grid.filter(x=>x===kinds[0]).length; }while(c<4||c>9);
+     return { text:`¿Cuántos ${kinds[0]} hay en el recuadro?`, visual:`<div class="grid grid-cols-6 gap-2 sm:gap-3 text-3xl sm:text-4xl">${grid.map(x=>`<span>${x}</span>`).join('')}</div>`, ...opts(r,c,[c+1,c-1,c+2,c-2],N), explanation:`Contando uno a uno aparecen ${c} ${kinds[0]} entre los ${grid.length} dibujos.` }; }
+  ],
+  /* ---------- NIVEL 1 · 80% ---------- */
+  [
+   function ecuacionesFiguras(r){ const [X,Y,Z]=shuffle(r,['🟩','🔵','🔺','⭐','🍋','💎']); const a=int(r,2,9); let b,c; do{ b=int(r,2,9); c=int(r,2,9);}while(b===a||c===a||c===b);
+     return { text:`Cada figura vale un número. ¿Cuánto vale ${Z}?`, visual:lines([`${X} + ${X} = ${2*a}`,`${X} + ${Y} = ${a+b}`,`${Y} + ${Z} = ${b+c}`,`${Z} = <span class="text-amber-300">?</span>`]), ...opts(r,c,[b,b+c,c+1,c-1,a],N), explanation:`${X} vale ${a} (porque ${a} + ${a} = ${2*a}). Entonces ${Y} vale ${b} (${a} + ${b} = ${a+b}) y ${Z} vale ${c} (${b} + ${c} = ${b+c}).` }; },
+   function serieMultiplica(r){ const q=pick(r,[2,2,3,4]); const s=q===2?int(r,1,12):q===3?int(r,1,5):int(r,1,3); const seq=[0,1,2,3,4].map(i=>s*q**i); const ans=s*q**5;
+     return { text:'¿Qué número continúa la serie?', visual:tiles(seq.map(N)), ...opts(r,ans,[seq[4]+(seq[4]-seq[3]),ans+q,ans-s,seq[4]*2+s],N), explanation:`Cada número se multiplica por ${q}: ${N(seq[4])} × ${q} = ${N(ans)}.` }; },
+   function intrusoPalabras(r){ const G=[
+      [['perro','gato','caballo'],'rosa','animales','una flor'],[['rojo','azul','verde'],'mesa','colores','un mueble'],[['manzana','pera','plátano'],'zanahoria','frutas','una hortaliza'],
+      [['guitarra','violín','arpa'],'trompeta','instrumentos de cuerda','un instrumento de viento'],[['Madrid','Lisboa','Roma'],'Barcelona','capitales de país','no es una capital de país'],
+      [['enero','marzo','julio'],'lunes','meses','un día de la semana'],[['triángulo','cuadrado','círculo'],'cubo','figuras planas','un cuerpo con volumen'],[['tenedor','cuchara','cuchillo'],'sartén','cubiertos','un utensilio de cocina'],
+      [['águila','gorrión','paloma'],'murciélago','aves','un mamífero que vuela'],[['ballena','delfín','foca'],'tiburón','mamíferos marinos','un pez'],[['Marte','Venus','Júpiter'],'Luna','planetas','un satélite'],
+      [['tulipán','margarita','girasol'],'pino','flores','un árbol'],[['siete','doce','cuarenta'],'tercero','números cardinales','un número ordinal'],[['correr','saltar','nadar'],'rápido','verbos','un adjetivo'],
+      [['euro','dólar','yen'],'Visa','monedas','una marca de tarjeta'],[['Duero','Ebro','Tajo'],'Teide','ríos','un volcán'],[['tomate','pimiento','berenjena'],'lenteja','hortalizas','una legumbre']];
+     const [grupo,intruso,cat,porque]=pick(r,G); const items=shuffle(r,[...grupo,intruso]); const ci=items.indexOf(intruso);
+     return { text:'¿Qué palabra NO pertenece al grupo?', visual:icono('🧩','Busca la que no encaja con las demás'), options:items.map(cap), correct:ci, explanation:`${cap(grupo.join(', '))} son ${cat}; ${intruso} es ${porque}.` }; }
+  ],
+  /* ---------- NIVEL 2 · 70% ---------- */
+  [
+   function horas(r){ const start=int(r,0,8)*60+pick(r,[0,15,30,45]); const step=pick(r,[75,105,135,160,200,110]); const seq=[0,1,2,3].map(i=>start+i*step); const ans=start+4*step;
+     return { text:'¿Qué hora completa la secuencia?', visual:tiles(seq.map(hhmm),'??:??'), ...opts(r,ans,[ans+15,ans-15,ans+60,ans-60,ans+30],hhmm), explanation:`Cada vez se suman ${Math.floor(step/60)} h y ${step%60} min: ${hhmm(seq[3])} + ${Math.floor(step/60)} h ${step%60} min = ${hhmm(ans)}.` }; },
+   function contarLetras(r){ const F=['CADA MAÑANA EL SOL BRILLA SOBRE LA PLAYA','LA ABUELA PREPARA UNA PAELLA ENORME LOS DOMINGOS','TRES TRISTES TIGRES TRAGABAN TRIGO EN UN TRIGAL','EL PERRO DE SAN ROQUE NO TIENE RABO','MI MAMA ME MIMA MUCHO Y YO MIMO A MI MAMA','PABLO PINTA PAISAJES PRECIOSOS CON PINCELES','EN LA ESCUELA ESTUDIAMOS CIENCIAS Y LENGUA','LAS OLAS DEL MAR SALPICAN A LOS NIÑOS EN LA ORILLA','EL CONEJO COME ZANAHORIAS EN EL JARDIN','SIETE SERPIENTES SILBABAN SIN SENTIDO','NOA Y MIA JUEGAN CON SUS AMIGAS EN EL PARQUE','UN BARCO DE VELA NAVEGA HACIA LA ISLA DORADA'];
+     const frase=pick(r,F); const cnt=l=>[...frase].filter(c=>c===l).length; const cand=[...new Set(frase.replace(/[^A-Z]/g,''))].filter(l=>cnt(l)>=4&&cnt(l)<=10); const L=pick(r,cand); const ans=cnt(L);
+     return { text:`¿Cuántas veces aparece la letra «${L}» en esta frase?`, visual:`<div class="p-4 bg-studio rounded-xl border border-gray-700 text-base sm:text-xl font-bold tracking-wider text-gray-100 text-center">«${frase}»</div>`, ...opts(r,ans,[ans-1,ans+1,ans-2,ans+2],N), explanation:`Contando letra a letra, la «${L}» aparece ${ans} veces.` }; },
+   function intrusoNumeros(r){ const RULES=[['par',n=>n%2===0],['impar',n=>n%2===1],['múltiplo de 3',n=>n%3===0],['múltiplo de 5',n=>n%5===0],['cuadrado perfecto',n=>Number.isInteger(Math.sqrt(n))]];
+     for(let t=0;t<200;t++){ const [nombre,f]=pick(r,RULES); const pool=Array.from({length:99},(_,i)=>i+2); const si=shuffle(r,pool.filter(f)).slice(0,3); const no=pick(r,pool.filter(n=>!f(n)&&!si.includes(n))); const items=shuffle(r,[...si,no]);
+       const ok=RULES.every(([,g])=>{ const out=items.filter(x=>!g(x)); return !(out.length===1 && out[0]!==no) && !(items.filter(g).length===1 && items.filter(g)[0]!==no); });
+       if(!ok) continue;
+       return { text:'¿Qué número NO sigue la misma regla que los demás?', visual:tiles(items.map(N),null), options:items.map(N), correct:items.indexOf(no), explanation:`${si.map(N).join(', ')} son ${({'par':'números pares','impar':'números impares','múltiplo de 3':'múltiplos de 3','múltiplo de 5':'múltiplos de 5','cuadrado perfecto':'cuadrados perfectos'})[nombre]}; el ${N(no)} no lo es.`}; }
+     return G[2][0](r); }
+  ],
+  /* ---------- NIVEL 3 · 60% ---------- */
+  [
+   function difCrecientes(r){ const s=int(r,1,10), d0=int(r,1,4), k=pick(r,[1,2]); const seq=[s]; for(let i=0;i<4;i++) seq.push(seq[i]+d0+i*k); const ans=seq[4]+d0+4*k;
+     return { text:'¿Qué número continúa la serie?', visual:tiles(seq.map(N)), ...opts(r,ans,[seq[4]+d0+3*k,ans+1,ans-1,ans+k],N), explanation:`Las diferencias entre números crecen de ${k} en ${k}: +${[0,1,2,3].map(i=>d0+i*k).join(', +')}… La siguiente es +${d0+4*k}: ${seq[4]} + ${d0+4*k} = ${ans}.` }; },
+   function diaRelativo(r){ const W=[['anteayer',-2],['ayer',-1],['mañana',1],['pasado mañana',2]]; const [wg,og]=pick(r,W); let wa,oa; do{ [wa,oa]=pick(r,W);}while(wa===wg); const dg=int(r,0,6); const ans=((dg-og+oa)%7+7)%7;
+     const verbo=w=>w.includes('ayer')?'fue':'es'; const verboA=w=>w.includes('ayer')?'fue':'será';
+     return { text:`Si ${wg} ${verbo(wg)} ${DIAS[dg]}, ¿qué día ${verboA(wa)} ${wa}?`, visual:icono('📅'), ...opts(r,ans,shuffle(r,[0,1,2,3,4,5,6].filter(x=>x!==ans)),i=>cap(DIAS[i])), explanation:`Si ${wg} ${verbo(wg)} ${DIAS[dg]}, hoy es ${DIAS[((dg-og)%7+7)%7]}. Por tanto, ${wa} ${verboA(wa)} ${DIAS[ans]}.` }; },
+   function reglaPares(r){ const R=[['×2 + 1',x=>2*x+1],['×3 − 1',x=>3*x-1],['al cuadrado + 1',x=>x*x+1],['× el siguiente',x=>x*(x+1)],['×4 − 3',x=>4*x-3]]; const [desc,f]=pick(r,R); const xs=shuffle(r,[2,3,4,5,6,7,8,9]).slice(0,4); const q=xs[3]; const ans=f(q);
+     return { text:`Las flechas siguen siempre la misma regla. ¿Qué número va en lugar de la interrogación?`, visual:lines([...xs.slice(0,3).map(x=>`${x} ➔ ${f(x)}`),`${q} ➔ <span class="text-amber-300">?</span>`]), ...opts(r,ans,[ans+1,ans-1,2*q,q*q,ans+q],N), explanation:`La regla es «${desc}»: con ${q} se obtiene ${N(ans)}.` }; }
+  ],
+  /* ---------- NIVEL 4 · 50% ---------- */
+  [
+   function intercaladas(r){ const a0=int(r,1,9), da=int(r,1,4); const geo=r()<.5; const b0=geo?int(r,1,4):int(r,10,30), db=geo?2:int(r,5,10);
+     const A=i=>a0+i*da, B=i=>geo?b0*2**i:b0+i*db; const seq=[A(0),B(0),A(1),B(1),A(2),B(2),A(3)]; const ans=B(3);
+     return { text:'¿Qué número va a continuación?', visual:tiles(seq.map(N)), ...opts(r,ans,[A(4),B(2)+da,ans+1,ans-1,B(4)],N), explanation:`Hay dos series intercaladas. En las posiciones pares: ${[0,1,2].map(B).join(', ')}… (${geo?'se multiplica por 2':'se suma '+db}), así que toca ${N(ans)}. La otra serie (${[0,1,2,3].map(A).join(', ')}) suma ${da}.` }; },
+   function edadHermana(r){ const a=pick(r,[4,6,8,10,12]); const n=int(r,20,70); const ans=n-a/2;
+     return { text:`Cuando yo tenía ${a} años, mi hermana tenía la mitad de mi edad. Ahora tengo ${n} años. ¿Cuántos años tiene mi hermana?`, visual:icono('👧👦'), ...opts(r,ans,[n%2===0?n/2:null,n-a,ans+1,ans-1,n/2+a/2],N), explanation:`Cuando yo tenía ${a}, ella tenía ${a/2}: nos llevamos ${a/2} años, y esa diferencia nunca cambia. Ahora tiene ${n} − ${a/2} = ${ans}.` }; },
+   function postes(r){ const [L,d]=pick(r,[[20,2],[30,3],[40,5],[60,5],[100,10],[24,4],[36,6],[80,8],[50,5],[45,5],[70,7],[90,9],[120,10],[48,6],[42,7],[64,8],[56,7],[72,9],[30,5],[60,4],[150,10]]); const ans=L/d+1;
+     return { text:`Quieres colocar una valla recta de ${L} metros con un poste cada ${d} metros, incluidos los dos extremos. ¿Cuántos postes necesitas?`, visual:icono('🚧'), ...opts(r,ans,[L/d,L/d+2,L/d-1],N), explanation:`Hay ${L/d} tramos de ${d} m, pero siempre hace falta un poste más que tramos (uno al principio): ${L/d} + 1 = ${ans}.` }; }
+  ],
+  /* ---------- NIVEL 5 · 40% ---------- */
+  [
+   function fibonacci(r){ const a=int(r,1,9), b=int(r,1,9); const seq=[a,b]; for(let i=2;i<6;i++) seq.push(seq[i-1]+seq[i-2]); const ans=seq[4]+seq[5];
+     return { text:'¿Qué número continúa la serie?', visual:tiles(seq.map(N)), ...opts(r,ans,[seq[5]+(seq[5]-seq[4]),ans+1,ans-1,seq[5]*2],N), explanation:`Cada número es la suma de los dos anteriores: ${seq[4]} + ${seq[5]} = ${ans}.` }; },
+   function relojHoras(r){ const h=int(r,0,23), n=int(r,30,200); const ans=(h+n)%24; const f=x=>String(x).padStart(2,'0')+':00';
+     return { text:`Un reloj de 24 horas marca las ${f(h)}. ¿Qué hora marcará dentro de ${n} horas?`, visual:icono('⏰'), ...opts(r,ans,[(h+n%12)%24,(ans+1)%24,(ans+23)%24,(ans+12)%24,(ans+2)%24],f), explanation:`${n} horas son ${Math.floor(n/24)} días completos y ${n%24} horas más. Los días completos no cambian la hora: ${f(h)} + ${n%24} h = ${f(ans)}.` }; },
+   function diaDentro(r){ const d=int(r,0,6), n=int(r,15,100); const ans=(d+n)%7;
+     return { text:`Hoy es ${DIAS[d]}. ¿Qué día de la semana será dentro de ${n} días?`, visual:icono('🗓️'), ...opts(r,ans,[(ans+1)%7,(ans+6)%7,(d+n%10)%7,(ans+3)%7],i=>cap(DIAS[i])), explanation:`${n} días son ${Math.floor(n/7)} semanas completas y ${n%7} días más. Contando ${n%7} días desde el ${DIAS[d]} llegamos al ${DIAS[ans]}.` }; }
+  ],
+  /* ---------- NIVEL 6 · 30% ---------- */
+  [
+   function cuadrados(r){ const cubo=r()<.3; const k=cubo?0:int(r,-1,5); const f=n=>(cubo?n**3:n*n)+k; const s=int(r,1,3); const seq=[0,1,2,3,4].map(i=>f(s+i)); const ans=f(s+5);
+     return { text:'¿Qué número continúa la serie?', visual:tiles(seq.map(N)), ...opts(r,ans,[seq[4]+(seq[4]-seq[3]),ans+1,ans-1,ans+2],N), explanation:cubo?`Son los cubos: ${s}³, ${s+1}³… El siguiente es ${s+5}³ = ${N(ans)}.`:`Son los cuadrados ${k?(k>0?'más '+k:'menos 1'):''}: ${s}², ${s+1}²… El siguiente es ${s+5}²${k?(k>0?' + '+k:' − 1'):''} = ${N(ans)}. (Las diferencias crecen de 2 en 2.)` }; },
+   function saltosLetras(r){ const d0=pick(r,[1,1,2]); const s=int(r,0,d0===1?7:2); const pos=[s]; for(let i=1;i<5;i++) pos.push(pos[i-1]+d0+i-1); const ap=pos[4]+d0+4; const ans=ABC[ap];
+     return { text:'¿Qué letra sigue? (Usa el alfabeto sin la Ñ.)', visual:tiles(pos.map(p=>ABC[p])), ...opts(r,ans,[ABC[ap-1],ABC[ap+1],ABC[pos[4]+4],ABC[ap+2]]), explanation:`Entre letras se avanza cada vez una posición más: +${d0}, +${d0+1}, +${d0+2}, +${d0+3}… Desde ${ABC[pos[4]]} avanzamos ${d0+4} posiciones: ${ans}.` }; },
+   function apretones(r){ const n=int(r,5,30); const ans=n*(n-1)/2;
+     return { text:`En una reunión hay ${n} personas y cada una se da la mano una sola vez con cada una de las demás. ¿Cuántos apretones de manos hay en total?`, visual:icono('🤝'), ...opts(r,ans,[n*(n-1),n*n,ans+n,ans-1],N), explanation:`Cada persona saluda a ${n-1}: ${n} × ${n-1} = ${n*(n-1)}, pero así cada apretón se cuenta dos veces (A con B y B con A). Hay que dividir entre 2: ${ans}.` }; }
+  ],
+  /* ---------- NIVEL 7 · 20% ---------- */
+  [
+   function tablaRegla(r){ const R=[['primero × segundo + 1',(a,b)=>a*b+1],['(primero + segundo) × 2',(a,b)=>(a+b)*2],['primero al cuadrado − segundo',(a,b)=>a*a-b],['primero × segundo − segundo',(a,b)=>a*b-b],['primero × 2 + segundo',(a,b)=>a*2+b]];
+     for(let t=0;t<300;t++){ const [desc,f]=pick(r,R); const rows=[0,1,2].map(()=>[int(r,2,9),int(r,2,9)]); const res=rows.map(([a,b])=>f(a,b)); if(res.some(x=>x<0)) continue;
+       const amb=R.some(([d,g])=>d!==desc && g(...rows[0])===res[0] && g(...rows[1])===res[1] && g(...rows[2])!==res[2]); if(amb) continue; const ans=res[2];
+       return { text:'En cada fila, el tercer número se obtiene de los dos primeros con la misma operación. ¿Qué número falta?', visual:`<div class="grid grid-cols-3 gap-2 font-display font-black text-xl sm:text-2xl text-center max-w-xs mx-auto">${rows.map((rw,i)=>`<span class="p-2 bg-panel rounded-lg border border-gray-700 text-cyan-300">${rw[0]}</span><span class="p-2 bg-panel rounded-lg border border-gray-700 text-cyan-300">${rw[1]}</span><span class="p-2 rounded-lg border ${i===2?'border-amber-400 bg-amber-500/20 text-amber-300':'border-gray-700 bg-panel text-emerald-300'}">${i===2?'?':res[i]}</span>`).join('')}</div>`, ...opts(r,ans,[ans+1,ans-1,rows[2][0]*rows[2][1],rows[2][0]+rows[2][1],ans+2],N), explanation:`La operación es «${desc}»: con ${rows[2][0]} y ${rows[2][1]} sale ${ans}.` }; }
+     return G[7][1](r); },
+   function caracol(r){ const X=int(r,3,6), Y=int(r,1,X-1), H=int(r,X+6,30); let pos=0, day=0; while(true){ day++; pos+=X; if(pos>=H) break; pos-=Y; } const ans=day; const ing=Math.ceil(H/(X-Y));
+     return { text:`Un caracol está en el fondo de un pozo de ${H} metros. Cada día sube ${X} metros, pero cada noche resbala ${Y}. ¿En qué día consigue salir del pozo?`, visual:icono('🐌'), ...opts(r,ans,[ing,ans+1,ans-1,Math.ceil(H/X)],N), explanation:`Cada día completo avanza ${X-Y} m, pero el último día sale antes de resbalar. Al final del día ${ans-1} lleva ${(ans-1)*(X-Y)} m; el día ${ans} sube ${X} m y llega a ${Math.min((ans-1)*(X-Y)+X,H)} m o más: sale el día ${ans}.` }; },
+   function troncos(r){ const x=int(r,2,9), k=int(r,3,12); const ans=x*(k-1);
+     return { text:`Se tarda ${x} minutos en cortar un tronco en 2 trozos. ¿Cuántos minutos se tarda en cortarlo en ${k} trozos?`, visual:icono('🪵🪚'), ...opts(r,ans,[x*k,x*(k-2),x*k/2,ans+x*2],N), explanation:`Para 2 trozos basta 1 corte (${x} min). Para ${k} trozos hacen falta ${k-1} cortes: ${k-1} × ${x} = ${ans} minutos.` }; }
+  ],
+  /* ---------- NIVEL 8 · 10% ---------- */
+  [
+   function cuentaCifra(r){ const k=int(r,1,9), n=int(r,40,150); let c=0; for(let i=1;i<=n;i++) c+=[...String(i)].filter(d=>d===String(k)).length;
+     return { text:`Escribes todos los números del 1 al ${n}. ¿Cuántas veces escribes la cifra ${k}?`, visual:icono('✍️',`1, 2, 3 … ${n}`), ...opts(r,c,[Math.floor(n/10),c-1,c+1,c-2,c+2],N), explanation:`Hay que contar la cifra ${k} en las unidades y en las decenas${n>=100?' (y en las centenas)':''}: en total aparece ${c} veces.` }; },
+   function sumaCifras(r){ const s=int(r,4,16); let c=0; for(let i=10;i<=99;i++){ if(Math.floor(i/10)+i%10===s) c++; }
+     return { text:`¿Cuántos números de dos cifras (del 10 al 99) tienen cifras que suman ${s}?`, visual:icono('🔢'), ...opts(r,c,[c+1,c-1,s,c+2,c-2],N), explanation:`Recorriendo la primera cifra de 1 a 9 y viendo qué segunda cifra (de 0 a 9) completa ${s}, salen ${c} números${s<=9?`: del ${s}0 hacia abajo hasta el ${10+s-1}`:''}.` }; },
+   function paginas(r){ const n=int(r,60,250); let c=0; for(let i=1;i<=n;i++) c+=String(i).length;
+     return { text:`Un libro tiene ${n} páginas numeradas desde la 1. ¿Cuántas cifras se escriben en total para numerarlas todas?`, visual:icono('📖'), ...opts(r,c,[n*2,n*3,c-9,c+9,c+n%10],N), explanation:`Páginas 1–9: 9 cifras. Páginas 10–${Math.min(n,99)}: ${(Math.min(n,99)-9)*2} cifras.${n>=100?` Páginas 100–${n}: ${(n-99)*3} cifras.`:''} Total: ${c}.` }; }
+  ],
+  /* ---------- NIVEL 9 · 5% ---------- */
+  [
+   function recursiva(r){ const tipo=int(r,0,2); let seq, desc;
+     if(tipo===0){ seq=[int(r,1,5)]; for(let i=1;i<7;i++) seq.push(seq[i-1]*2+1); desc='se multiplica por 2 y se suma 1'; }
+     else if(tipo===1){ seq=[int(r,1,3)]; for(let i=1;i<7;i++) seq.push(seq[i-1]*3-1); desc='se multiplica por 3 y se resta 1'; }
+     else { seq=[int(r,1,6)]; for(let i=1;i<7;i++) seq.push(i%2?seq[i-1]*2:seq[i-1]+3); desc='se alternan «×2» y «+3»'; }
+     const ans=seq[6], show=seq.slice(0,6);
+     return { text:'¿Qué número continúa la serie?', visual:tiles(show.map(N)), ...opts(r,ans,[show[5]*2,show[5]+(show[5]-show[4]),ans+1,ans-1,ans+3],N), explanation:`En esta serie ${desc}: a partir de ${N(show[5])} se obtiene ${N(ans)}.` }; },
+   function calcetines(r){ const R=int(r,3,12); let A; do{A=int(r,3,12);}while(A===R); const par=r()<.3; const ans=par?3:A+2;
+     return { text:`En un cajón hay ${R} calcetines rojos y ${A} azules, todos mezclados. Sin mirar, ¿cuántos calcetines tienes que sacar como mínimo para estar seguro de tener ${par?'dos del mismo color':'dos rojos'}?`, visual:icono('🧦🧦'), ...opts(r,ans,par?[2,4,R+1,A+1]:[3,R+2,A+1,2,A],N), explanation:par?`Solo hay 2 colores: con 3 calcetines, al menos 2 coinciden seguro.`:`En el peor caso sacas primero los ${A} azules; después, 2 más que ya son rojos seguro: ${A} + 2 = ${ans}.` }; },
+   function grifos(r){ const [a,b]=pick(r,[[3,6],[4,12],[6,12],[10,15],[12,24],[20,30],[6,30],[12,36],[15,30],[12,12],[8,24],[5,20]]); const ans=a*b/(a+b); const f=x=>N(x)+' h';
+     return { text:`Un grifo llena un depósito en ${a} horas y otro grifo lo llena en ${b} horas. Si se abren los dos a la vez, ¿cuántas horas tardan en llenarlo?`, visual:icono('🚰🚰'), ...opts(r,ans,[(a+b)/2,a+b,Math.abs(b-a),ans+1],f), explanation:`En 1 hora el primero llena 1/${a} y el segundo 1/${b}. Juntos llenan 1/${a} + 1/${b} = 1/${ans} del depósito por hora, así que tardan ${N(ans)} horas.` }; }
+  ],
+  /* ---------- NIVEL 10 · 1% ---------- */
+  [
+   function bateyPelota(r){ const D=pick(r,[1,2,3,5,10]); const bc=pick(r,[5,10,15,20,25,30,35,40,45]); const T=2*bc+100*D; const f=c=>(c/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+     return { text:`Un bate y una pelota cuestan ${f(T)} en total. El bate cuesta ${f(100*D)} más que la pelota. ¿Cuánto cuesta la pelota?`, visual:icono('🏏⚾'), ...opts(r,bc,[T-100*D,bc*2,bc+5,T/2-50*D+10],f), explanation:`La respuesta «rápida» (${f(T-100*D)}) falla: el bate costaría ${f(T-100*D+100*D)} y el total ${f(2*(T-100*D)+100*D)}. Si la pelota cuesta ${f(bc)}, el bate cuesta ${f(bc+100*D)} y juntos suman ${f(T)}.` }; },
+   function maquinas(r){ const n=int(r,3,9), m=pick(r,[50,60,80,100,120,150,200]); const [s,o,v]=pick(r,[['gatos','ratones','cazar'],['máquinas','piezas','fabricar'],['impresoras','carteles','imprimir'],['pintores','paredes','pintar']]);
+     return { text:`Si ${n} ${s} tardan ${n} minutos en ${v} ${n} ${o}, ¿cuántos minutos tardarán ${m} ${s} en ${v} ${m} ${o}?`, visual:icono('⏱️',`${n} ${s} · ${n} ${o} · ${n} min`), ...opts(r,n,[m,Math.round(m/n),m*n,1],x=>x+' min'), explanation:`Cada uno de los ${s} tarda ${n} minutos en ${v} uno. Con ${m} trabajando a la vez, cada uno se ocupa de uno y tardan los mismos ${n} minutos.` }; },
+   function nenufares(r){ const n=int(r,20,60); const cuarto=r()<.4; const ans=cuarto?n-2:n-1;
+     return { text:`En un lago hay una mancha de nenúfares que duplica su tamaño cada día. Tarda ${n} días en cubrir el lago entero. ¿Cuántos días tarda en cubrir ${cuarto?'la cuarta parte':'la mitad'} del lago?`, visual:icono('🪷'), ...opts(r,ans,[Math.round(n/(cuarto?4:2)),cuarto?n-1:n-2,n-3,Math.round(n/2)+1],N), explanation:`Como se duplica cada día, el día anterior a cubrir todo el lago (día ${n-1}) cubría la mitad${cuarto?`, y el anterior a ese (día ${n-2}) la cuarta parte`:''}.` }; }
+  ]];
+
+  const TIPOS = G.map(l=>l.map(f=>f.name));
+
+  /* Crea las 11 preguntas de una partida.
+     seed: número (en multijugador, igual para todos los jugadores).
+     evitar: {nivel: nombreTipo} → no repetir el tipo de la partida anterior (solo en individual). */
+  const clave=q=>{ const t=q.tipo+'|'+q.text+'|'+q.visual+'|'+[...q.options].sort().join('/'); let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))>>>0; return h.toString(36); };
+  function partida(seed, evitar, vistas){
+    const r=mulberry32(seed>>>0);
+    return G.map((gens,lvl)=>{ let cand=gens; if(evitar && evitar[lvl] && gens.length>1) cand=gens.filter(g=>g.name!==evitar[lvl]);
+      let q, g; for(let t=0;t<40;t++){ g=pick(r,cand); q=g(r); q.tipo=g.name; q.clave=clave(q); if(!vistas || !vistas.has(q.clave)) break; }
+      q.nivel=lvl; return q; });
+  }
+  return { partida, TIPOS, mulberry32 };
+})();
+if (typeof module!=='undefined') module.exports=PREG;
+
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* ===== CONFIGURACIÓN ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBCRIGwHZ-ra6z8WDJuWNUkRwvjLYkPc9I",
+  authDomain: "monfe-memory.firebaseapp.com",
+  databaseURL: "https://monfe-memory-default-rtdb.firebaseio.com",
+  projectId: "monfe-memory",
+  storageBucket: "monfe-memory.firebasestorage.app",
+  messagingSenderId: "971908611548",
+  appId: "1:971908611548:web:a70d3296f9b40c0f072319"
+};
+const COLECCION = "el1_salas";
+const PASSWORD = "MONFETOYS";
+const TIEMPO = 40;
+const TIERS = [
+  ['90%','El 90% de la población acierta esta pregunta.',90],['80%','La aciertan 8 de cada 10 personas.',81],['70%','Un poco más de lógica.',72],['60%','Exige observar con calma.',61],
+  ['50%','Ecuador del juego: la mitad de la población falla aquí.',50],['40%','Pocos llegan hasta aquí sin usar el comodín.',38],['30%','Pensamiento lateral: cuidado con las trampas.',27],
+  ['20%','Terreno de los más ágiles.',17],['10%','Solo 1 de cada 10 supera este nivel.',8],['5%','Último escalón antes de la gran final.',4],['1%','¡El desafío supremo del 1%!',1]];
+const AVATARS = [
+  {name:"Diego", url:"https://lh3.googleusercontent.com/d/1OyCE3YvAZsMGllGYk9ogIAPiubpXloua"},
+  {name:"Noa", url:"https://lh3.googleusercontent.com/d/1Jc9kd6dXdr9ceL1WjTjwzzk9B79wXRHt"},
+  {name:"Clara", url:"https://lh3.googleusercontent.com/d/1GW0O32XSo4J36EZqqGxv-guiReW1bpDc"},
+  {name:"Mía", url:"https://lh3.googleusercontent.com/d/1nOMG5Z9x_LfT7nZyffx2vTyfFv4akx64"}];
+const FALLBACK_AV = "data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#151C2C"/><circle cx="32" cy="24" r="12" fill="#F59E0B"/><rect x="14" y="40" width="36" height="18" rx="9" fill="#F59E0B"/></svg>');
+
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const euros=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' €';
+let toastT; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.remove('hidden'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.add('hidden'),3500); }
+const ALF="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const rndCode=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>ALF[x%ALF.length]).join('');
+const rndSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
+
+/* ===== SONIDO ===== */
+const sound = {
+  ctx:null, muted:store.get('el1_muted',false),
+  init(){ try{ if(!this.ctx) this.ctx=new (window.AudioContext||window.webkitAudioContext)(); if(this.ctx.state==='suspended') this.ctx.resume(); }catch(e){} },
+  tone(freqs,type='triangle',dur=.3,gap=.08,vol=.15){ if(this.muted) return; this.init(); if(!this.ctx) return; const now=this.ctx.currentTime;
+    freqs.forEach((f,i)=>{ const o=this.ctx.createOscillator(), g=this.ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f,now+i*gap); g.gain.setValueAtTime(vol,now+i*gap); g.gain.exponentialRampToValueAtTime(.001,now+i*gap+dur); o.connect(g); g.connect(this.ctx.destination); o.start(now+i*gap); o.stop(now+i*gap+dur); }); },
+  tick(){ this.tone([800],'sine',.05,0,.05); }, ok(){ this.tone([523.25,659.25,783.99,1046.5]); }, bad(){ this.tone([150,90,60],'sawtooth',.25,.12,.18); },
+  pass(){ this.tone([400,600,800],'sine',.15,.07); }, win(){ this.tone([523.25,659.25,783.99,1046.5,880,1046.5],'triangle',.35,.18,.2); }
+};
+const music=$('#bg-music');
+function startMusic(){ if(sound.muted) return; music.volume=.35; music.play().catch(()=>{}); }
+function applyMute(){ $('#muteIcon').className=sound.muted?'fas fa-volume-xmark text-red-400':'fas fa-volume-up text-cyan-400'; if(sound.muted) music.pause(); }
+$('#muteBtn').onclick=()=>{ sound.muted=!sound.muted; store.set('el1_muted',sound.muted); applyMute(); if(!sound.muted) startMusic(); };
+applyMute();
+
+/* ===== VOZ DEL PRESENTADOR ===== */
+const voice={ speaking:false, speak(text,onEnd){ if(!window.speechSynthesis) return; this.stop(); const u=new SpeechSynthesisUtterance(text); u.lang='es-ES'; u.pitch=1.1; u.rate=1.05;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('es')); if(v) u.voice=v; u.onend=u.onerror=()=>{ this.speaking=false; onEnd&&onEnd(); }; this.speaking=true; speechSynthesis.speak(u); },
+  stop(){ if(window.speechSynthesis){ speechSynthesis.cancel(); } this.speaking=false; } };
+$('#speechBtn').onclick=()=>{ if(voice.speaking){ voice.stop(); $('#speechBtnText').textContent='Escuchar al presentador'; return; }
+  $('#speechBtnText').textContent='Detener'; voice.speak('¡Bienvenidos al plató de El uno por ciento! Once preguntas de lógica, cada una más difícil que la anterior. Tienes cuarenta segundos por pregunta y un comodín de mil euros para saltarte una. ¿Llegarás a la pregunta del uno por ciento?',()=>$('#speechBtnText').textContent='Escuchar al presentador'); };
+
+/* ===== ESTADO ===== */
+const S = {
+  screen:'auth', name:store.get('el1_name',''), avatarIdx:store.get('el1_avatar',0), custom:store.get('el1_custom',null),
+  qs:[], lvl:0, bank:1000, usedPass:false, active:false, timer:null, endAt:0, lastTick:-1, answered:null,
+  stats:store.get('el1_stats',{played:0,wins:0,best:-1,earned:0}),
+  mp:null   // {code, uid, isHost, room, unsub, round}
+};
+const avatar=()=> (S.avatarIdx===AVATARS.length && S.custom) ? {name:'Personalizado', url:S.custom} : AVATARS[S.avatarIdx%AVATARS.length];
+const playerName=()=> (S.name||'').trim() || avatar().name;
+
+/* ===== PANTALLAS Y MODALES ===== */
+function show(id){
+  if(id!=='game') stopTimer();
+  voice.stop(); $('#speechBtnText').textContent='Escuchar al presentador';
+  $$('.screen').forEach(s=>s.classList.toggle('on', s.id==='screen-'+id));
+  S.screen=id; window.scrollTo({top:0,behavior:'smooth'});
+}
+function openModal(id){ const m=$('#modal-'+id); if(!m) return;
+  if(id==='share'){ const url=location.href.split('#')[0]; $('#qr-img').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(url); }
+  if(id==='stats') renderStats();
+  if(id==='multiplayer'){ renderProfile('#mpProfileBox',true); renderMP(); if(!FB.ok) initFirebase(); }
+  m.classList.add('on'); }
+function closeModal(id){ $('#modal-'+id)?.classList.remove('on'); }
+$$('[data-open]').forEach(b=>b.addEventListener('click',()=>{ if(inGame()){ toast('Termina la pregunta antes de abrir otro menú'); return; } openModal(b.dataset.open); }));
+$$('.modal').forEach(m=>{ m.addEventListener('click',e=>{ if(e.target===m || e.target.closest('[data-close]')) m.classList.remove('on'); }); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') $$('.modal.on').forEach(m=>m.classList.remove('on')); });
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.go==='instructions') renderProfile('#profileBox',false); show(b.dataset.go); }));
+const inGame=()=>S.screen==='game' && S.active;
+$('#brand').onclick=()=>{ if(!sessionStorage.getItem('el1_ok')) return; if(['game','level-announce','level-summary'].includes(S.screen)) openModal('exit'); else show('cover'); };
+$('#btnConfirmExit').onclick=()=>{ closeModal('exit'); stopTimer(); if(S.screen!=='result') eliminate('Abandono',true); if(S.mp) leaveRoom(); show('cover'); };
+
+/* ===== ACCESO ===== */
+$('#authForm').onsubmit=e=>{ e.preventDefault(); const v=$('#auth-password').value.trim().toUpperCase();
+  if(v===PASSWORD){ sessionStorage.setItem('el1_ok','1'); $('#auth-error').classList.add('hidden'); sound.init(); startMusic(); show('cover'); abrirSalaPendiente(); }
+  else { $('#auth-error').classList.remove('hidden'); $('#auth-password').select(); } };
+
+/* ===== PERFIL (nombre + avatar) ===== */
+function renderProfile(sel, compact){
+  const a=avatar(); const box=$(sel);
+  box.innerHTML=`<label class="block text-xs font-bold uppercase tracking-wider text-cyan-400 text-center">Nombre del concursante<input data-name maxlength="20" value="${esc(S.name)}" placeholder="${esc(a.name)}" class="mt-2 w-full p-3 rounded-xl bg-panel border border-gray-700 text-white text-sm text-center font-bold focus:border-amber-400 focus:outline-none normal-case tracking-normal"></label>
+   <div class="flex flex-col items-center space-y-3">
+     <button data-next class="relative group" title="Cambiar de avatar"><div class="${compact?'w-24 h-24':'w-36 h-36'} rounded-full p-1 bg-gradient-to-tr from-cyan-400 via-amber-400 to-purple-500 shadow-2xl"><img src="${esc(a.url)}" onerror="this.onerror=null;this.src='${FALLBACK_AV}'" alt="${esc(a.name)}" class="w-full h-full rounded-full object-cover border-4 border-studio"></div><span class="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white font-bold text-xs gap-1.5"><i class="fas fa-rotate text-amber-400"></i> Cambiar</span></button>
+     <span class="font-display font-bold text-amber-300 text-base">${esc(a.name)}</span>
+     <div class="flex flex-wrap items-center gap-2 justify-center"><button data-prev class="px-3 py-1.5 rounded-lg bg-panel hover:bg-gray-800 text-xs font-bold text-cyan-300 border border-gray-700"><i class="fas fa-chevron-left"></i> Anterior</button>
+       <label class="cursor-pointer text-xs bg-purple-900/60 hover:bg-purple-800 text-purple-200 font-bold px-3 py-1.5 rounded-lg border border-purple-500/40 flex items-center gap-1.5"><i class="fas fa-upload text-amber-400"></i> Mi foto<input type="file" accept="image/*" class="hidden" data-file></label>
+       <button data-nxt class="px-3 py-1.5 rounded-lg bg-panel hover:bg-gray-800 text-xs font-bold text-cyan-300 border border-gray-700">Siguiente <i class="fas fa-chevron-right"></i></button></div>
+   </div>`;
+  const total=()=>S.custom?AVATARS.length+1:AVATARS.length;
+  const setIdx=i=>{ S.avatarIdx=(i+total())%total(); store.set('el1_avatar',S.avatarIdx); renderProfile(sel,compact); syncMyProfile(); };
+  box.querySelector('[data-name]').oninput=e=>{ S.name=e.target.value; store.set('el1_name',S.name); };
+  box.querySelector('[data-name]').onchange=()=>syncMyProfile();
+  box.querySelector('[data-next]').onclick=()=>setIdx(S.avatarIdx+1);
+  box.querySelector('[data-nxt]').onclick=()=>setIdx(S.avatarIdx+1);
+  box.querySelector('[data-prev]').onclick=()=>setIdx(S.avatarIdx-1);
+  box.querySelector('[data-file]').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ S.custom=await miniatura(f); store.set('el1_custom',S.custom); S.avatarIdx=AVATARS.length; store.set('el1_avatar',S.avatarIdx); renderProfile(sel,compact); syncMyProfile(); }catch(err){ toast('No se ha podido usar esa imagen'); } };
+}
+function miniatura(file){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>{ const img=new Image(); img.onload=()=>{ const s=128, c=document.createElement('canvas'); c.width=c.height=s; const k=Math.min(img.width,img.height); c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,s,s); res(c.toDataURL('image/jpeg',.8)); }; img.onerror=rej; img.src=fr.result; }; fr.onerror=rej; fr.readAsDataURL(file); }); }
+
+/* ===== PARTIDA ===== */
+function nuevasPreguntas(seed, individual){
+  if(!individual) return PREG.partida(seed);
+  const hist=store.get('el1_vistas',[]), evitar=store.get('el1_evitar',{});
+  const qs=PREG.partida(seed, evitar, new Set(hist));
+  const ev={}; qs.forEach(q=>ev[q.nivel]=q.tipo); store.set('el1_evitar',ev);
+  return qs;
+}
+function marcarVista(q){ const h=store.get('el1_vistas',[]); if(!h.includes(q.clave)){ h.push(q.clave); store.set('el1_vistas',h.slice(-800)); } }
+function startGame(seed, multi){
+  S.qs=nuevasPreguntas(seed ?? rndSeed(), !multi); S.lvl=0; S.bank=1000; S.usedPass=false; S.answered=null;
+  S.stats.played++; saveStats(); announce();
+}
+$('#btnStart').onclick=()=>{ if(S.mp){ toast('Estás en una sala multijugador: sal de la sala para jugar solo'); return; } startGame(null,false); };
+
+function announce(){
+  const [pct,desc]=TIERS[S.lvl]; const a=avatar();
+  $('#announce-avatar').src=a.url; $('#announce-avatar').onerror=function(){this.onerror=null;this.src=FALLBACK_AV;};
+  $('#announce-name').textContent=playerName();
+  $('#announce-step').textContent=`pregunta ${S.lvl+1} de 11`;
+  $('#announce-title').textContent=`PREGUNTA DEL ${pct}`; $('#announce-sub').textContent=desc;
+  $('#announce-bank').textContent=euros(S.bank); $('#announce-pass').textContent=S.usedPass?'USADO':(S.lvl>=1&&S.lvl<=8?'DISPONIBLE':'NO DISPONIBLE');
+  $('#announce-mode').textContent=S.mp?`Sala ${S.mp.code}`:'Plató televisivo';
+  if(S.mp){ const ps=Object.values(S.mp.room?.players||{}); $('#announce-alive-label').textContent='Jugadores vivos'; $('#announce-alive').textContent=`${ps.filter(p=>p.status!=='eliminated').length} / ${ps.length}`; }
+  else { $('#announce-alive-label').textContent='Concursantes vivos'; $('#announce-alive').textContent=`${S.lvl===0?100:TIERS[S.lvl-1][2]} / 100`; }
+  show('level-announce');
+}
+$('#btnShowQuestion').onclick=()=>{ show('game'); renderQuestion(); };
+
+function renderLadder(){
+  $('#ladder').innerHTML=TIERS.map(([pct],i)=>{ const cur=i===S.lvl, done=i<S.lvl;
+    return `<div class="flex items-center justify-between p-2 rounded-xl text-xs font-semibold ${cur?'bg-amber-500/20 border border-amber-400 text-amber-300':done?'bg-emerald-950/40 border border-emerald-500/30 text-emerald-400':'bg-studio border border-gray-800 text-gray-500'}"><div class="flex items-center gap-2"><span class="w-9 h-6 rounded-md flex items-center justify-center text-[10px] font-display font-black ${cur?'bg-amber-400 text-black':done?'bg-emerald-500 text-black':'bg-gray-800 text-gray-400'}">${pct}</span><span>Pregunta del ${pct}</span></div>${done?'<i class="fas fa-check"></i>':''}</div>`; }).reverse().join('');
+}
+function renderQuestion(){
+  const q=S.qs[S.lvl], [pct]=TIERS[S.lvl], a=avatar();
+  marcarVista(q);
+  $('#game-avatar').src=a.url; $('#game-avatar').onerror=function(){this.onerror=null;this.src=FALLBACK_AV;};
+  $('#game-name').textContent=playerName(); $('#game-mode').textContent=S.mp?`Sala ${S.mp.code}`:'Individual';
+  $('#tier-badge').textContent=pct; $('#tier-title').textContent=`Pregunta del ${pct}`; $('#q-step').textContent=S.lvl+1;
+  $('#game-bank').textContent=euros(S.bank);
+  const canPass=!S.usedPass && S.bank>=1000 && S.lvl>=1 && S.lvl<=8;
+  $('#pass-button').disabled=!canPass; $('#pass-btn-text').textContent=S.usedPass?'COMODÍN YA USADO':canPass?'USAR COMODÍN (1.000 €)':'COMODÍN NO DISPONIBLE';
+  renderLadder(); renderMini();
+  $('#q-visual').innerHTML=q.visual; $('#q-text').textContent=q.text;
+  $('#q-answers').innerHTML=q.options.map((o,i)=>`<button data-ans="${i}" class="p-4 rounded-xl bg-panel hover:bg-cyan-950/80 border border-gray-700 hover:border-cyan-400 text-white font-bold text-base transition flex items-center gap-3 text-left"><span class="w-8 h-8 shrink-0 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-display font-black text-sm">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('');
+  $$('#q-answers [data-ans]').forEach(b=>b.onclick=()=>answer(+b.dataset.ans));
+  startTimer();
+}
+function startTimer(){
+  stopTimer(); S.active=true; S.endAt=Date.now()+TIEMPO*1000; S.lastTick=-1; updTimer(TIEMPO);
+  S.timer=setInterval(()=>{ const left=Math.max(0,Math.ceil((S.endAt-Date.now())/1000)); updTimer(left);
+    if(left<=5 && left>0 && left!==S.lastTick){ S.lastTick=left; sound.tick(); }
+    if(left<=0){ stopTimer(); timeOut(); } },200);
+}
+function stopTimer(){ clearInterval(S.timer); S.timer=null; S.active=false; }
+function updTimer(left){ const t=$('#timer-text'), c=$('#timer-circle'); t.textContent=left+'s'; c.style.strokeDashoffset=125.6-(left/TIEMPO)*125.6;
+  const red=left<=10; t.classList.toggle('text-red-500',red); t.classList.toggle('animate-pulse',red); t.classList.toggle('text-cyan-400',!red); c.classList.toggle('text-red-500',red); c.classList.toggle('text-cyan-400',!red); }
+
+function lockAnswers(chosen){ const q=S.qs[S.lvl]; $$('#q-answers [data-ans]').forEach(b=>{ b.disabled=true; b.classList.remove('hover:bg-cyan-950/80','hover:border-cyan-400'); const i=+b.dataset.ans; if(i===q.correct) b.classList.add('ans-ok'); else if(i===chosen) b.classList.add('ans-bad'); }); $('#pass-button').disabled=true; }
+function answer(i){
+  if(!S.active) return; stopTimer(); const q=S.qs[S.lvl]; lockAnswers(i);
+  if(i===q.correct){ sound.ok(); S.answered='correct'; pushProgress('active',S.lvl+1); setTimeout(summary,900); }
+  else { sound.bad(); S.answered='wrong'; setTimeout(()=>eliminate('Respuesta incorrecta'),1300); }
+}
+$('#pass-button').onclick=()=>{ if(!S.active || S.usedPass || S.bank<1000 || S.lvl<1 || S.lvl>8) return; stopTimer(); lockAnswers(-1); S.usedPass=true; S.bank-=1000; sound.pass(); S.answered='pass'; pushProgress('active',S.lvl+1); setTimeout(summary,900); };
+function timeOut(){ sound.bad(); lockAnswers(-1); S.answered='timeout'; setTimeout(()=>eliminate('Se acabó el tiempo'),1300); }
+
+function summary(){
+  const q=S.qs[S.lvl], [pct]=TIERS[S.lvl];
+  $('#sum-tier').textContent=`Pregunta del ${pct} superada`;
+  const st=$('#sum-status'); if(S.answered==='pass'){ st.textContent='¡COMODÍN USADO! (−1.000 €)'; st.className='font-display text-3xl sm:text-4xl font-black text-purple-400'; } else { st.textContent='¡RESPUESTA CORRECTA!'; st.className='font-display text-3xl sm:text-4xl font-black text-emerald-400'; }
+  $('#sum-answer').textContent=q.options[q.correct]; $('#sum-expl').textContent=q.explanation;
+  renderSummaryStats();
+  $('#btnNext').innerHTML=S.lvl>=10?'<span>VER EL RESULTADO FINAL</span> <i class="fas fa-trophy"></i>':`<span>SIGUIENTE: PREGUNTA DEL ${TIERS[S.lvl+1][0]}</span> <i class="fas fa-arrow-right"></i>`;
+  show('level-summary');
+}
+function renderSummaryStats(){
+  const lvl=S.lvl;
+  if(S.mp && S.mp.room){ const ps=Object.values(S.mp.room.players||{});
+    const ok=ps.filter(p=>p.level>lvl).length, out=ps.filter(p=>p.status==='eliminated'&&p.level<=lvl).length, pending=ps.filter(p=>p.status==='active'&&p.level===lvl).length;
+    $('#sum-label').textContent=`Sala ${S.mp.code}`; $('#sum-ok').textContent=ok; $('#sum-out').textContent=out; $('#sum-third-label').textContent='Respondiendo'; $('#sum-third').textContent=pending;
+    $('#sum-msg').textContent=pending?`${pending} ${pending===1?'jugador sigue':'jugadores siguen'} con esta pregunta. Los datos se actualizan solos.`:`Todos los jugadores de la sala han terminado esta pregunta.`;
+  } else { const prev=lvl===0?100:TIERS[lvl-1][2], now=TIERS[lvl][2];
+    $('#sum-label').textContent='Simulación de 100 concursantes'; $('#sum-ok').textContent=now; $('#sum-out').textContent=prev-now; $('#sum-third-label').textContent='Comodín'; $('#sum-third').textContent=S.answered==='pass'?1:0;
+    $('#sum-msg').textContent=`${prev-now} concursantes del plató no superaron la pregunta del ${TIERS[lvl][0]}.`; }
+}
+$('#btnNext').onclick=()=>{ if(S.lvl>=10) victory(); else { S.lvl++; announce(); } };
+
+function victory(){
+  sound.win(); try{ confetti({particleCount:220,spread:110,origin:{y:.6}}); }catch(e){}
+  S.stats.wins++; S.stats.earned+=100000; S.stats.best=10; saveStats();
+  pushProgress('won',11);
+  setResult({icon:'<i class="fas fa-trophy"></i>', iconCls:'bg-gradient-to-tr from-amber-400 to-yellow-300 text-black', sub:'¡Gran campeón!', title:'¡BIENVENIDO AL CLUB DEL 1%!', desc:'Has superado la pregunta final del 1% y te llevas el bote de 100.000 €.', level:'1%', prize:'100.000 €'});
+}
+function eliminate(reason, silent){
+  const lvl=S.lvl; S.stats.best=Math.max(S.stats.best, lvl-1); saveStats();
+  pushProgress('eliminated',lvl);
+  if(silent) return;
+  const q=S.qs[lvl];
+  setResult({icon:'<i class="fas fa-xmark"></i>', iconCls:'bg-red-900/60 border border-red-500 text-red-400', sub:`Eliminado · ${reason}`, title:'¡HAS QUEDADO FUERA!', desc: lvl===0?'Has caído en la primera pregunta. ¡La próxima seguro que sí!':`Has superado ${lvl} ${lvl===1?'pregunta':'preguntas'} y has caído en la del ${TIERS[lvl][0]}.`, level: lvl===0?'—':TIERS[lvl-1][0], prize:'0 €', q});
+}
+function setResult(o){
+  $('#res-icon').innerHTML=o.icon; $('#res-icon').className='w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl shadow-xl '+o.iconCls;
+  $('#res-sub').textContent=o.sub; $('#res-title').textContent=o.title; $('#res-desc').textContent=o.desc; $('#res-level').textContent=o.level; $('#res-prize').textContent=o.prize;
+  if(o.q){ $('#res-expl').classList.remove('hidden'); $('#res-answer').textContent=o.q.options[o.q.correct]; $('#res-expl-text').textContent=o.q.explanation; } else $('#res-expl').classList.add('hidden');
+  renderResultButtons(); renderBoard(); show('result');
+}
+function renderResultButtons(){
+  const b=$('#res-buttons');
+  if(S.mp){ b.innerHTML=`${S.mp.isHost?`<button id="rbAgain" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-black font-bold text-sm flex items-center justify-center gap-2"><i class="fas fa-rotate-right"></i> REVANCHA PARA TODA LA SALA</button>`:`<p class="text-xs text-gray-400 self-center">El anfitrión puede lanzar una revancha.</p>`}<button id="rbLeave" class="px-6 py-3.5 rounded-xl glass-card hover:bg-gray-800 text-gray-300 text-sm flex items-center justify-center gap-2"><i class="fas fa-door-open"></i> Salir de la sala</button>`;
+    if($('#rbAgain')) $('#rbAgain').onclick=rematch; $('#rbLeave').onclick=()=>{ leaveRoom(); show('welcome'); };
+  } else { b.innerHTML=`<button id="rbAgain" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-black font-bold text-sm flex items-center justify-center gap-2"><i class="fas fa-rotate-right"></i> JUGAR OTRA VEZ</button><button id="rbHome" class="px-6 py-3.5 rounded-xl glass-card hover:bg-gray-800 text-gray-300 text-sm flex items-center justify-center gap-2"><i class="fas fa-house"></i> Menú principal</button>`;
+    $('#rbAgain').onclick=()=>startGame(null,false); $('#rbHome').onclick=()=>show('welcome'); }
+}
+
+/* ===== RÉCORDS ===== */
+function saveStats(){ store.set('el1_stats',S.stats); }
+function renderStats(){ $('#stat-played').textContent=S.stats.played; $('#stat-wins').textContent=S.stats.wins; $('#stat-best').textContent=S.stats.best>=0?TIERS[S.stats.best][0]:'—'; $('#stat-earned').textContent=euros(S.stats.earned); }
+$('#btnResetStats').onclick=()=>{ S.stats={played:0,wins:0,best:-1,earned:0}; saveStats(); renderStats(); toast('Récords borrados'); };
+$('#btnCopyLink').onclick=async()=>{ try{ await navigator.clipboard.writeText(location.href.split('#')[0]); $('#copy-text').textContent='¡Enlace copiado!'; setTimeout(()=>$('#copy-text').textContent='Copiar el enlace del juego',2000); }catch(e){ toast('No se ha podido copiar'); } };
+
+/* ===== MULTIJUGADOR (Firebase) ===== */
+const FB={ ok:false, db:null, uid:null, err:'' , loading:null };
+function initFirebase(){
+  if(FB.loading) return FB.loading;
+  FB.loading=new Promise(res=>{
+    if(!FIREBASE_CONFIG){ FB.err='Esta copia no tiene la base de datos configurada: el modo multijugador no está disponible.'; renderMP(); return res(false); }
+    try{ const app=initializeApp(FIREBASE_CONFIG,'el1'); const auth=getAuth(app); FB.db=getFirestore(app);
+      signInAnonymously(auth).catch(e=>{ FB.err='No se ha podido conectar ('+(e.code||e.message)+').'; renderMP(); res(false); });
+      onAuthStateChanged(auth,u=>{ if(u){ FB.uid=u.uid; FB.ok=true; FB.err=''; renderMP(); res(true); } });
+    }catch(e){ FB.err='No se ha podido iniciar la conexión.'; renderMP(); res(false); }
+  });
+  return FB.loading;
+}
+const roomRef=code=>doc(FB.db,COLECCION,code);
+const myPlayer=()=>({ name:playerName(), avatar:avatar().url, status:'active', level:0, usedPass:false, t:Date.now() });
+let mpTab='create';
+function renderMP(){
+  const off=$('#mp-offline'); off.classList.toggle('hidden',!FB.err); off.textContent=FB.err;
+  $('#mp-forms').classList.toggle('hidden',!!S.mp); $('#mp-lobby').classList.toggle('hidden',!S.mp);
+  $('#tab-create').className='py-2 rounded-lg font-bold text-xs '+(mpTab==='create'?'text-cyan-400 bg-panel border border-cyan-500/30':'text-gray-400 hover:text-white');
+  $('#tab-join').className='py-2 rounded-lg font-bold text-xs '+(mpTab==='join'?'text-cyan-400 bg-panel border border-cyan-500/30':'text-gray-400 hover:text-white');
+  $('#mp-create').classList.toggle('hidden',mpTab!=='create'); $('#mp-join').classList.toggle('hidden',mpTab!=='join');
+  [$('#btnCreateRoom'),$('#btnJoinRoom')].forEach(b=>b.disabled=!FB.ok);
+  if(!S.mp) return;
+  const room=S.mp.room||{}; const ps=Object.entries(room.players||{});
+  if($('#mp-code').textContent!==S.mp.code){ $('#mp-code').textContent=S.mp.code; $('#mp-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(roomLink(S.mp.code)); } $('#mp-count').textContent=`${ps.length} ${ps.length===1?'jugador':'jugadores'}`;
+  $('#mp-players').innerHTML=ps.map(([id,p])=>`<div class="flex items-center justify-between p-2 rounded-xl bg-studio border border-gray-800 text-xs"><div class="flex items-center gap-2"><img src="${esc(p.avatar)}" onerror="this.onerror=null;this.src='${FALLBACK_AV}'" alt="" class="w-7 h-7 rounded-full object-cover border border-amber-400"><span class="font-bold text-white">${esc(p.name)}${id===room.hostId?' 👑':''}${id===S.mp.uid?' <span class="text-cyan-400 font-normal">(tú)</span>':''}</span></div></div>`).join('');
+  $('#btnStartMP').classList.toggle('hidden',!S.mp.isHost); $('#mp-wait').classList.toggle('hidden',S.mp.isHost);
+}
+const roomLink=code=>location.href.split('#')[0]+'#sala='+code;
+$('#btnCopyRoom').onclick=async()=>{ try{ await navigator.clipboard.writeText(roomLink(S.mp.code)); toast('Enlace de la sala copiado'); }catch(e){ toast('No se ha podido copiar'); } };
+let salaPendiente=(location.hash.match(/sala=([A-Z0-9]{6})/i)||[])[1]?.toUpperCase()||null;
+function abrirSalaPendiente(){ if(!salaPendiente) return; const c=salaPendiente; salaPendiente=null; history.replaceState(null,'',location.href.split('#')[0]);
+  show('welcome'); mpTab='join'; openModal('multiplayer'); $('#mp-join-code').value=c; renderMP(); toast('Elige tu nombre y tu avatar y pulsa «Unirme a la sala»'); }
+$('#tab-create').onclick=()=>{ mpTab='create'; renderMP(); };
+$('#tab-join').onclick=()=>{ mpTab='join'; renderMP(); };
+$('#btnCreateRoom').onclick=async()=>{ if(!FB.ok) return; const b=$('#btnCreateRoom'); b.disabled=true;
+  try{ let code; for(let i=0;i<5;i++){ code=rndCode(6); const s=await getDoc(roomRef(code)); if(!s.exists()) break; }
+    await setDoc(roomRef(code),{ code, hostId:FB.uid, status:'lobby', round:0, seed:rndSeed(), created:Date.now(), players:{ [FB.uid]:myPlayer() } });
+    enterRoom(code,true);
+  }catch(e){ console.error(e); toast('No se ha podido crear la sala: '+(e.code||e.message)); } finally{ b.disabled=!FB.ok; } };
+$('#btnJoinRoom').onclick=async()=>{ if(!FB.ok) return; const code=$('#mp-join-code').value.trim().toUpperCase(); if(!/^[A-Z0-9]{6}$/.test(code)){ toast('El código tiene 6 letras o números'); return; }
+  const b=$('#btnJoinRoom'); b.disabled=true;
+  try{ const s=await getDoc(roomRef(code)); if(!s.exists()){ toast('No existe ninguna sala con ese código'); return; }
+    const d=s.data(); if(d.status==='playing' && !(d.players||{})[FB.uid]){ toast('Esa partida ya ha empezado. Espera a la revancha o crea otra sala.'); return; }
+    await updateDoc(roomRef(code),{ ['players.'+FB.uid]:myPlayer() }); enterRoom(code,false);
+  }catch(e){ console.error(e); toast('No se ha podido entrar: '+(e.code||e.message)); } finally{ b.disabled=!FB.ok; } };
+function enterRoom(code,isHost){
+  if(S.mp?.unsub) S.mp.unsub();
+  S.mp={ code, uid:FB.uid, isHost, room:null, round:-1, unsub:null };
+  S.mp.unsub=onSnapshot(roomRef(code),snap=>{ if(!S.mp) return; if(!snap.exists()){ toast('La sala se ha cerrado'); dropRoom(); return; } onRoom(snap.data()); }, e=>{ console.error(e); toast('Conexión perdida con la sala'); });
+  renderMP();
+}
+function onRoom(room){
+  S.mp.room=room; S.mp.isHost=room.hostId===S.mp.uid;
+  if(!(room.players||{})[S.mp.uid] && room.status==='lobby'){ toast('Ya no estás en la sala'); dropRoom(); return; }
+  if(room.status==='playing' && room.round!==S.mp.round){ S.mp.round=room.round; closeModal('multiplayer'); startGame(room.seed,true); return; }
+  if(room.status==='lobby' && S.mp.round>=0 && room.round!==S.mp.round && ['result','level-summary','level-announce'].includes(S.screen)){ S.mp.round=-1; show('welcome'); openModal('multiplayer'); }
+  renderMP(); renderMini(); if(S.screen==='level-summary') renderSummaryStats(); if(S.screen==='result') { renderBoard(); renderResultButtons(); }
+}
+$('#btnStartMP').onclick=async()=>{ if(!S.mp?.isHost) return; try{ const ps=S.mp.room.players||{}; const upd={ status:'playing', round:(S.mp.room.round||0)+1, seed:rndSeed() }; Object.keys(ps).forEach(id=>{ upd[`players.${id}.status`]='active'; upd[`players.${id}.level`]=0; upd[`players.${id}.usedPass`]=false; }); await updateDoc(roomRef(S.mp.code),upd); }catch(e){ toast('No se ha podido iniciar: '+(e.code||e.message)); } };
+async function rematch(){ if(!S.mp?.isHost) return; try{ await updateDoc(roomRef(S.mp.code),{ status:'lobby', round:(S.mp.room.round||0)+1 }); }catch(e){ toast('No se ha podido lanzar la revancha'); } }
+async function leaveRoom(){ if(!S.mp) return; const {code,uid,room}=S.mp; dropRoom();
+  try{ const others=Object.keys(room?.players||{}).filter(id=>id!==uid); const upd={ ['players.'+uid]:deleteField() }; if(room?.hostId===uid && others.length) upd.hostId=others[0]; await updateDoc(roomRef(code),upd); }catch(e){} }
+function dropRoom(){ if(S.mp?.unsub) S.mp.unsub(); S.mp=null; renderMP(); renderMini(); }
+$('#btnLeaveRoom').onclick=()=>leaveRoom();
+function pushProgress(status,level){ if(!S.mp||!FB.ok) return; updateDoc(roomRef(S.mp.code),{ [`players.${S.mp.uid}.status`]:status, [`players.${S.mp.uid}.level`]:level, [`players.${S.mp.uid}.usedPass`]:S.usedPass, [`players.${S.mp.uid}.t`]:Date.now() }).catch(e=>console.warn(e)); }
+function syncMyProfile(){ if(!S.mp||!FB.ok) return; updateDoc(roomRef(S.mp.code),{ [`players.${S.mp.uid}.name`]:playerName(), [`players.${S.mp.uid}.avatar`]:avatar().url }).catch(()=>{}); }
+function ranking(){ const ps=Object.entries(S.mp?.room?.players||{}); return ps.sort((a,b)=>(b[1].status==='won')-(a[1].status==='won') || b[1].level-a[1].level || (a[1].t||0)-(b[1].t||0)); }
+function renderMini(){ const m=$('#mp-mini'); if(!S.mp||!S.mp.room){ m.classList.add('hidden'); return; } m.classList.remove('hidden');
+  m.innerHTML=`<div class="font-bold text-purple-300 mb-1">Sala ${esc(S.mp.code)}</div>`+ranking().map(([id,p])=>`<div class="flex justify-between gap-2"><span class="truncate ${id===S.mp.uid?'text-cyan-300 font-bold':''}">${esc(p.name)}</span><span class="${p.status==='eliminated'?'text-red-400':p.status==='won'?'text-amber-300':'text-emerald-400'}">${p.status==='won'?'🏆':p.status==='eliminated'?'✕ '+(p.level>0?TIERS[p.level-1][0]:'—'):TIERS[Math.min(p.level,10)][0]}</span></div>`).join(''); }
+function renderBoard(){ const b=$('#mp-board'); if(!S.mp||!S.mp.room){ b.classList.add('hidden'); return; } b.classList.remove('hidden'); $('#mp-board-code').textContent='SALA '+S.mp.code;
+  $('#mp-board-list').innerHTML=ranking().map(([id,p],i)=>`<div class="flex items-center justify-between p-2 rounded-xl bg-studio border ${id===S.mp.uid?'border-cyan-500/50':'border-gray-800'} text-sm"><div class="flex items-center gap-2"><span class="w-6 text-center font-display font-black text-amber-300">${i+1}</span><img src="${esc(p.avatar)}" onerror="this.onerror=null;this.src='${FALLBACK_AV}'" alt="" class="w-7 h-7 rounded-full object-cover"><span class="text-gray-100 font-semibold">${esc(p.name)}</span></div><span class="text-xs font-bold px-2 py-0.5 rounded ${p.status==='won'?'bg-amber-500/20 text-amber-300':p.status==='eliminated'?'bg-red-900/60 text-red-300':'bg-emerald-900/60 text-emerald-300'}">${p.status==='won'?'🏆 CLUB DEL 1%':p.status==='eliminated'?(p.level>0?'Llegó al '+TIERS[p.level-1][0]:'Fuera en el 90%'):'Jugando · '+TIERS[Math.min(p.level,10)][0]}</span></div>`).join(''); }
+window.addEventListener('pagehide',()=>{ if(S.mp && S.mp.room?.status==='lobby') leaveRoom(); });
+
+/* ===== INICIO ===== */
+window.__el1=S;
+if(sessionStorage.getItem("el1_ok")){ show("cover"); abrirSalaPendiente(); } else show("auth");
+</script>
+</body>
+</html>
