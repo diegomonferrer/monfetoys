@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CÓDIGO SECRETO — BATTLE ARENA DELUXE</title>
+<style>
+:root{
+ --red:#ff3158;--blue:#2f8cff;--gold:#ffd76a;--bg:#05070d;--panel:rgba(11,16,28,.88);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#05070d;color:#fff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+button,input,select{font:inherit}
+button{border:0;cursor:pointer}
+#app{height:100%;min-height:100vh;position:relative;overflow:hidden;background:
+ radial-gradient(circle at 50% 15%,rgba(58,91,160,.18),transparent 35%),
+ radial-gradient(circle at 15% 85%,rgba(255,49,88,.10),transparent 35%),
+ radial-gradient(circle at 85% 85%,rgba(47,140,255,.10),transparent 35%),#05070d}
+
+/* ===== PORTADA INICIAL A PANTALLA COMPLETA ===== */
+#home{
+  padding:0!important;
+  min-height:100vh!important;
+  background-image:var(--cover-image);
+  background-size:contain;
+  background-position:center center;
+  background-repeat:no-repeat;
+  background-attachment:scroll;
+  background-color:#02030a;
+  background-color:#02030a;
+}
+#home::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(to top,rgba(0,0,0,.10),transparent 28%);
+}
+#home .panel{display:none!important}
+.coverStart{
+  position:absolute;
+  z-index:6;
+  left:50%;
+  bottom:6.5%;
+  transform:translateX(-50%);
+  width:min(390px,42vw);
+  height:min(92px,9vw);
+  min-height:58px;
+  border-radius:999px;
+  background:transparent;
+  border:0;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.coverStart:focus-visible{
+  outline:3px solid #fff;
+  outline-offset:6px;
+}
+.coverHint{
+  position:absolute;
+  z-index:6;
+  left:50%;
+  bottom:2.2%;
+  transform:translateX(-50%);
+  font-size:10px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.72);
+  text-shadow:0 2px 10px #000;
+  pointer-events:none;
+}
+.coverMenu{
+  position:absolute;
+  inset:0;
+  z-index:20;
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+  padding:0 18px 6vh;
+  background:rgba(2,4,12,.46);
+  backdrop-filter:blur(5px);
+}
+.coverMenu.show{display:flex;animation:coverMenuIn .28s ease-out}
+.coverMenuBox{
+  width:min(760px,94vw);
+  padding:22px;
+  border-radius:26px;
+  background:rgba(5,8,16,.92);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 25px 90px rgba(0,0,0,.6),0 0 60px rgba(80,140,255,.16);
+}
+.coverMenuTitle{
+  text-align:center;
+  font-weight:1000;
+  letter-spacing:.12em;
+  font-size:clamp(18px,3vw,30px);
+  margin-bottom:16px;
+}
+.coverMenu .row{margin:0}
+.coverMenu .btn{min-height:54px}
+.coverClose{
+  display:block;
+  margin:12px auto 0;
+  background:transparent;
+  color:#aeb9cc;
+  font-weight:800;
+  font-size:12px;
+}
+.howToPlay{margin:20px 0 2px;padding:18px;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09)}
+.howToPlayTitle{text-align:center;font-size:12px;letter-spacing:.22em;font-weight:1000;color:#ffd76a;margin-bottom:14px}
+.howToPlayGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.howStep{padding:12px 13px;border-radius:14px;background:rgba(3,6,13,.58);border:1px solid rgba(255,255,255,.06)}
+.howStep b{display:block;font-size:11px;letter-spacing:.08em;margin-bottom:5px;color:#fff}
+.howStep span{display:block;color:#aeb9cc;font-size:12px;line-height:1.45}
+.howStep strong{color:#fff}
+@media(max-width:700px){.howToPlay{padding:13px}.howToPlayGrid{grid-template-columns:1fr}.howStep{padding:10px 11px}}
+@keyframes coverMenuIn{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:700px){
+  #home{background-position:center center}
+  .coverStart{width:58vw;height:13vw;min-height:52px;bottom:9%}
+  .coverHint{bottom:3.5%;font-size:8px}
+  .coverMenu{padding-bottom:4vh}
+  .coverMenuBox{padding:16px}
+  .coverMenu .row{display:grid;grid-template-columns:1fr;gap:9px}
+}
+
+#app:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(to bottom,#000,transparent)}
+.screen{position:absolute;inset:0;display:none;z-index:2;padding:clamp(14px,2vw,28px)}
+.screen.active{display:flex}
+.center{align-items:center;justify-content:center}
+.panel{width:min(1180px,96vw);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:clamp(20px,4vw,42px);box-shadow:0 30px 100px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(16px)}
+.logo{text-align:center;font-weight:1000;letter-spacing:.16em;font-size:clamp(30px,6vw,72px);line-height:.95;text-shadow:0 0 35px rgba(100,160,255,.3)}
+.sub{text-align:center;color:#9ba8bd;margin:12px auto 26px;max-width:760px}
+.field{display:grid;gap:8px;margin:14px 0}.field label{font-size:12px;text-transform:uppercase;letter-spacing:.14em;color:#93a1b7;font-weight:800}
+input,select{width:100%;padding:14px 16px;border-radius:14px;border:1px solid #273149;background:#080d18;color:#fff;outline:none}
+.btn{padding:14px 18px;border-radius:14px;color:#fff;background:linear-gradient(135deg,#263754,#172338);font-weight:900;letter-spacing:.04em;box-shadow:0 8px 25px rgba(0,0,0,.25);transition:.2s;min-height:50px}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.btn.red{background:linear-gradient(135deg,#ff3158,#a90031)} .btn.blue{background:linear-gradient(135deg,#2f8cff,#0750c5)} .btn.gold{background:linear-gradient(135deg,#ffe58d,#c88a1c);color:#17120a}
+.btn.ghost{background:transparent;border:1px solid #33405a}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1}
+.avatarGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:24px 0;align-items:start;width:100%}
+.avatar{position:relative;width:100%;aspect-ratio:1/1;border:4px solid #263149;border-radius:50%;background:#080d18;overflow:hidden;padding:0;transition:.25s;box-shadow:0 14px 45px rgba(0,0,0,.45)}
+.avatar img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;transform:scale(1.03)}
+.avatar span{position:absolute;left:10%;right:10%;bottom:7%;padding:9px 8px;border-radius:999px;background:#ffffff;color:#111827;border:2px solid rgba(255,255,255,.9);font-weight:1000;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.avatar:hover{transform:translateY(-8px) scale(1.03);border-color:rgba(255,255,255,.7)}
+.avatar.selected{border-color:var(--gold);box-shadow:0 0 0 5px rgba(255,215,106,.18),0 0 55px rgba(255,215,106,.38),0 20px 55px rgba(0,0,0,.5);transform:translateY(-8px) scale(1.04)}
+.avatar.selected:after{content:"✓";position:absolute;top:7%;right:7%;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#16110a;font-size:22px;font-weight:1000;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+
+.hud{position:absolute;z-index:20;top:12px;left:14px;right:14px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;pointer-events:none}.badge{pointer-events:auto;padding:10px 14px;border:1px solid rgba(255,255,255,.12);background:rgba(5,8,15,.82);border-radius:14px;font-weight:900;backdrop-filter:blur(10px)}
+.captainIdentity{display:none;align-items:center;justify-content:center;gap:9px;min-width:190px;padding:6px 12px;border-radius:16px;background:rgba(5,8,15,.9);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 25px rgba(0,0,0,.25);backdrop-filter:blur(10px);pointer-events:none}.captainIdentity.active{display:flex} .publicTurnIdentity{display:none}.publicTurnIdentity.active{display:flex}.captainIdentity img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 0 18px rgba(255,255,255,.16)}.captainIdentity.red img{border-color:#ff3158;box-shadow:0 0 20px rgba(255,49,88,.35)}.captainIdentity.blue img{border-color:#2f8cff;box-shadow:0 0 20px rgba(47,140,255,.35)}.captainIdentity .captainText{display:flex;flex-direction:column;line-height:1.05}.captainIdentity .captainTeam{font-size:9px;letter-spacing:.15em;font-weight:1000;text-transform:uppercase}.captainIdentity.red .captainTeam{color:#ff5876}.captainIdentity.blue .captainTeam{color:#5aa0ff}.captainIdentity .captainPlayer{font-size:13px;font-weight:1000;color:#fff;margin-top:4px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.boardWrap{position:absolute;top:158px;right:0;bottom:14px;left:0;display:flex;align-items:center;justify-content:center;padding:0 18px;z-index:3}
+.board{position:relative;z-index:4;width:min(1250px,96vw);display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.card{aspect-ratio:1.58;min-width:0;border-radius:15px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(145deg,#151d2d,#0c111c);color:#fff;font-size:clamp(11px,1.55vw,20px);font-weight:1000;padding:10px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.card:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.08),transparent 45%);pointer-events:none}
+.card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.38)}
+.card.revealed{transform:scale(.97);color:#fff}
+.card.red{background:linear-gradient(145deg,#ff3158,#7b001f);box-shadow:0 0 28px rgba(255,49,88,.3)}
+.card.blue{background:linear-gradient(145deg,#2f8cff,#063b94);box-shadow:0 0 28px rgba(47,140,255,.3)}
+.card.neutral{background:linear-gradient(145deg,#596274,#272d39)}
+.card.assassin{background:linear-gradient(145deg,#090909,#000);border-color:#ff3158;box-shadow:0 0 35px rgba(255,0,45,.42)}
+.card.secret{cursor:pointer}
+/* En la vista de los capitanes, la identidad secreta se muestra con el color de toda la casilla. */
+.card.secret.red{background:linear-gradient(145deg,#e52d4f,#72001d);border-color:rgba(255,110,130,.72);box-shadow:0 0 24px rgba(255,49,88,.24)}
+.card.secret.blue{background:linear-gradient(145deg,#287fe3,#063b91);border-color:rgba(100,175,255,.7);box-shadow:0 0 24px rgba(47,140,255,.24)}
+.card.secret.neutral{background:linear-gradient(145deg,#667080,#303744);border-color:rgba(220,225,235,.28)}
+.card.secret.assassin{background:linear-gradient(145deg,#171717,#000);border-color:rgba(255,49,88,.85);box-shadow:0 0 30px rgba(255,0,45,.3)}
+.card.secret.red .roleLabel,.card.secret.blue .roleLabel,.card.secret.neutral .roleLabel,.card.secret.assassin .roleLabel{opacity:.78;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+.card .num{position:absolute;top:6px;left:8px;opacity:.45;font-size:10px}
+.topScores{display:flex;gap:10px;align-items:center}.score{padding:9px 13px;border-radius:13px;font-weight:1000}.score.red{background:rgba(255,49,88,.18);border:1px solid rgba(255,49,88,.35)}.score.blue{background:rgba(47,140,255,.18);border:1px solid rgba(47,140,255,.35)}
+.turn{position:absolute;z-index:9;bottom:14px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:16px;background:rgba(5,8,15,.88);border:1px solid rgba(255,255,255,.12);font-weight:1000;text-align:center;min-width:min(420px,90vw)}
+
+.publicClueBar{position:relative;z-index:12;width:min(900px,92vw);margin:10px auto 14px;display:flex;align-items:center;justify-content:center;gap:14px;padding:12px 18px;border:1px solid rgba(255,215,106,.38);border-radius:16px;background:linear-gradient(135deg,rgba(18,24,38,.96),rgba(7,10,18,.96));box-shadow:0 8px 30px rgba(0,0,0,.25);text-align:center}.publicClueBar .clueKicker{font-size:11px;letter-spacing:.14em;color:#ffd76a;font-weight:900}.publicClueBar strong{font-size:clamp(18px,2.5vw,28px);color:#fff;text-transform:uppercase}.publicClueBar .clueNumber{font-size:18px;font-weight:900;color:#ffd76a;border:1px solid rgba(255,215,106,.45);border-radius:10px;padding:4px 10px}
+.clue{font-size:18px}.tiny{font-size:11px;color:#9ba8bd;text-transform:uppercase;letter-spacing:.12em}
+.overlay{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);backdrop-filter:blur(9px);padding:20px}.overlay.show{display:flex}
+body.captain-mode #overlay{display:none!important;pointer-events:none!important}
+.wordConfirm{width:min(560px,92vw);text-align:center;border-radius:24px;padding:30px;background:linear-gradient(145deg,rgba(17,23,39,.99),rgba(6,9,16,.99));border:1px solid rgba(255,215,106,.35);box-shadow:0 0 90px rgba(0,0,0,.7)}.wordConfirm .confirmWord{font-size:clamp(28px,7vw,58px);font-weight:1000;letter-spacing:.06em;margin:10px 0 22px;text-transform:uppercase}.wordConfirm .confirmHint{color:#aeb9ca;margin-bottom:22px}.wordConfirmActions{display:flex;gap:10px;justify-content:center}.wordConfirmActions button{min-width:150px}.card.selectable{cursor:pointer!important;pointer-events:auto!important}.card.selectable:hover{transform:translateY(-5px) scale(1.015);box-shadow:0 0 0 2px rgba(255,215,106,.32),0 0 35px rgba(255,215,106,.18)}.card.notSelectable{cursor:default!important}
+.battle{width:min(900px,94vw);text-align:center;border-radius:30px;padding:38px;background:linear-gradient(145deg,rgba(17,23,39,.98),rgba(6,9,16,.98));border:1px solid rgba(255,255,255,.15);box-shadow:0 0 100px rgba(0,0,0,.7)}
+.battle h2{font-size:clamp(42px,9vw,100px);margin:0 0 8px;font-weight:1000;letter-spacing:.08em}
+.battle p{font-size:18px;color:#aeb9ca}.big{font-size:70px}
+.flash{animation:flash .55s ease}.shake{animation:shake .5s ease}@keyframes flash{0%{filter:brightness(1)}35%{filter:brightness(3)}100%{filter:brightness(1)}}@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+.particles{position:absolute;inset:0;pointer-events:none;overflow:hidden}.particle{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;animation:rise 2.2s linear forwards}@keyframes rise{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+.hostTools{position:absolute;z-index:20;right:14px;top:66px;display:flex;gap:8px}.hostTools button{padding:9px 12px;border-radius:11px;background:rgba(5,8,15,.85);color:#fff;border:1px solid #303b52}
+#toast{position:fixed;z-index:100;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;transition:.25s;background:#101727;border:1px solid #35425e;padding:13px 18px;border-radius:13px;font-weight:800;max-width:90vw;text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:800px){.avatarGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.avatar{width:100%}.board{gap:6px}.card{border-radius:9px;padding:5px}.boardWrap{padding:68px 7px 48px}.hostTools{top:auto;bottom:62px;right:8px}.turn{bottom:7px}.panel{border-radius:20px}}
+@media(max-width:520px){.board{grid-template-columns:repeat(4,1fr)}.card{aspect-ratio:1.15;font-size:9px}.topScores{gap:4px}.score{padding:7px 8px;font-size:11px}.hud{left:7px;right:7px}.badge{padding:7px 9px;font-size:11px}}
+
+/* ===== CONCURSO SHOW / BATTLE ARENA ===== */
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:120;background:radial-gradient(circle at 50% 50%,transparent 45%,rgba(0,0,0,.38));mix-blend-mode:multiply}
+.stageLights{position:absolute;inset:-20%;pointer-events:none;z-index:1;background:
+ conic-gradient(from 0deg at 50% 10%,transparent 0 8%,rgba(255,255,255,.055) 10%,transparent 14% 26%,rgba(255,255,255,.035) 29%,transparent 34% 50%,rgba(255,255,255,.04) 53%,transparent 58% 100%);
+ animation:lights 12s linear infinite}
+@keyframes lights{to{transform:rotate(360deg)}}
+.screen.active .panel{animation:panelIn .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes panelIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+.heroKicker{text-align:center;color:#7e91b3;letter-spacing:.3em;font-weight:1000;font-size:11px;margin-bottom:14px}
+.arenaTitle{font-size:clamp(28px,5vw,58px);font-weight:1000;text-align:center;letter-spacing:.08em;margin:0}
+.arenaSub{text-align:center;color:#8e9bb0;margin:8px 0 24px}
+.teamStrip{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin:14px 0 20px}
+.teamPod{padding:13px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(7,11,20,.8);text-align:center;font-weight:1000}
+.teamPod.red{box-shadow:inset 0 0 30px rgba(255,49,88,.08)}.teamPod.blue{box-shadow:inset 0 0 30px rgba(47,140,255,.08)}
+.vs{font-weight:1000;color:#697792;font-size:12px;letter-spacing:.2em}
+.progress{height:5px;background:#111a29;border-radius:10px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff3158,#ffd76a,#2f8cff);transition:width .5s}
+.card .stateIcon{position:absolute;right:7px;top:5px;font-size:15px;opacity:.85}
+.card.revealed{animation:revealCard .48s cubic-bezier(.17,.67,.3,1.2)}
+@keyframes revealCard{0%{transform:rotateY(90deg) scale(.82);opacity:.2}65%{transform:rotateY(-8deg) scale(1.03)}100%{transform:none;opacity:1}}
+.card.secret:active{transform:scale(.95)}
+.card.pulse{animation:targetPulse .8s ease-in-out 2}
+@keyframes targetPulse{50%{box-shadow:0 0 0 5px rgba(255,215,106,.22),0 0 45px rgba(255,215,106,.5)}}
+.hud .badge:first-child{letter-spacing:.12em}
+.battle.red{border-color:rgba(255,49,88,.55);box-shadow:0 0 100px rgba(255,49,88,.18)}
+.battle.blue{border-color:rgba(47,140,255,.55);box-shadow:0 0 100px rgba(47,140,255,.18)}
+.battle.assassin{border-color:rgba(255,0,45,.8);box-shadow:0 0 120px rgba(255,0,45,.25)}
+.battle.gold{border-color:rgba(255,215,106,.65);box-shadow:0 0 120px rgba(255,215,106,.15)}
+.battle .kicker{font-size:11px;letter-spacing:.3em;color:#8996aa;font-weight:1000;margin-bottom:10px}
+.battle .winnerName{font-size:clamp(24px,5vw,54px);font-weight:1000;margin:8px 0 20px}
+.resultStars{font-size:28px;letter-spacing:8px;margin:10px 0 20px;animation:stars 1s ease both}
+@keyframes stars{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.countdown{font-size:clamp(52px,13vw,130px);font-weight:1000;line-height:1;text-shadow:0 0 35px currentColor;animation:countPop .8s ease}
+@keyframes countPop{0%{transform:scale(1.6);opacity:0}35%{opacity:1}100%{transform:scale(1)}}
+#soundBtn{position:fixed;z-index:90;right:14px;bottom:14px;width:44px;height:44px;border-radius:50%;background:rgba(5,8,15,.88);color:#fff;border:1px solid #35415a}
+@media(max-width:800px){.teamStrip{gap:7px}.teamPod{padding:9px;font-size:11px}.vs{font-size:10px}}
+
+
+/* ===== TV SHOW INTRO ===== */
+#introShow{position:fixed;inset:0;z-index:80;display:none;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(54,88,150,.22),transparent 28%),radial-gradient(circle at 15% 70%,rgba(255,49,88,.16),transparent 30%),radial-gradient(circle at 85% 70%,rgba(47,140,255,.16),transparent 30%),#03050a}
+#introShow.show{display:flex;align-items:center;justify-content:center}
+.introGrid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:42px 42px;opacity:.5}
+.introGlow{position:absolute;width:70vmax;height:70vmax;border-radius:50%;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 100px rgba(100,160,255,.12),inset 0 0 100px rgba(100,160,255,.08);animation:spinArena 18s linear infinite}
+.introGlow:before,.introGlow:after{content:"";position:absolute;inset:9%;border-radius:50%;border:1px solid rgba(255,255,255,.06)}
+.introGlow:after{inset:20%;border-style:dashed;animation:spinArena 9s linear infinite reverse}
+@keyframes spinArena{to{transform:rotate(360deg)}}
+.introContent{position:relative;width:min(1200px,94vw);text-align:center;z-index:3}
+.introKicker{font-size:11px;letter-spacing:.45em;color:#a5b4ce;font-weight:1000;margin-bottom:16px}
+.introTitle{font-size:clamp(42px,9vw,112px);font-weight:1000;line-height:.82;letter-spacing:.08em;margin:0;text-shadow:0 0 50px rgba(130,180,255,.28)}
+.introTitle span{display:block;font-size:.38em;letter-spacing:.38em;margin-top:22px;color:#b9c5d8}
+.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(10px,4vw,50px);margin:40px auto;width:min(1100px,94vw)}
+.introTeam{position:relative;padding:20px;border-radius:28px;background:rgba(8,12,21,.78);border:1px solid rgba(255,255,255,.1);overflow:hidden}
+.introTeam.red{box-shadow:0 0 70px rgba(255,49,88,.13);border-color:rgba(255,49,88,.35)}
+.introTeam.blue{box-shadow:0 0 70px rgba(47,140,255,.13);border-color:rgba(47,140,255,.35)}
+.introTeam img{width:min(270px,28vw);height:min(270px,28vw);min-width:140px;min-height:140px;border-radius:50%;object-fit:cover;border:5px solid rgba(255,255,255,.12);box-shadow:0 18px 60px rgba(0,0,0,.45)}
+.introTeam.red img{box-shadow:0 0 55px rgba(255,49,88,.28)}.introTeam.blue img{box-shadow:0 0 55px rgba(47,140,255,.28)}
+.teamName{font-size:clamp(22px,4vw,42px);font-weight:1000;margin-top:13px;letter-spacing:.08em}
+.captainName{font-size:12px;color:#9caac0;margin-top:5px;letter-spacing:.16em;text-transform:uppercase}
+.vsBig{font-size:clamp(30px,6vw,74px);font-weight:1000;color:#fff;text-shadow:0 0 35px rgba(255,255,255,.25);animation:vsPulse 1.3s ease-in-out infinite}
+@keyframes vsPulse{50%{transform:scale(1.12);filter:brightness(1.5)}}
+.introLine{height:2px;width:min(760px,80vw);margin:0 auto 24px;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:.18}
+.enterArena{width:min(420px,90vw);font-size:16px;min-height:58px;letter-spacing:.12em}
+.teamChoice{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+.choiceCard{border:2px solid #263149;background:#080d18;border-radius:24px;padding:10px;position:relative;overflow:hidden}
+.choiceCard img{width:100%;height:230px;object-fit:cover;border-radius:17px}
+.choiceCard.red:hover{border-color:var(--red)}.choiceCard.blue:hover{border-color:var(--blue)}
+.choiceLabel{position:absolute;left:22px;right:22px;bottom:20px;border-radius:14px;padding:12px;background:rgba(0,0,0,.72);font-weight:1000;letter-spacing:.12em}
+.revealCurtain{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none;background:#02040a;animation:curtainOpen 1.4s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes curtainOpen{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 50% 0 50%);opacity:0}}
+@media(max-width:700px){.duel{gap:5px;margin:25px auto}.introTeam{padding:10px;border-radius:18px}.introTeam img{width:32vw;height:32vw;min-width:100px;min-height:100px}.teamName{font-size:18px}.teamChoice{grid-template-columns:1fr 1fr}.choiceCard img{height:170px}}
+
+
+/* ===== FINAL PREMIUM BOARD ===== */
+.gameBackdrop{position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(circle at 50% 50%,rgba(85,120,190,.08),transparent 35%),
+ linear-gradient(180deg,rgba(255,255,255,.015),transparent 30%)}
+.arenaFrame{position:absolute;inset:62px 10px 58px;border:1px solid rgba(255,255,255,.06);border-radius:26px;pointer-events:none;box-shadow:inset 0 0 80px rgba(0,0,0,.25)}
+.card{isolation:isolate;perspective:900px}
+.card:after{content:"";position:absolute;inset:-2px;border-radius:inherit;opacity:0;z-index:-1;transition:.2s}
+.card.secret{border-color:rgba(255,215,106,.22);box-shadow:0 0 0 1px rgba(255,215,106,.04),0 12px 28px rgba(0,0,0,.25)}
+.card.secret:hover{box-shadow:0 0 0 2px rgba(255,215,106,.18),0 0 28px rgba(255,215,106,.14);border-color:rgba(255,215,106,.5)}
+.card.revealed.red:after{opacity:1;box-shadow:0 0 38px rgba(255,49,88,.35)}
+.card.revealed.blue:after{opacity:1;box-shadow:0 0 38px rgba(47,140,255,.35)}
+.card.revealed.assassin:after{opacity:1;box-shadow:0 0 48px rgba(255,0,45,.48)}
+.card.revealed.neutral:after{opacity:1;box-shadow:0 0 24px rgba(180,190,205,.18)}
+.card .wordGlow{position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.18) 50%,transparent 80%);transform:translateX(-120%);pointer-events:none}
+.card.revealed .wordGlow{animation:sweep .7s ease .05s both}
+@keyframes sweep{to{transform:translateX(120%)}}
+.card .roleLabel{position:absolute;bottom:5px;left:7px;right:7px;font-size:8px;letter-spacing:.12em;opacity:.55;font-weight:1000}
+.gameMeta{position:absolute;z-index:20;top:67px;left:50%;transform:translateX(-50%);padding:7px 15px;border-radius:14px;background:rgba(5,8,15,.88);border:1px solid rgba(255,255,255,.1);font-size:10px;font-weight:1000;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;pointer-events:none}.gameMeta .metaRound{color:#aeb9cc}.gameMeta .metaTurn.red{color:#ff5876}.gameMeta .metaTurn.blue{color:#5aa0ff}
+.captainTools{position:absolute;z-index:20;left:50%;top:100px;bottom:auto;transform:translateX(-50%);width:min(720px,94vw);display:none;gap:8px;padding:7px;border-radius:17px;background:rgba(5,8,15,.94);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 35px rgba(0,0,0,.35);backdrop-filter:blur(12px)}
+.captainTools.active{display:flex;pointer-events:auto}
+.captainTools input{flex:1;min-width:0;padding:11px 13px}
+.captainTools button{flex:0 0 auto;padding:11px 15px}
+.turnBadge{font-size:11px;letter-spacing:.14em;color:#aab6c9;text-transform:uppercase;margin-right:8px}
+.scoreBig{font-size:clamp(18px,3vw,30px);font-weight:1000}
+.endStats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.statBox{padding:14px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+.statBox b{display:block;font-size:25px}.statBox span{font-size:10px;color:#8f9cb0;letter-spacing:.12em}
+.confettiPiece{position:fixed;top:-20px;width:9px;height:14px;z-index:110;pointer-events:none;animation:confettiFall 2.8s linear forwards}
+@keyframes confettiFall{to{transform:translate(var(--dx),110vh) rotate(720deg);opacity:0}}
+@media(max-width:800px){.hud{top:8px;left:7px;right:7px;grid-template-columns:auto 1fr auto;gap:5px}.captainIdentity{min-width:0;padding:4px 8px;gap:6px}.captainIdentity img{width:34px;height:34px}.captainIdentity .captainPlayer{font-size:10px;max-width:100px}.captainIdentity .captainTeam{font-size:7px}.captainIdentity .captainText{line-height:1}.gameMeta{top:52px;font-size:8px;padding:6px 10px}.captainTools{top:82px;bottom:auto;width:min(720px,96vw);padding:5px;gap:5px}.boardWrap{top:130px;bottom:8px;padding:0 7px}.arenaFrame{inset:59px 5px 52px}.card .roleLabel{font-size:6px}}
+
+
+/* ===== PISTA DEL TURNO + AJUSTE RESPONSIVE FINAL ===== */
+.publicClueBar{
+  position:absolute!important;
+  z-index:12!important;
+  top:140px!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  width:min(720px,92vw)!important;
+  min-height:34px!important;
+  height:34px!important;
+  padding:5px 14px!important;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  box-sizing:border-box;
+  border-radius:10px;
+  background:rgba(8,12,21,.94);
+  border:1px solid rgba(255,215,106,.38);
+  box-shadow:0 8px 22px rgba(0,0,0,.28);
+  pointer-events:none!important;
+}
+.publicClueBar .clueKicker{font-size:9px;letter-spacing:.14em;font-weight:1000;color:#ffd76a;white-space:nowrap}
+.publicClueBar strong{font-size:14px;color:#fff;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+.publicClueBar .clueNumber{min-width:25px;height:25px;padding:0 7px;border-radius:7px;display:grid;place-items:center;background:#ffd76a;color:#17120a;font-size:13px;font-weight:1000}
+
+/* Separación clara: HUD → controles de pista → barra de pista → tablero. */
+@media(min-width:801px){
+  .captainTools{top:94px!important}
+  .boardWrap{top:180px!important;bottom:8px!important;padding:0 10px!important}
+}
+
+/* Monitores de poca altura: el tablero se reduce proporcionalmente para que
+   ninguna fila pueda invadir las celdas de información superiores. */
+@media(max-height:760px) and (min-width:801px){
+  .gameMeta{top:54px!important}
+  .captainTools{top:84px!important}
+  .publicClueBar{top:136px!important;height:34px!important;min-height:34px!important}
+  .boardWrap{top:176px!important;bottom:8px!important}
+  .board{width:min(1250px,94vw,calc((100vh - 190px)*2.15))!important}
+  .card{font-size:clamp(10px,1.35vw,17px)!important}
+}
+
+@media(max-width:800px){
+  .publicClueBar{top:134px!important;width:min(94vw,650px)!important;height:32px!important;min-height:32px!important}
+  .publicClueBar strong{font-size:12px}
+  .captainTools{top:82px!important}
+  .boardWrap{top:172px!important;bottom:8px!important;padding:0 7px!important}
+}
+@media(max-height:700px) and (min-width:801px){
+  .publicClueBar{top:132px!important}
+  .boardWrap{top:172px!important}
+  .board{width:min(1200px,92vw,calc((100vh - 186px)*2.1))!important}
+}
+
+/* ===== INTRO BATTLE ARENA: AJUSTE AUTOMÁTICO A CUALQUIER ALTURA ===== */
+#introShow.show{overflow:hidden}
+#introShow .introContent{
+  box-sizing:border-box;
+  max-height:none;
+  transform-origin:center center;
+  will-change:transform;
+}
+
+/* ===== V19: BOTÓN ENTRAR EN LA ARENA — HIT AREA GARANTIZADA ===== */
+#introShow.show{pointer-events:auto!important}
+#introShow .introContent{pointer-events:auto!important;z-index:100!important}
+#introShow .enterArena{position:relative!important;z-index:1000!important;pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation!important}
+#introShow .enterArena *{pointer-events:none!important}
+
+/* V21: hit-area real del botón y texto de cartas públicas siempre visible */
+#introShow.show{pointer-events:auto!important}
+#introShow .introContent{pointer-events:auto!important;position:relative!important;z-index:100!important}
+#introShow .enterArena{position:relative!important;z-index:9999!important;pointer-events:auto!important;cursor:pointer!important;isolation:isolate!important;display:block!important;margin-left:auto!important;margin-right:auto!important}
+#introShow .enterArena *{pointer-events:none!important}
+#board .card:not(.secret), #board .card.revealed, #board .card.revealed *{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.65)!important;opacity:1!important;visibility:visible!important}
+#board .card.revealed{filter:none!important}
+#board .card.revealed .word, #board .card.revealed .cardWord, #board .card.revealed span{color:#fff!important;opacity:1!important;visibility:visible!important}
+
+
+/* ===== V2: AJUSTES DE LA AUDITORÍA ===== */
+.hudLeft{display:flex;gap:8px;align-items:center;pointer-events:auto}
+.exitBtn{color:#fff;cursor:pointer;background:rgba(80,10,25,.85)!important;border-color:rgba(255,49,88,.45)!important}
+.guessBar{flex:1;display:none;align-items:center;gap:10px;min-width:0}
+.guessBar .guessInfo{flex:1;font-size:12px;color:#d7deea;line-height:1.3;min-width:0}
+.guessBar .guessInfo b{color:#ffd76a}
+.guessBar button{flex:0 0 auto;padding:10px 14px}
+.guessBar button:disabled{opacity:.45;cursor:not-allowed}
+.seat{display:flex;align-items:center;gap:12px;justify-content:center;margin:8px auto;padding:10px 16px;border-radius:16px;max-width:460px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);font-size:16px;line-height:1.25}
+.seat.red.ready{border-color:rgba(255,49,88,.55);box-shadow:inset 0 0 25px rgba(255,49,88,.12)}
+.seat.blue.ready{border-color:rgba(47,140,255,.55);box-shadow:inset 0 0 25px rgba(47,140,255,.12)}
+.seat img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.seat span{display:flex;flex-direction:column;text-align:left}
+.seat small{font-size:10px;letter-spacing:.12em;color:#9fb0c8;margin-top:3px}
+.seatWait{color:#8f9db2}
+.seatFree{margin-left:auto;background:rgba(255,49,88,.18);color:#ffb3c1;border:1px solid rgba(255,49,88,.4);border-radius:10px;padding:6px 10px}
+.seatHost{text-align:center;color:#8f9db2;font-size:13px;margin-top:10px}
+#lobbyStartBtn:disabled{opacity:.5;cursor:not-allowed}
+.btn:disabled{opacity:.6;cursor:wait}
+.confirmModal{position:fixed;inset:0;z-index:130;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);padding:20px}
+.confirmModal.show{display:flex}
+.confirmBox{width:min(460px,92vw);text-align:center;border-radius:22px;padding:26px;background:linear-gradient(145deg,rgba(17,23,39,.99),rgba(6,9,16,.99));border:1px solid rgba(255,215,106,.4);box-shadow:0 0 90px rgba(0,0,0,.7)}
+.confirmBox h3{margin:0 0 10px;letter-spacing:.08em}
+.confirmBox p{color:#aeb9ca;margin:0 0 20px;line-height:1.45}
+.rejoinBtn{display:none;width:100%;margin-top:10px}
+.card .cardWord{position:relative;z-index:1;overflow-wrap:anywhere}
+@media(max-width:800px){.guessBar .guessInfo{font-size:11px}.guessHint{display:none}.captainTools.guessing .turnBadge{display:none}.guessBar button{padding:9px 11px;font-size:12px;min-height:40px}.hudLeft{gap:4px}.exitBtn{padding:7px 9px!important}}
+</style>
+</head>
+<body>
+<audio id="bgMusic" loop preload="auto">
+  <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/b/bb/Musopen_-_In_the_Hall_Of_The_Mountain_King.ogg/Musopen_-_In_the_Hall_Of_The_Mountain_King.ogg.mp3" type="audio/mpeg">
+  <source src="https://upload.wikimedia.org/wikipedia/commons/b/bb/Musopen_-_In_the_Hall_Of_The_Mountain_King.ogg" type="audio/ogg">
+</audio>
+<div id="app"><div class="stageLights"></div><button id="soundBtn" onclick="toggleSound()" title="Sonido">🔊</button>
+  <div id="particles" class="particles"></div>
+
+  <section id="home" class="screen active center" style="--cover-image:url('https://drive.google.com/thumbnail?id=1QCkd_iEBz5xQyRdUDtE19fflgBfH2Zld&sz=w2400')">
+    <!-- La imagen contiene la portada y el botón ¡EMPEZAR!; este botón transparente lo hace interactivo. -->
+    <button class="coverStart" onclick="openCoverMenu()" aria-label="Empezar Código Secreto"></button>
+    <div class="coverHint">Toca ¡EMPEZAR! para entrar en la arena</div>
+
+    <div id="coverMenu" class="coverMenu" aria-hidden="true">
+      <div class="coverMenuBox">
+        <div class="coverMenuTitle">ENTRA EN LA BATTLE ARENA</div>
+        <div class="row">
+          <button class="btn gold" onclick="show('create');closeCoverMenu()">CREAR SALA</button>
+          <button class="btn blue" onclick="show('join');closeCoverMenu()">UNIRME A UNA SALA</button>
+          <button class="btn ghost" onclick="show('spectator');closeCoverMenu()">PANTALLA PÚBLICA</button>
+        </div>
+        <button id="rejoinBtn" class="btn rejoinBtn" onclick="rejoinRoom()">↩ VOLVER A MI SALA</button>
+        <div class="howToPlay">
+          <div class="howToPlayTitle">CÓMO SE JUEGA</div>
+          <div class="howToPlayGrid">
+            <div class="howStep"><b>1 · CREA LA SALA</b><span>El Game Master crea la sala en la pantalla grande (tele, ordenador o tablet) y comparte el código de 6 letras.</span></div>
+            <div class="howStep"><b>2 · ELIGE BANDO</b><span>Cada capitán, en su móvil, pulsa <strong>UNIRME A UNA SALA</strong>, escribe el código y elige <strong>ROJO</strong> o <strong>AZUL</strong>. Solo los capitanes ven los colores secretos.</span></div>
+            <div class="howStep"><b>3 · DA UNA PISTA</b><span>En tu turno, escribe una pista (que no sea una palabra del tablero) y un número del 1 al 9: cuántas palabras intentará tu equipo.</span></div>
+            <div class="howStep"><b>4 · DESCUBRE PALABRAS</b><span>Tu equipo dice una palabra en voz alta y tú la tocas en tu móvil. Si es vuestra, seguís (hasta el número de la pista); si no, cambia el turno. Tras acertar una, podéis <strong>plantaros</strong>.</span></div>
+            <div class="howStep"><b>5 · EVITA AL ASESINO</b><span>Si descubres la casilla negra con el asesino, <strong>la partida termina inmediatamente</strong>.</span></div>
+            <div class="howStep"><b>OBJETIVO</b><span>Descubrir todas las palabras de tu equipo antes que el rival. El equipo que empieza tiene 9 y el otro 8, para compensar. Las palabras no se repiten entre partidas.</span></div>
+          </div>
+        </div>
+        <button class="coverClose" onclick="closeCoverMenu()">CERRAR</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="create" class="screen center">
+    <div class="panel">
+      <div class="logo" style="font-size:clamp(30px,5vw,54px)">CREAR SALA</div>
+      <div class="field"><label>Tu nombre</label><input id="hostName" value="Game Master" maxlength="24"></div>
+      <div class="field"><label>Avatar</label><div id="hostAvatars" class="avatarGrid"></div></div>
+      <button id="createBtn" class="btn gold" onclick="createRoom()">CREAR SALA Y PREPARAR TABLERO</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="show('home')">VOLVER</button>
+    </div>
+  </section>
+
+  <section id="join" class="screen center">
+    <div class="panel">
+      <div class="logo" style="font-size:clamp(30px,5vw,54px)">UNIRME</div>
+      <div class="field"><label>Código de sala</label><input id="roomInput" maxlength="8" placeholder="Ej. AB12CD" autocomplete="off" autocapitalize="characters"></div>
+      <div class="field"><label>Nombre</label><input id="joinName" placeholder="Tu nombre" maxlength="24"></div>
+      <div class="field"><label>Avatar</label><div id="joinAvatars" class="avatarGrid"></div></div>
+      <div class="tiny" style="margin:14px 0 8px;text-align:center">ELIGE TU BANDO</div>
+<div class="teamChoice">
+<button id="joinRedBtn" class="choiceCard red" onclick="joinRoom('red')"><div class="teamIcon">🔴</div><span class="choiceLabel">CAPITÁN ROJO</span></button>
+<button id="joinBlueBtn" class="choiceCard blue" onclick="joinRoom('blue')"><div class="teamIcon">🔵</div><span class="choiceLabel">CAPITÁN AZUL</span></button>
+</div>
+      <button class="btn ghost" style="margin-top:10px" onclick="show('home')">VOLVER</button>
+    </div>
+  </section>
+
+  <section id="lobby" class="screen center">
+    <div class="panel">
+      <div class="logo" style="font-size:clamp(30px,5vw,54px)">SALA <span id="lobbyCode"></span></div>
+      <div id="lobbySub" class="sub">Comparte este código con los dos capitanes.</div>
+      <div id="lobbyInfo"></div>
+      <div class="row" style="margin-top:20px">
+        <button id="lobbyStartBtn" class="btn gold" onclick="startGame()">INICIAR BATALLA</button>
+        <button class="btn ghost" onclick="copyRoom()">COPIAR CÓDIGO</button>
+        <button id="lobbyMusicBtn" class="btn ghost" onclick="toggleSound()">🔊 MÚSICA</button>
+        <button class="btn ghost" onclick="leaveToHome()">SALIR</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="hud">
+      <div class="hudLeft"><button id="exitBtn" class="badge exitBtn" type="button" onclick="leaveToHome()">✕ SALIR</button><div class="badge">SALA <span id="roomLabel">----</span></div></div>
+      <div id="captainIdentity" class="captainIdentity">
+        <img id="captainIdentityImg" src="" alt="Avatar">
+        <div class="captainText"><span id="captainIdentityTeam" class="captainTeam">CAPITÁN</span><span id="captainIdentityName" class="captainPlayer"></span></div>
+      </div>
+      <div id="publicTurnIdentity" class="captainIdentity publicTurnIdentity">
+        <img id="publicTurnIdentityImg" src="" alt="Avatar del turno">
+        <div class="captainText"><span id="publicTurnIdentityTeam" class="captainTeam">TURNO</span><span id="publicTurnIdentityName" class="captainPlayer"></span></div>
+      </div>
+      <div class="topScores" style="justify-self:end">
+        <div class="score red">🔴 <span id="redScore">0</span></div>
+        <div class="score blue">🔵 <span id="blueScore">0</span></div>
+      </div>
+    </div>
+    <div class="hostTools" id="hostTools" style="display:none">
+      <button onclick="newRound()">↻ NUEVA RONDA</button><button onclick="finishGame()">■ TERMINAR</button>
+    </div>
+    <div id="publicClueBar" class="publicClueBar" style="display:none"><span class="clueKicker">PISTA DEL TURNO</span><strong id="publicClueText"></strong><span id="publicClueNumber" class="clueNumber"></span></div>
+    <div class="gameBackdrop"></div><div class="arenaFrame"></div><div class="boardWrap"><div id="board" class="board"></div></div>
+    <div id="gameMeta" class="gameMeta"><span class="metaRound">RONDA <b id="metaRoundNum">1</b></span> · <span id="metaTurn" class="metaTurn">TURNO</span></div>
+    <div id="captainTools" class="captainTools">
+      <span id="captainTurnBadge" class="turnBadge">PISTA</span>
+      <input id="clueInput" class="clueField" placeholder="Escribe la pista para tu equipo…" maxlength="32" autocomplete="off">
+      <input id="numberInput" class="clueField" inputmode="numeric" type="number" min="1" max="9" placeholder="Nº" style="max-width:72px">
+      <button class="btn gold clueField" onclick="publishClue()">DAR PISTA</button>
+      <div id="guessBar" class="guessBar"><span id="guessInfo" class="guessInfo"></span><button id="passBtn" class="btn ghost" onclick="passTurn()">✋ PLANTARSE</button></div>
+    </div>
+  </section>
+
+  <section id="spectator" class="screen center">
+    <div class="panel">
+      <div class="logo" style="font-size:clamp(30px,5vw,54px)">PANTALLA PÚBLICA</div>
+      <div class="field"><label>Código de sala</label><input id="spectatorRoom" maxlength="8" placeholder="Ej. AB12CD" autocomplete="off" autocapitalize="characters"></div>
+      <button id="spectatorBtn" class="btn blue" onclick="joinSpectator()">VER TABLERO</button>
+      <button class="btn ghost" style="margin-top:10px" onclick="show('home')">VOLVER</button>
+      <p class="tiny" style="text-align:center;margin-top:18px">Aquí se muestran las palabras, pero no sus identidades secretas.</p>
+    </div>
+  </section>
+
+  <div id="overlay" class="overlay"><div id="battleBox" class="battle"></div></div>
+  <div id="toast"></div>
+  <div id="confirmModal" class="confirmModal"><div class="confirmBox"><h3 id="confirmTitle">¿SEGURO?</h3><p id="confirmMsg"></p><div class="row"><button id="confirmCancel" class="btn ghost">CANCELAR</button><button id="confirmOk" class="btn gold">SÍ</button></div></div></div>
+</div>
+<div id="introShow">
+  <div class="introGrid"></div><div class="introGlow"></div>
+  <div class="introContent">
+    <div class="introKicker">★ CÓDIGO SECRETO ★</div>
+    <h1 class="introTitle">BATTLE ARENA<span>EL ENFRENTAMIENTO COMIENZA AHORA</span></h1>
+    <div class="duel">
+      <div class="introTeam red"><img id="introRedImg" src=""><div class="teamName">EQUIPO ROJO</div><div id="introRedName" class="captainName">CAPITÁN</div></div>
+      <div class="vsBig">VS</div>
+      <div class="introTeam blue"><img id="introBlueImg" src=""><div class="teamName">EQUIPO AZUL</div><div id="introBlueName" class="captainName">CAPITÁN</div></div>
+    </div>
+    <div class="introLine"></div>
+    <button id="enterArenaBtn" class="btn gold enterArena" type="button">ENTRAR EN LA ARENA ⚡</button>
+  </div>
+</div>
+
+
+<!-- Firebase compat: fácil de pegar en Google Sites -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* =====================================================================
+   CÓDIGO SECRETO — BATTLE ARENA
+   Roles: Game Master (crea la sala y suele ser la pantalla grande),
+   2 capitanes (cada uno en su móvil, ven los colores secretos) y
+   pantallas públicas opcionales.
+   Todas las jugadas se validan con transacciones en Firebase.
+   ===================================================================== */
+const firebaseConfig={
+ apiKey:"AIzaSyAirDgMtoaCK6hbHt-tYT4IhoSkrbUVh3M",
+ authDomain:"codigo-secreto-9f041.firebaseapp.com",
+ databaseURL:"https://codigo-secreto-9f041-default-rtdb.europe-west1.firebasedatabase.app/",
+ projectId:"codigo-secreto-9f041",
+ storageBucket:"codigo-secreto-9f041.firebasestorage.app",
+ messagingSenderId:"373426617179",
+ appId:"1:373426617179:web:2d8def75f7889720c1387e"
+};
+
+const ROOT='secretCodeArena';
+const N=24;
+const SESSION_KEY='cs_session_v2';
+const LOCAL_HISTORY_KEY='cs_used_words_v2';
+const TEAM={red:'ROJO',blue:'AZUL'};
+const TEAM_EMOJI={red:'🔴',blue:'🔵'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const other=t=>t==='red'?'blue':'red';
+const norm=w=>String(w||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-5);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const store={
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+
+const avatars={
+ diego:{id:"diego",name:"Diego",url:"https://lh3.googleusercontent.com/d/1OyCE3YvAZsMGllGYk9ogIAPiubpXloua"},
+ noa:{id:"noa",name:"Noa",url:"https://lh3.googleusercontent.com/d/1Jc9kd6dXdr9ceL1WjTjwzzk9B79wXRHt"},
+ clara:{id:"clara",name:"Clara",url:"https://lh3.googleusercontent.com/d/1GW0O32XSo4J36EZqqGxv-guiReW1bpDc"},
+ mia:{id:"mia",name:"Mía",url:"https://lh3.googleusercontent.com/d/1nOMG5Z9x_LfT7nZyffx2vTyfFv4akx64"}
+};
+function avatarById(id){return avatars[id]||avatars.diego}
+
+/* ===== BANCO DE PALABRAS (sin repeticiones; ~700 palabras = ~29 partidas sin repetir ninguna) ===== */
+const WORD_TEXT=`
+GATO PERRO TIGRE LEÓN ÁGUILA BALLENA DELFÍN PINGÜINO JIRAFA ELEFANTE CEBRA CANGURO KOALA PANDA ZORRO LOBO OSO CONEJO
+TORTUGA SERPIENTE COCODRILO TIBURÓN PULPO MEDUSA CANGREJO CABALLO VACA OVEJA CERDO GALLINA PATO BÚHO LORO MURCIÉLAGO
+ARDILLA RATÓN HORMIGA ABEJA MARIPOSA ARAÑA CARACOL CAMELLO GORILA MONO FLAMENCO CISNE PAVO RENO FOCA MAPACHE ERIZO
+LAGARTO RANA GUSANO MOSQUITO LIBÉLULA HIPOPÓTAMO RINOCERONTE JAGUAR HÁMSTER PALOMA CUERVO GAVIOTA SALMÓN SARDINA
+CABRA BURRO TOPO CASTOR NUTRIA LLAMA ESCORPIÓN GRILLO MARIQUITA CALAMAR GAMBA LANGOSTA BISONTE CIERVO HURÓN TUCÁN
+PIZZA CHOCOLATE CAFÉ PAELLA TORTILLA HELADO PAN QUESO MANZANA PLÁTANO NARANJA LIMÓN FRESA SANDÍA MELÓN UVA PERA PIÑA
+CEREZA COCO TOMATE PATATA ZANAHORIA CEBOLLA AJO PIMIENTO LECHUGA ARROZ PASTA SOPA HUEVO MIEL AZÚCAR SAL PIMIENTA
+GALLETA TARTA CHURRO TURRÓN PALOMITAS HAMBURGUESA BOCADILLO SALCHICHA JAMÓN ACEITE VINAGRE MANTEQUILLA YOGUR LECHE
+ZUMO TÉ CARAMELO CHICLE ACEITUNA ALMENDRA NUEZ CACAHUETE MAÍZ GARBANZO LENTEJA SETA AGUACATE MANDARINA KIWI MELOCOTÓN
+CALABAZA PEPINO BERENJENA BRÓCOLI CROQUETA FLAN BIZCOCHO MAGDALENA CRUASÁN NATA GOFRE CREPE POLLO FIDEO ALBÓNDIGA
+RELOJ LLAVE CANDADO MESA SILLA SOFÁ CAMA ALMOHADA MANTA LÁMPARA ESPEJO VENTANA PUERTA ESCALERA TECHO SUELO PARED
+ALFOMBRA CORTINA ARMARIO CAJÓN NEVERA HORNO SARTÉN OLLA CUCHARA TENEDOR CUCHILLO PLATO VASO TAZA BOTELLA JARRA TOALLA
+JABÓN CEPILLO PEINE TIJERAS AGUJA HILO BOTÓN CREMALLERA PARAGUAS MALETA MOCHILA BOLSO CARTERA MONEDA BILLETE TARJETA
+SOBRE SELLO CARTA LIBRO CUADERNO LÁPIZ BOLÍGRAFO GOMA REGLA PEGAMENTO PAPEL CAJA CESTA BOLSA VELA CERILLA LINTERNA
+BOMBILLA ENCHUFE CABLE PILA MANDO TECLADO PANTALLA ORDENADOR TELÉFONO MÓVIL CÁMARA RADIO TELEVISIÓN ALTAVOZ AURICULARES
+ROBOT MÁQUINA MOTOR RUEDA TORNILLO MARTILLO CLAVO SIERRA HACHA PALA RASTRILLO CUBO ESCOBA FREGONA GRIFO DUCHA BAÑERA
+PERCHA PINZA IMÁN BRÚJULA MAPA GLOBO COMETA PELOTA BALÓN RAQUETA BATE PATINES BICICLETA MONOPATÍN COLUMPIO TOBOGÁN
+PELUCHE MUÑECA PUZLE DADO AJEDREZ DOMINÓ YOYÓ PEONZA TAMBOR GUITARRA PIANO VIOLÍN FLAUTA TROMPETA BATERÍA MICRÓFONO
+SOMBRERO GORRA BUFANDA GUANTE CALCETÍN ZAPATO BOTA SANDALIA CAMISA CAMISETA PANTALÓN FALDA VESTIDO CHAQUETA ABRIGO
+JERSEY PIJAMA BAÑADOR CINTURÓN CORBATA GAFAS ANILLO COLLAR PULSERA PENDIENTE CORONA MÁSCARA DISFRAZ CAPA ZAPATILLA
+CASTILLO PALACIO TORRE PUENTE TÚNEL CUEVA ISLA PLAYA MONTAÑA VOLCÁN DESIERTO SELVA BOSQUE RÍO LAGO MAR OCÉANO CASCADA
+VALLE PRADO GRANJA JARDÍN PARQUE PLAZA CALLE CARRETERA AUTOPISTA ESTACIÓN AEROPUERTO PUERTO FARO HOSPITAL ESCUELA
+UNIVERSIDAD BIBLIOTECA MUSEO TEATRO CINE CIRCO ZOO ACUARIO ESTADIO PISCINA GIMNASIO MERCADO TIENDA SUPERMERCADO
+PANADERÍA FARMACIA BANCO CATEDRAL PIRÁMIDE TEMPLO FÁBRICA OFICINA CÁRCEL COCINA SALÓN BALCÓN TERRAZA SÓTANO DESVÁN
+GARAJE CHIMENEA FUENTE POZO MURALLA LABERINTO CAMPAMENTO IGLÚ CABAÑA RASCACIELOS ALDEA CIUDAD PUEBLO OASIS GLACIAR
+AVIÓN TREN BARCO COCHE AUTOBÚS METRO TAXI CAMIÓN TRACTOR MOTO HELICÓPTERO SUBMARINO COHETE VELERO CANOA BALSA TRANVÍA
+AMBULANCIA EXCAVADORA GRÚA PATINETE CARRO TRINEO NAVE CARAVANA LANCHA FURGONETA
+SOL LUNA ESTRELLA PLANETA GALAXIA METEORITO ASTEROIDE SATÉLITE MARTE SATURNO JÚPITER TIERRA NUBE LLUVIA NIEVE HIELO
+RAYO TRUENO TORMENTA VIENTO TORNADO HURACÁN ARCOÍRIS NIEBLA ROCÍO GRANIZO FUEGO HUMO CENIZA ROCA PIEDRA ARENA BARRO
+POLVO HOJA RAMA RAÍZ TRONCO FLOR ROSA TULIPÁN GIRASOL MARGARITA CACTUS PALMERA PINO ROBLE SEMILLA HIERBA MUSGO CORAL
+PERLA CONCHA OLA MAREA ORO PLATA BRONCE HIERRO DIAMANTE ESMERALDA RUBÍ CRISTAL ESPACIO ECLIPSE AMANECER ATARDECER
+NOCHE SOMBRA LUZ ECO TERREMOTO CRÁTER CONSTELACIÓN
+DRAGÓN PIRATA NINJA VAMPIRO FANTASMA MOMIA SIRENA HADA BRUJA MAGO GIGANTE ENANO DUENDE UNICORNIO MONSTRUO ZOMBI
+ALIENÍGENA SUPERHÉROE HÉROE PRINCESA PRÍNCIPE REY REINA CABALLERO ESPÍA DETECTIVE TESORO MAGIA VARITA POCIÓN HECHIZO
+CALDERO ESPADA ESCUDO ARCO FLECHA CAÑÓN ARMADURA TRONO FARAÓN GLADIADOR VIKINGO SAMURÁI LADRÓN OGRO GENIO
+MÉDICO ENFERMERA BOMBERO POLICÍA PROFESOR CARTERO COCINERO PANADERO PILOTO ASTRONAUTA MARINERO PESCADOR GRANJERO
+JARDINERO PINTOR ESCRITOR CANTANTE ACTOR BAILARÍN PAYASO MALABARISTA ÁRBITRO PORTERO JUEZ CIENTÍFICO INVENTOR
+ARQUITECTO FOTÓGRAFO PELUQUERO DENTISTA VETERINARIO CARPINTERO MECÁNICO SOCORRISTA REPARTIDOR
+FÚTBOL BALONCESTO TENIS NATACIÓN CICLISMO ESQUÍ SURF BOXEO KÁRATE GOLF RUGBY VOLEIBOL ATLETISMO MARATÓN GOL MEDALLA
+TROFEO COPA PREMIO CAMPEÓN EQUIPO PARTIDO RED PORTERÍA CANASTA PODIO SILBATO
+FIESTA MÚSICA CUMPLEAÑOS REGALO VACACIONES VIAJE AVENTURA SECRETO MISTERIO SORPRESA SUEÑO RISA CHISTE CUENTO LEYENDA
+HISTORIA JUEGO RETO CARRERA PISTA MENSAJE NOTICIA PERIÓDICO REVISTA PELÍCULA SERIE CANCIÓN BAILE CONCIERTO DESFILE
+CARNAVAL NAVIDAD VERANO INVIERNO OTOÑO PRIMAVERA CALOR FRÍO TIEMPO HORA MINUTO CALENDARIO SEMANA DOMINGO ALARMA
+BANDERA ESTATUA MONUMENTO FRONTERA PASAPORTE RECETA RUIDO SILENCIO VOZ GRITO SUSURRO BESO ABRAZO AMIGO FAMILIA ABUELO
+BEBÉ GEMELO VECINO FOTO ÁLBUM POSTAL VIDEOJUEGO CONTRASEÑA INTERNET CORREO SEMÁFORO ROTONDA VOLANTE FRENO GASOLINA
+MANO PIE CABEZA OJO OREJA NARIZ BOCA DIENTE LENGUA PELO BARBA BIGOTE CORAZÓN HUESO ESQUELETO CEREBRO RODILLA CODO
+HOMBRO DEDO UÑA ESPALDA CARTÓN PLÁSTICO MADERA LANA SEDA ALGODÓN TINTA PINTURA PINCEL LIENZO MARCO RELÁMPAGO
+TELESCOPIO MICROSCOPIO LUPA PRISMÁTICOS TERMÓMETRO BALANZA CRONÓMETRO PARACAÍDAS ANCLA TIMÓN REMO MÁSTIL
+HUELLA PLUMA ALA COLA CUERNO GARRA NIDO TELARAÑA PANAL HORMIGUERO MADRIGUERA ESTANQUE ACANTILADO
+`;
+const WORDS=(()=>{const seen=new Set(),out=[];WORD_TEXT.split(/[\s,]+/).forEach(w=>{w=w.trim();if(!w)return;const k=norm(w);if(!k||seen.has(k))return;seen.add(k);out.push(w);});return out;})();
+
+/* ===== AUDIO ===== */
+let audioCtx=null, soundOn=store.get('cs_sound')!=='off';
+function audioStart(){try{if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended')audioCtx.resume()}catch(e){}}
+function tone(freq,dur=.12,type='sine',gain=.035,delay=0){
+ if(!soundOn)return; audioStart(); if(!audioCtx)return;
+ try{
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(0,audioCtx.currentTime+delay);g.gain.linearRampToValueAtTime(gain,audioCtx.currentTime+delay+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+delay+dur);o.connect(g);g.connect(audioCtx.destination);
+  o.start(audioCtx.currentTime+delay);o.stop(audioCtx.currentTime+delay+dur+.03);
+ }catch(e){}
+}
+function sfx(kind){
+ if(kind==='click'){tone(520,.07,'square',.025);tone(760,.08,'square',.018,.055)}
+ if(kind==='good'){tone(523,.12,'triangle',.035);tone(659,.14,'triangle',.035,.08);tone(784,.22,'triangle',.045,.17)}
+ if(kind==='bad'){tone(220,.22,'sawtooth',.035);tone(150,.32,'sawtooth',.03,.14)}
+ if(kind==='assassin'){tone(110,.42,'sawtooth',.05);tone(70,.5,'sawtooth',.04,.18)}
+ if(kind==='win'){[523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.05,i*.13))}
+ if(kind==='tension'){[330,349,330,349].forEach((f,i)=>tone(f,.16,'square',.02,i*.22))}
+}
+document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')},true);
+
+/* Música de fondo: Grieg, «En la gruta del rey de la montaña» (dominio público, Musopen / Wikimedia Commons).
+   Se ofrece en MP3 (iPhone/iPad) y en OGG. */
+const bgAudio=$('bgMusic');
+function startMusic(){
+  if(!soundOn||!bgAudio)return;
+  try{bgAudio.muted=false;bgAudio.volume=.38;const p=bgAudio.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}
+}
+function stopMusic(){if(bgAudio){try{bgAudio.pause();}catch(e){}}}
+function updateSoundButtons(){
+  const b=$('soundBtn'),lb=$('lobbyMusicBtn');
+  if(b)b.textContent=soundOn?'🔊':'🔇';
+  if(lb)lb.textContent=soundOn?'🔊 MÚSICA':'🔇 MÚSICA';
+}
+function toggleSound(){
+  soundOn=!soundOn;
+  store.set('cs_sound',soundOn?'on':'off');
+  updateSoundButtons();
+  if(soundOn){audioStart(); if(currentScreen()!=='game')startMusic();}
+  else stopMusic();
+}
+
+/* ===== FIREBASE ===== */
+let db=null,auth=null,uid=null,authReadyPromise=null;
+function init(){
+ try{
+  firebase.initializeApp(firebaseConfig);
+  auth=firebase.auth();
+  db=firebase.database();
+  authReadyPromise=new Promise((resolve,reject)=>{
+    let settled=false;
+    const done=(fn,v)=>{if(settled)return;settled=true;try{unsub()}catch(e){};fn(v)};
+    const unsub=auth.onAuthStateChanged(user=>{if(user){uid=user.uid;done(resolve,user)}});
+    if(!auth.currentUser) auth.signInAnonymously().catch(err=>done(reject,err));
+    setTimeout(()=>done(reject,Object.assign(new Error('timeout'),{code:'auth/timeout'})),12000);
+  });
+  authReadyPromise.catch(e=>{console.error('Firebase Auth:',e);toast('❌ '+friendlyError(e))});
+ }catch(e){
+  console.error('Firebase init:',e);
+  toast('❌ No se pudo iniciar la conexión online. Comprueba Internet y recarga.');
+ }
+}
+async function ensureFirebaseReady(){
+  if(!db||!auth) throw Object.assign(new Error('no-firebase'),{code:'no-firebase'});
+  if(uid) return uid;
+  const user=await authReadyPromise; uid=user.uid; return uid;
+}
+function friendlyError(e){
+  const code=(e&&e.code)||'', msg=(e&&e.message)||String(e||'');
+  if(/PERMISSION_DENIED|permission/i.test(code+msg)) return 'Firebase ha rechazado el acceso: revisa las reglas de Realtime Database.';
+  if(/operation-not-allowed|admin-restricted/.test(code)) return 'Activa el inicio de sesión «Anónimo» en Firebase Authentication.';
+  if(/network|timeout|unavailable|disconnect/i.test(code+msg)) return 'No hay conexión con el servidor. Comprueba Internet e inténtalo de nuevo.';
+  if(code==='no-firebase') return 'La conexión online no se ha cargado. Recarga la página.';
+  return msg||'Ha ocurrido un error inesperado.';
+}
+const roomRef=(r=room)=>db.ref(`${ROOT}/rooms/${r}`);
+
+/* ===== ESTADO ===== */
+let room=null, role=null, team=null, selectedAvatar='diego', myCaptain={name:'',avatar:'diego'};
+let state=null, captainsData={}, mySecrets=null;
+let listeners=[], listenToken=0, firstSnapshot=true, lastEventId=null, busy=false, revealBusy=false;
+let introShowing=false, enteringArena=false;
+const suspense=new Set();
+
+function saveSession(){store.set(SESSION_KEY,JSON.stringify({room,role,team,name:myCaptain.name,avatar:myCaptain.avatar,t:Date.now()}))}
+function readSession(){try{const s=JSON.parse(store.get(SESSION_KEY)||'null');if(s&&s.room&&Date.now()-s.t<12*3600*1000)return s;}catch(e){}return null}
+function clearSession(){store.del(SESSION_KEY)}
+
+/* ===== PANTALLAS ===== */
+function currentScreen(){const a=document.querySelector('.screen.active');return a?a.id:null}
+function show(id){
+ if(id==='home')closeCoverMenu();
+ document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));
+ if(id==='game')stopMusic(); else startMusic();
+}
+
+function openCoverMenu(){
+  audioStart();startMusic();
+  const m=$('coverMenu'); if(!m)return;
+  const s=readSession();
+  const rb=$('rejoinBtn');
+  if(rb){
+    if(s&&!room){
+      rb.style.display='block';
+      rb.textContent='↩ VOLVER A LA SALA '+s.room+' · '+(s.role==='host'?'GAME MASTER':s.role==='captain'?'CAPITÁN '+TEAM[s.team]:'PANTALLA PÚBLICA');
+    } else rb.style.display='none';
+  }
+  m.classList.add('show'); m.setAttribute('aria-hidden','false');
+}
+function closeCoverMenu(){const m=$('coverMenu');if(!m)return;m.classList.remove('show');m.setAttribute('aria-hidden','true')}
+
+function avatarPicker(id,initial='diego'){
+ const el=$(id); if(!el)return; el.innerHTML='';
+ Object.values(avatars).forEach(a=>{
+  const b=document.createElement('button');
+  b.type='button'; b.dataset.avatar=a.id;
+  b.className='avatar'+(a.id===initial?' selected':'');
+  b.innerHTML='<img src="'+esc(a.url)+'" alt="'+esc(a.name)+'" referrerpolicy="no-referrer"><span>'+esc(a.name)+'</span>';
+  b.onclick=()=>{selectedAvatar=a.id;document.querySelectorAll('.avatarGrid .avatar').forEach(x=>x.classList.toggle('selected',x.dataset.avatar===a.id));};
+  el.appendChild(b);
+ });
+}
+avatarPicker('hostAvatars');
+avatarPicker('joinAvatars');
+
+$('home').addEventListener('click',e=>{if(e.target.closest('#coverMenu'))return;openCoverMenu()});
+$('coverMenu').addEventListener('click',e=>e.stopPropagation());
+
+/* ===== TABLERO Y PALABRAS ===== */
+function genCode(){const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=ch[Math.floor(Math.random()*ch.length)];return s}
+function normCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* Elige N palabras que no hayan salido en partidas anteriores.
+   El historial se guarda en Firebase (compartido por todos los dispositivos) y en este navegador.
+   Cuando se han usado todas, empieza un ciclo nuevo evitando las del último tablero. */
+let lastCycleNotice=false;
+async function pickWords(prevWords=[]){
+  const local=new Set(JSON.parse(store.get(LOCAL_HISTORY_KEY)||'[]'));
+  const prev=new Set((prevWords||[]).map(norm));
+  let picked=null; lastCycleNotice=false;
+  const choose=(usedSet)=>{
+    let pool=WORDS.filter(w=>!usedSet.has(norm(w))&&!prev.has(norm(w)));
+    let cycled=false;
+    if(pool.length<N){pool=WORDS.filter(w=>!prev.has(norm(w)));cycled=true;}
+    return {words:shuffle(pool).slice(0,N),cycled};
+  };
+  try{
+    const res=await db.ref(`${ROOT}/wordHistory`).transaction(cur=>{
+      cur=cur||{};
+      const used=new Set(Object.keys(cur.used||{}));
+      local.forEach(k=>used.add(k));
+      const r=choose(used);
+      picked=r.words; lastCycleNotice=r.cycled;
+      const out={};
+      if(!r.cycled) used.forEach(k=>out[k]=true);
+      picked.forEach(w=>out[norm(w)]=true);
+      return {used:out,cycle:(cur.cycle||1)+(r.cycled?1:0),updatedAt:Date.now()};
+    });
+    if(!res.committed) throw new Error('word history not committed');
+  }catch(e){
+    console.warn('Historial de palabras en Firebase no disponible; se usa el de este dispositivo.',e);
+    const r=choose(local); picked=r.words; lastCycleNotice=r.cycled;
+  }
+  const newLocal=lastCycleNotice?new Set():local;
+  picked.forEach(w=>newLocal.add(norm(w)));
+  store.set(LOCAL_HISTORY_KEY,JSON.stringify([...newLocal]));
+  if(lastCycleNotice) toast('♻️ Ya habían salido todas las palabras del banco: empieza un ciclo nuevo.');
+  return picked;
+}
+async function buildBoard(round,prevWords){
+  const words=await pickWords(prevWords);
+  if(words.length!==N) throw new Error('No se pudieron generar las 24 casillas del tablero.');
+  const start=Math.random()<.5?'red':'blue';
+  // Reparto clásico: quien empieza tiene 9 palabras, el rival 8 (compensa la ventaja de salir), 6 neutrales y 1 asesino
+  const roles=shuffle([...Array(9).fill(start),...Array(8).fill(other(start)),...Array(6).fill('neutral'),'assassin']);
+  return {words,roles,start,round,boardId:rid()};
+}
+function publicFromBoard(b){
+  return {
+    words:b.words,revealed:Array(N).fill(false),revealedRoles:Array(N).fill(''),
+    turn:b.start,startTeam:b.start,redScore:0,blueScore:0,
+    redTotal:b.roles.filter(r=>r==='red').length,blueTotal:b.roles.filter(r=>r==='blue').length,
+    clue:'',clueNumber:0,clueGuesses:0,round:b.round,boardId:b.boardId,
+    event:{id:rid(),kind:'round',round:b.round,turn:b.start,ts:Date.now()}
+  };
+}
+const arr=(v)=>{if(Array.isArray(v))return v;const a=[];if(v&&typeof v==='object')Object.keys(v).forEach(k=>a[+k]=v[k]);return a};
+const isRevealed=(s,i)=>!!arr(s.revealed)[i];
+const roleShown=(s,i)=>arr(s.revealedRoles)[i]||'';
+const secretsReady=()=>!!(mySecrets&&state&&mySecrets.boardId===state.boardId&&arr(mySecrets.roles).length===N);
+const secretAt=i=>secretsReady()?arr(mySecrets.roles)[i]:null;
+
+/* ===== CREAR / UNIRSE ===== */
+function setBusy(on,btnId,label){
+  busy=on;
+  const b=btnId&&$(btnId);
+  if(b){if(on){b.dataset.label=b.textContent;b.textContent=label||'⏳ CONECTANDO…';b.disabled=true}else{b.textContent=b.dataset.label||b.textContent;b.disabled=false}}
+}
+
+async function createRoom(){
+  if(busy)return;
+  setBusy(true,'createBtn','⏳ CREANDO SALA…');
+  try{
+    await ensureFirebaseReady();
+    const hostName=($('hostName').value||'').trim().slice(0,24)||'Game Master';
+    const avatar=selectedAvatar||'diego';
+    const b=await buildBoard(1,[]);
+    let code=null,lastErr=null;
+    for(let a=0;a<8&&!code;a++){
+      const c=genCode();
+      const exists=await db.ref(`${ROOT}/rooms/${c}/host`).once('value');
+      if(exists.exists())continue; // código ya usado: se prueba otro
+      try{
+        await db.ref(`${ROOT}/rooms/${c}`).set({
+          host:{uid,name:hostName,avatar,createdAt:Date.now()},
+          public:Object.assign(publicFromBoard(b),{status:'lobby',hostName,hostAvatar:avatar,captainNames:{},captainAvatars:{},createdAt:Date.now()}),
+          secrets:{red:{boardId:b.boardId,roles:b.roles},blue:{boardId:b.boardId,roles:b.roles}}
+        });
+        code=c;
+      }catch(e){lastErr=e;if(!/permission/i.test((e.code||'')+(e.message||'')))throw e;}
+    }
+    if(!code) throw lastErr||new Error('No se pudo generar un código de sala libre. Inténtalo de nuevo.');
+    room=code; role='host'; team=null; myCaptain={name:hostName,avatar};
+    saveSession(); listen();
+    toast('🏆 Sala '+code+' creada. Comparte el código con los capitanes.');
+  }catch(e){
+    console.error('CREATE ROOM ERROR',e);
+    toast('❌ No se pudo crear la sala: '+friendlyError(e));
+  }finally{setBusy(false,'createBtn')}
+}
+
+async function joinRoom(t,opts={}){
+  if(busy)return;
+  const code=normCode(opts.room??$('roomInput').value);
+  const name=(opts.name??$('joinName').value??'').trim().slice(0,24)||('Capitán '+(t==='red'?'Rojo':'Azul'));
+  const avatar=opts.avatar??selectedAvatar??'diego';
+  if(!code){toast('Introduce el código de la sala.');return}
+  setBusy(true,t==='red'?'joinRedBtn':'joinBlueBtn','⏳');
+  try{
+    await ensureFirebaseReady();
+    const st=await db.ref(`${ROOT}/rooms/${code}/public/status`).once('value');
+    if(!st.exists()){toast('❌ La sala '+code+' no existe. Revisa el código.');return}
+    let occupant=null;
+    const r=await db.ref(`${ROOT}/rooms/${code}/captains/${t}`).transaction(cur=>{
+      occupant=null;
+      if(cur&&cur.uid&&cur.uid!==uid){occupant=cur;return}
+      return {uid,name,avatar,joinedAt:Date.now()};
+    });
+    if(!r.committed){toast('⚠️ El puesto de capitán '+TEAM[t]+' ya está ocupado'+(occupant&&occupant.name?' por '+occupant.name:'')+'. Elige el otro bando o pide al Game Master que lo libere.');return}
+    // Si este dispositivo ocupaba el otro bando, lo libera
+    const upd={['captainNames/'+t]:name,['captainAvatars/'+t]:avatar};
+    const prevSeat=(await db.ref(`${ROOT}/rooms/${code}/captains/${other(t)}/uid`).once('value')).val();
+    if(prevSeat===uid){upd['captainNames/'+other(t)]=null;upd['captainAvatars/'+other(t)]=null;}
+    await db.ref(`${ROOT}/rooms/${code}/public`).update(upd);
+    if(prevSeat===uid) await db.ref(`${ROOT}/rooms/${code}/captains/${other(t)}`).transaction(cur=>cur&&cur.uid===uid?null:undefined);
+    room=code; role='captain'; team=t; myCaptain={name,avatar};
+    saveSession(); listen();
+    toast('✅ Eres el capitán '+TEAM[t]+' de la sala '+code+'.');
+  }catch(e){
+    console.error('JOIN ERROR',e);
+    toast('❌ No se pudo entrar: '+friendlyError(e));
+  }finally{setBusy(false,t==='red'?'joinRedBtn':'joinBlueBtn')}
+}
+
+async function joinSpectator(codeArg){
+  if(busy)return;
+  const code=normCode(codeArg??$('spectatorRoom').value);
+  if(!code){toast('Introduce el código de la sala.');return}
+  setBusy(true,'spectatorBtn','⏳ CONECTANDO…');
+  try{
+    await ensureFirebaseReady();
+    const st=await db.ref(`${ROOT}/rooms/${code}/public/status`).once('value');
+    if(!st.exists()){toast('❌ La sala '+code+' no existe.');return}
+    room=code; role='spectator'; team=null;
+    saveSession(); listen();
+  }catch(e){toast('❌ '+friendlyError(e))}
+  finally{setBusy(false,'spectatorBtn')}
+}
+
+async function rejoinRoom(){
+  const s=readSession(); if(!s)return;
+  closeCoverMenu();
+  if(s.role==='captain'){$('roomInput').value=s.room;return joinRoom(s.team,{room:s.room,name:s.name,avatar:s.avatar})}
+  if(s.role==='spectator')return joinSpectator(s.room);
+  try{
+    await ensureFirebaseReady();
+    const h=await db.ref(`${ROOT}/rooms/${s.room}/host/uid`).once('value');
+    if(h.val()!==uid){toast('❌ No se puede recuperar el papel de Game Master desde este dispositivo.');clearSession();return}
+    room=s.room; role='host'; team=null; myCaptain={name:s.name,avatar:s.avatar}; listen();
+  }catch(e){toast('❌ '+friendlyError(e))}
+}
+
+/* ===== ESCUCHA EN TIEMPO REAL ===== */
+function detach(){listeners.forEach(f=>{try{f()}catch(e){}});listeners=[];listenToken++}
+function on(ref,cb,quiet){
+  const tk=listenToken;
+  const h=ref.on('value',snap=>{if(tk===listenToken)cb(snap.val())},err=>{console.warn(err);if(tk===listenToken&&!quiet)toast('❌ '+friendlyError(err))});
+  listeners.push(()=>ref.off('value',h));
+}
+function listen(){
+  detach();
+  state=null; captainsData={}; mySecrets=null; firstSnapshot=true; lastEventId=null; builtBoardId=null;
+  resetEvents();
+  on(roomRef().child('captains'),v=>{
+    const prev=captainsData; captainsData=v||{};
+    if(role==='captain'&&prev&&prev[team]&&prev[team].uid===uid&&(!captainsData[team]||captainsData[team].uid!==uid)){
+      toast('⚠️ El Game Master ha liberado tu puesto de capitán.');
+      leaveRoom(); show('home'); return;
+    }
+    renderLobby();
+  });
+  if(role==='captain') on(roomRef().child('secrets/'+team),v=>{mySecrets=v;render()},true);
+  on(roomRef().child('public'),onPublic);
+}
+
+function onPublic(s){
+  if(!s){toast('La sala ya no existe.');leaveRoom();show('home');return}
+  const prev=state; state=s;
+  const roundChanged=prev&&prev.boardId!==s.boardId;
+  if(roundChanged){resetEvents();closeBattle()}
+
+  if(s.status==='lobby'){
+    if(currentScreen()!=='lobby')show('lobby');
+    renderLobby();
+  }else{
+    const starting=prev&&prev.status==='lobby'&&s.status==='game';
+    if(starting&&role!=='captain'){showArenaIntro()}
+    else if(currentScreen()!=='game'&&!introShowing){show('game')}
+  }
+
+  const ev=s.event;
+  if(firstSnapshot){lastEventId=ev&&ev.id;firstSnapshot=false}
+  else if(ev&&ev.id&&ev.id!==lastEventId){
+    lastEventId=ev.id;
+    if(Date.now()-(ev.ts||0)<30000||!ev.ts) handleEvent(ev);
+  }
+  render();
+}
+
+function leaveRoom(){
+  detach();
+  room=null; role=null; team=null; state=null; mySecrets=null; captainsData={};
+  clearSession(); resetEvents(); closeBattle();
+  $('introShow').classList.remove('show'); introShowing=false;
+  document.body.classList.remove('captain-mode');
+}
+
+async function leaveToHome(){
+  const inGame=state&&state.status==='game'&&!state.winner;
+  if(inGame){
+    const ok=await askConfirm('¿SALIR DE LA SALA?',role==='host'
+      ?'La partida sigue guardada: podrás volver desde «Volver a la sala».'
+      :'Podrás volver a entrar con el mismo código desde este dispositivo.');
+    if(!ok)return;
+    const s=readSession(); leaveRoom(); if(s)store.set(SESSION_KEY,JSON.stringify(s)); // se conserva para volver
+  }else{
+    if(role==='captain'&&room&&state&&state.status==='lobby'){
+      const r=room,t=team;
+      try{await db.ref(`${ROOT}/rooms/${r}/public`).update({['captainNames/'+t]:null,['captainAvatars/'+t]:null});
+          await db.ref(`${ROOT}/rooms/${r}/captains/${t}`).transaction(cur=>cur&&cur.uid===uid?null:undefined);}catch(e){}
+    }
+    leaveRoom();
+  }
+  show('home');
+}
+
+/* ===== SALA DE ESPERA ===== */
+function renderLobby(){
+  if(!room||!state)return;
+  $('lobbyCode').textContent=room;
+  const c=captainsData||{};
+  const seat=t=>{
+    const p=c[t];
+    const free=role==='host'&&p&&state.status==='lobby'?`<button class="seatFree" onclick="freeSeat('${t}')" title="Liberar puesto">✕</button>`:'';
+    if(!p)return `<div class="seat ${t}"><span class="seatDot">${TEAM_EMOJI[t]}</span><span class="seatWait">Esperando capitán ${TEAM[t].toLowerCase()}…</span></div>`;
+    return `<div class="seat ${t} ready"><img src="${esc(avatarById(p.avatar).url)}" referrerpolicy="no-referrer" alt=""><span><b>${esc(p.name)}</b><small>CAPITÁN ${TEAM[t]} · LISTO${p.uid===uid?' (TÚ)':''}</small></span>${free}</div>`;
+  };
+  $('lobbyInfo').innerHTML=seat('red')+seat('blue')+`<div class="seatHost">Game Master: <b>${esc(state.hostName||'Game Master')}</b></div>`;
+  const startBtn=$('lobbyStartBtn');
+  const both=!!(c.red&&c.blue);
+  startBtn.style.display=role==='host'?'':'none';
+  startBtn.disabled=!both;
+  startBtn.textContent=both?'INICIAR BATALLA':'FALTAN CAPITANES';
+  $('lobbySub').textContent=role==='host'
+    ?'Comparte este código. Cada capitán, en su móvil: ¡EMPEZAR! → UNIRME A UNA SALA → escribe el código y elige bando.'
+    :role==='captain'?'¡Dentro! Espera a que el Game Master inicie la batalla.'
+    :'Pantalla pública conectada. La batalla empezará en cuanto el Game Master la inicie.';
+}
+async function freeSeat(t){
+  if(role!=='host')return;
+  const ok=await askConfirm('¿LIBERAR PUESTO?','El capitán '+TEAM[t]+' saldrá de la sala y otra persona podrá ocupar su puesto.');
+  if(!ok)return;
+  try{
+    await roomRef().child('captains/'+t).set(null);
+    await roomRef().child('public').update({['captainNames/'+t]:null,['captainAvatars/'+t]:null});
+  }catch(e){toast('❌ '+friendlyError(e))}
+}
+async function startGame(){
+  try{
+    if(role!=='host')throw new Error('Solo el Game Master puede iniciar la partida.');
+    await ensureFirebaseReady();
+    const c=(await roomRef().child('captains').once('value')).val()||{};
+    if(!c.red||!c.blue){toast('⚠️ Necesitas un capitán rojo y un capitán azul para comenzar.');return}
+    await roomRef().child('public').update({status:'game'});
+  }catch(e){toast('❌ No se pudo iniciar la partida: '+friendlyError(e))}
+}
+
+/* ===== INTRO ===== */
+function fitArenaIntro(){
+  const overlay=$('introShow');const content=overlay&&overlay.querySelector('.introContent');
+  if(!overlay||!content||!overlay.classList.contains('show'))return;
+  content.style.transform='scale(1)';
+  requestAnimationFrame(()=>{
+    const available=Math.max(120,window.innerHeight-20);
+    const natural=Math.max(content.scrollHeight,content.getBoundingClientRect().height);
+    content.style.transform=`scale(${Math.min(1,available/natural)})`;
+  });
+}
+function showArenaIntro(){
+  const c=captainsData||{};
+  $('introRedName').textContent=c.red?(c.red.name||'CAPITÁN'):'CAPITÁN ROJO';
+  $('introBlueName').textContent=c.blue?(c.blue.name||'CAPITÁN'):'CAPITÁN AZUL';
+  $('introRedImg').src=avatarById(c.red&&c.red.avatar).url;
+  $('introBlueImg').src=avatarById(c.blue&&c.blue.avatar).url;
+  introShowing=true; enteringArena=false;
+  $('introShow').classList.add('show');
+  stopMusic();
+  requestAnimationFrame(()=>{
+    fitArenaIntro();
+    $('introRedImg').addEventListener('load',fitArenaIntro,{once:true});
+    $('introBlueImg').addEventListener('load',fitArenaIntro,{once:true});
+  });
+  sfx('win'); burst('gold');
+}
+const enterArenaButton=$('enterArenaBtn');
+enterArenaButton.addEventListener('click',enterArena);
+document.addEventListener('pointerdown',function(e){
+  const intro=$('introShow');
+  if(!intro.classList.contains('show'))return;
+  const r=enterArenaButton.getBoundingClientRect();
+  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){e.preventDefault();e.stopPropagation();enterArena()}
+},true);
+function enterArena(){
+  if(enteringArena)return;
+  enteringArena=true;
+  $('introShow').classList.remove('show');
+  const curtain=document.createElement('div');curtain.className='revealCurtain';curtain.innerHTML='<div class="countdown">⚡</div>';$('app').appendChild(curtain);
+  setTimeout(()=>curtain.remove(),1450);
+  show('game'); render();
+  showCountdown(()=>{introShowing=false;render();if(state&&state.turn&&!state.winner)showTurnTransition(state.turn,true)});
+}
+function showCountdown(done){
+  if(role==='captain'){if(done)done();return}
+  const box=$('battleBox');
+  box.className='battle gold';
+  $('overlay').classList.add('show');
+  let n=3;
+  const tick=()=>{
+    box.innerHTML='<div class="kicker">BATTLE ARENA</div><div class="countdown">'+n+'</div><p>PREPARAOS…</p>';
+    tone(n===1?880:660,.12,'square',.035);
+    if(n--<=1){setTimeout(()=>{closeBattle();if(done)done()},650);return}
+    setTimeout(tick,700);
+  };
+  tick();
+}
+
+/* ===== EVENTOS PÚBLICOS (cinemática en pantalla grande, avisos en móviles de capitán) ===== */
+let evQueue=[], evRunning=false, evToken=0;
+function resetEvents(){evToken++;evQueue=[];suspense.clear()}
+function handleEvent(ev){
+  if(role==='captain'){captainNotice(ev);return}
+  evQueue.push(ev); runEvents();
+}
+async function runEvents(){
+  if(evRunning)return; evRunning=true;
+  const tk=evToken;
+  try{while(evQueue.length&&tk===evToken){
+    const ev=evQueue.shift();
+    // Si se acumulan jugadas (toques muy seguidos), se resumen para no ir con retraso
+    const quick=evQueue.some(e=>e.kind!=='clue');
+    await playEvent(ev,tk,quick);
+  }}
+  finally{evRunning=false;if(evQueue.length)runEvents()}
+}
+function captainName(t){return (state&&state.captainNames&&state.captainNames[t])||('Capitán '+(t==='red'?'Rojo':'Azul'))}
+function resultInfo(ev){
+  const t=ev.team,ty=ev.type;
+  const title=ty==='assassin'?'☠️ ¡ASESINO!':ty==='neutral'?'NEUTRAL':ty===t?'¡ACIERTO!':'¡COLOR CONTRARIO!';
+  let msg;
+  if(ty==='assassin')msg='EL ASESINO HA TERMINADO LA PARTIDA';
+  else if(ty==='neutral')msg='NADIE PUNTÚA · CAMBIO DE TURNO';
+  else if(ty===t)msg='¡PUNTO PARA '+TEAM[t]+'! · '+(ev.winner?'¡NO QUEDAN PALABRAS!':ev.next===t?'PODÉIS SEGUIR':'FIN DE LA PISTA · CAMBIO DE TURNO');
+  else msg='¡PUNTO PARA '+TEAM[ty]+'! · CAMBIO DE TURNO';
+  const style=ty==='assassin'?'assassin':ty==='neutral'?'gold':ty;
+  return {title,msg,style};
+}
+async function playEvent(ev,tk,quick){
+  const alive=()=>tk===evToken;
+  if(ev.kind==='reveal'&&quick&&!ev.winner){
+    suspense.delete(ev.index); render(); pulseCard(ev.index);
+    const r=resultInfo(ev);
+    battle('«'+ev.word+'» · '+r.title,r.msg,r.style,ev.type===ev.team?'good':'bad');
+    await wait(1100); return;
+  }
+  if(ev.kind==='reveal'){
+    suspense.add(ev.index); render(); pulseCard(ev.index);
+    battle('ELECCIÓN DEL CAPITÁN',TEAM_EMOJI[ev.team]+' '+captainName(ev.team)+' va a descubrir: “'+ev.word+'”',ev.team,'tension');
+    await wait(2600); if(!alive())return;
+    suspense.delete(ev.index); render();
+    const r=resultInfo(ev);
+    battle(r.title,r.msg,r.style,ev.type==='assassin'?'assassin':ev.type===ev.team?'good':'bad');
+    await wait(2800); if(!alive())return;
+    if(ev.winner){winnerCelebration(ev.winner);await wait(800);return}
+    if(ev.next&&ev.next!==ev.team){showTurnTransition(ev.next);await wait(2400);if(alive())closeBattle();return}
+    closeBattle();
+  }else if(ev.kind==='pass'){
+    battle('TURNO TERMINADO','EL EQUIPO '+TEAM[ev.team]+' SE PLANTA · AHORA JUEGA '+TEAM[ev.next],ev.next,'click');
+    await wait(2600); if(alive())closeBattle();
+  }else if(ev.kind==='round'){
+    battle('NUEVA RONDA','RONDA '+ev.round+' · EMPIEZA EL EQUIPO '+TEAM[ev.turn],ev.turn||'gold','win');
+    await wait(3000); if(alive())closeBattle();
+  }else if(ev.kind==='finish'){
+    if(ev.winner==='red'||ev.winner==='blue')winnerCelebration(ev.winner);
+    else battle('PARTIDA TERMINADA','¡EMPATE!','gold','win');
+    await wait(800);
+  }else if(ev.kind==='clue'){
+    sfx('good');
+    const bar=$('publicClueBar'); if(bar){bar.classList.remove('flash');void bar.offsetWidth;bar.classList.add('flash')}
+  }
+}
+function captainNotice(ev){
+  if(ev.kind==='reveal'){
+    const r=resultInfo(ev);
+    toast((ev.type==='assassin'?'☠️ ':ev.type===ev.team?'✅ ':'⚠️ ')+'«'+ev.word+'»: '+r.title.replace(/[☠️!¡]/g,'').trim()+' · '+r.msg);
+    sfx(ev.type==='assassin'?'assassin':ev.type===ev.team?'good':'bad');
+    if(ev.winner)setTimeout(()=>{toast('🏆 ¡VICTORIA DEL EQUIPO '+TEAM[ev.winner]+'!');sfx('win');confetti()},1500);
+  }else if(ev.kind==='round'){toast('🔄 Nueva ronda: empieza el equipo '+TEAM[ev.turn]+'.')}
+  else if(ev.kind==='pass'&&ev.team!==team){toast('▶️ El equipo '+TEAM[ev.team]+' se planta: ¡os toca!')}
+  else if(ev.kind==='clue'&&ev.team!==team){toast('💬 Pista del rival: '+ev.clue+' · '+ev.number)}
+  else if(ev.kind==='finish'){toast(ev.winner==='tie'?'Partida terminada: ¡empate!':'🏆 Partida terminada: gana el equipo '+TEAM[ev.winner]+'.')}
+}
+
+/* ===== RENDER ===== */
+let builtBoardId=null;
+function buildBoard_(){
+  const board=$('board'); board.innerHTML='';
+  (state.words||[]).forEach((w,i)=>{
+    const c=document.createElement('button');c.type='button';c.className='card';
+    c.innerHTML='<span class="num">'+(i+1)+'</span><span class="cardWord">'+esc(w)+'</span><span class="stateIcon"></span><span class="wordGlow"></span><span class="roleLabel"></span>';
+    c.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();onCardClick(i)});
+    board.appendChild(c);
+  });
+  builtBoardId=state.boardId;
+}
+function canSelect(i){
+  return role==='captain'&&!!team&&state&&state.status==='game'&&!state.winner&&state.turn===team&&!!state.clue&&!!state.clueNumber
+    &&!isRevealed(state,i)&&secretsReady()&&!revealBusy;
+}
+function renderBoard(){
+  if(!state||!state.words)return;
+  if(builtBoardId!==state.boardId||$('board').children.length!==state.words.length)buildBoard_();
+  const board=$('board');
+  state.words.forEach((w,i)=>{
+    const c=board.children[i]; if(!c)return;
+    const showRevealed=isRevealed(state,i)&&!(role!=='captain'&&suspense.has(i));
+    let cls='card', icon='', label='';
+    if(showRevealed){
+      const k=roleShown(state,i)||secretAt(i)||'neutral';
+      cls+=' '+k+' revealed';
+      icon=k==='assassin'?'☠️':k==='red'?'🔴':k==='blue'?'🔵':'⚪';
+      label=k==='assassin'?'ASESINO':k==='neutral'?'NEUTRAL':k==='red'?'ROJO':'AZUL';
+    }else if(role==='captain'&&secretsReady()){
+      const k=secretAt(i)||'neutral';
+      cls+=' secret '+k;
+      label=k==='assassin'?'☠️ ASESINO':k==='red'?'ROJO':k==='blue'?'AZUL':'NEUTRAL';
+    }
+    const sel=canSelect(i);
+    cls+=sel?' selectable':' notSelectable';
+    if(c.className!==cls)c.className=cls;
+    c.querySelector('.stateIcon').textContent=icon;
+    c.querySelector('.roleLabel').textContent=label;
+    c.setAttribute('aria-disabled',sel?'false':'true');
+  });
+}
+function render(){
+  if(!state)return;
+  document.body.classList.toggle('captain-mode',role==='captain');
+  const winner=state.winner;
+  const ended=winner||state.status==='finished';
+  const publicTurn=$('publicTurnIdentity');
+  if(role!=='captain'&&(state.turn==='red'||state.turn==='blue')&&!ended){
+    const av=avatarById(state.captainAvatars&&state.captainAvatars[state.turn]);
+    $('publicTurnIdentityImg').src=av.url;
+    $('publicTurnIdentityName').textContent=(state.captainNames&&state.captainNames[state.turn])||av.name;
+    $('publicTurnIdentityTeam').textContent='CAPITÁN · EQUIPO '+TEAM[state.turn];
+    publicTurn.className='captainIdentity publicTurnIdentity '+state.turn+' active';
+  }else publicTurn.className='captainIdentity publicTurnIdentity';
+
+  $('roomLabel').textContent=room||'----';
+  $('redScore').textContent=(state.redScore||0)+'/'+(state.redTotal||9);
+  $('blueScore').textContent=(state.blueScore||0)+'/'+(state.blueTotal||9);
+  $('hostTools').style.display=role==='host'?'flex':'none';
+
+  // Herramientas del capitán
+  const ct=$('captainTools');
+  const isCaptain=role==='captain'&&state.status!=='lobby';
+  ct.classList.toggle('active',isCaptain);
+  if(isCaptain){
+    const myTurn=state.turn===team&&!ended;
+    const giving=myTurn&&!state.clue;
+    const guessing=myTurn&&!!state.clue;
+    document.querySelectorAll('#captainTools .clueField').forEach(el=>el.style.display=giving?'':'none');
+    $('guessBar').style.display=guessing?'flex':'none';
+    ct.classList.toggle('guessing',guessing);
+    $('captainTurnBadge').textContent=ended?(winner==='tie'||!winner?'PARTIDA TERMINADA':'🏆 GANA '+TEAM[winner]):giving?'TU TURNO · DA UNA PISTA':guessing?'TU EQUIPO ELIGE':'TURNO DEL EQUIPO '+TEAM[state.turn||other(team)]+' · ESPERA';
+    if(guessing){
+      const used=state.clueGuesses||0,lim=state.clueNumber||1;
+      $('guessInfo').innerHTML='Pista: <b>'+esc(state.clue)+' · '+lim+'</b> · intento '+Math.min(used+1,lim)+'/'+lim+'<span class="guessHint"> — toca la palabra que diga tu equipo</span>';
+      $('passBtn').disabled=used<1;
+      $('passBtn').title=used<1?'Tu equipo debe descubrir al menos una palabra':'Terminar el turno';
+    }
+    if(!secretsReady()&&state.status==='game')$('captainTurnBadge').textContent='⏳ CARGANDO TABLERO SECRETO…';
+  }
+
+  renderBoard();
+
+  $('metaRoundNum').textContent=state.round||1;
+  const metaTurn=$('metaTurn');
+  if(winner==='red'||winner==='blue'){metaTurn.textContent='🏆 GANADOR · '+TEAM[winner];metaTurn.className='metaTurn '+winner}
+  else if(ended){metaTurn.textContent='PARTIDA TERMINADA · EMPATE';metaTurn.className='metaTurn'}
+  else{metaTurn.textContent='TURNO · '+TEAM[state.turn]+(state.clue?'':' · ESPERANDO PISTA');metaTurn.className='metaTurn '+state.turn}
+
+  const clueBar=$('publicClueBar');
+  if(state.clue&&state.clueNumber&&!ended){
+    clueBar.style.display='flex';
+    $('publicClueText').textContent=state.clue;
+    $('publicClueNumber').textContent=state.clueNumber;
+  }else clueBar.style.display='none';
+
+  const ci=$('captainIdentity');
+  if(role==='captain'&&team){
+    const av=avatarById(myCaptain.avatar);
+    $('captainIdentityImg').src=av.url;
+    $('captainIdentityName').textContent=myCaptain.name||av.name;
+    $('captainIdentityTeam').textContent='CAPITÁN · EQUIPO '+TEAM[team];
+    ci.className='captainIdentity '+team+' active';
+  }else ci.className='captainIdentity';
+}
+
+/* ===== JUGADAS DEL CAPITÁN ===== */
+async function publishClue(){
+  if(role!=='captain'||!state||state.turn!==team||state.winner||state.clue)return;
+  const clue=($('clueInput').value||'').trim().replace(/\s+/g,' ');
+  const num=parseInt($('numberInput').value,10);
+  if(!clue){toast('Escribe una pista.');return}
+  if(!num||num<1||num>9){toast('El número de la pista debe estar entre 1 y 9.');return}
+  const onBoard=(state.words||[]).some((w,i)=>!isRevealed(state,i)&&norm(w)===norm(clue));
+  if(onBoard){toast('⚠️ La pista no puede ser una de las palabras del tablero.');return}
+  const myTeam=team;
+  try{
+    const r=await roomRef().child('public').transaction(cur=>{
+      if(!cur||cur.status!=='game'||cur.winner||cur.turn!==myTeam||cur.clue)return;
+      return Object.assign({},cur,{clue,clueNumber:num,clueGuesses:0,event:{id:rid(),kind:'clue',team:myTeam,clue,number:num,ts:Date.now()}});
+    });
+    if(r.committed){$('clueInput').value='';$('numberInput').value='';}
+    else toast('No se ha podido enviar la pista: el turno ha cambiado o ya había una pista.');
+  }catch(e){toast('❌ '+friendlyError(e))}
+}
+
+function onCardClick(i){
+  if(role!=='captain'){return}
+  if(!state||state.winner||state.status!=='game')return;
+  if(state.turn!==team){toast('No es el turno de tu equipo.');return}
+  if(!state.clue){toast('Primero da una pista a tu equipo.');return}
+  if(!secretsReady()){toast('⏳ Cargando el tablero secreto…');return}
+  if(isRevealed(state,i)||revealBusy)return;
+  selectWord(i);
+}
+
+async function selectWord(i){
+  revealBusy=true; renderBoard();
+  const myTeam=team, roles=arr(mySecrets.roles).slice(), boardId=mySecrets.boardId;
+  try{
+    const r=await roomRef().child('public').transaction(cur=>{
+      if(!cur||cur.status!=='game'||cur.winner||cur.turn!==myTeam||!cur.clue||cur.boardId!==boardId)return;
+      const revealed=arr(cur.revealed).slice(0,N); while(revealed.length<N)revealed.push(false); for(let k=0;k<N;k++)revealed[k]=!!revealed[k];
+      if(revealed[i])return;
+      const revealedRoles=arr(cur.revealedRoles).slice(0,N); for(let k=0;k<N;k++)revealedRoles[k]=revealedRoles[k]||'';
+      const type=roles[i]; if(!type)return;
+      revealed[i]=true; revealedRoles[i]=type;
+      const count=t=>revealedRoles.filter((x,k)=>revealed[k]&&x===t).length;
+      const total=t=>roles.filter(x=>x===t).length;
+      const red=count('red'),blue=count('blue');
+      const limit=Math.max(1,Number(cur.clueNumber||1));
+      const used=Number(cur.clueGuesses||0)+1;
+      let winner=null,next=myTeam;
+      if(type==='assassin')winner=other(myTeam);
+      else if(red>=total('red'))winner='red';
+      else if(blue>=total('blue'))winner='blue';
+      else if(type!==myTeam||used>=limit)next=other(myTeam);
+      const out=Object.assign({},cur,{revealed,revealedRoles,redScore:red,blueScore:blue,
+        turn:winner?null:next,clueGuesses:(!winner&&next===myTeam)?used:0,
+        event:{id:rid(),kind:'reveal',index:i,word:cur.words[i],type,team:myTeam,next:winner?null:next,winner,ts:Date.now()}});
+      if(winner){out.winner=winner;out.status='finished';out.clue='';out.clueNumber=0}
+      else if(next!==myTeam){out.clue='';out.clueNumber=0}
+      return out;
+    });
+    if(!r.committed)toast('La jugada no se ha podido completar: el turno ha cambiado o la palabra ya estaba descubierta.');
+    else pulseCard(i);
+  }catch(e){
+    console.error('SELECT WORD ERROR',e);
+    toast('❌ No se pudo revelar la palabra: '+friendlyError(e));
+  }finally{revealBusy=false;render()}
+}
+
+async function passTurn(){
+  if(role!=='captain'||!state||state.turn!==team||!state.clue)return;
+  if((state.clueGuesses||0)<1){toast('Tu equipo debe descubrir al menos una palabra antes de plantarse.');return}
+  const ok=await askConfirm('¿TERMINAR EL TURNO?','Tu equipo se planta y el turno pasa al equipo '+TEAM[other(team)]+'.');
+  if(!ok)return;
+  const myTeam=team;
+  try{
+    await roomRef().child('public').transaction(cur=>{
+      if(!cur||cur.status!=='game'||cur.winner||cur.turn!==myTeam||!cur.clue||(cur.clueGuesses||0)<1)return;
+      return Object.assign({},cur,{turn:other(myTeam),clue:'',clueNumber:0,clueGuesses:0,event:{id:rid(),kind:'pass',team:myTeam,next:other(myTeam),ts:Date.now()}});
+    });
+  }catch(e){toast('❌ '+friendlyError(e))}
+}
+
+/* ===== HERRAMIENTAS DEL GAME MASTER ===== */
+async function newRound(){
+  if(role!=='host'||!state)return;
+  const ended=state.winner||state.status==='finished';
+  if(!ended){const ok=await askConfirm('¿NUEVA RONDA?','Se descartará el tablero actual y se repartirán 24 palabras nuevas.');if(!ok)return}
+  try{
+    const b=await buildBoard((state.round||1)+1,state.words);
+    const upd={};
+    Object.entries(publicFromBoard(b)).forEach(([k,v])=>upd['public/'+k]=v);
+    upd['public/winner']=null; upd['public/status']='game';
+    upd['secrets/red']={boardId:b.boardId,roles:b.roles};
+    upd['secrets/blue']={boardId:b.boardId,roles:b.roles};
+    await roomRef().update(upd);
+  }catch(e){toast('❌ No se pudo crear la ronda: '+friendlyError(e))}
+}
+async function finishGame(){
+  if(role!=='host'||!state||state.winner)return;
+  const ok=await askConfirm('¿TERMINAR LA PARTIDA?','Ganará el equipo con más palabras descubiertas (o empate).');
+  if(!ok)return;
+  try{
+    await roomRef().child('public').transaction(cur=>{
+      if(!cur||cur.winner)return;
+      const r=cur.redScore||0,b=cur.blueScore||0;
+      const winner=r===b?'tie':(r>b?'red':'blue');
+      return Object.assign({},cur,{winner,status:'finished',turn:null,clue:'',clueNumber:0,event:{id:rid(),kind:'finish',winner,ts:Date.now()}});
+    });
+  }catch(e){toast('❌ '+friendlyError(e))}
+}
+async function copyRoom(){
+  if(!room){toast('No hay un código de sala disponible.');return}
+  const text=String(room);
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);toast('✓ Código '+text+' copiado');return}}catch(e){}
+  try{
+    const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();
+    if(ok){toast('✓ Código '+text+' copiado');return}
+  }catch(e){}
+  toast('Código de la sala: '+text);
+}
+
+/* ===== EFECTOS ===== */
+function pulseCard(i){const c=$('board').children[i];if(c){c.classList.remove('pulse');void c.offsetWidth;c.classList.add('pulse')}}
+function showTurnTransition(t,auto){
+  if(role==='captain')return;
+  battle(TEAM_EMOJI[t]+' TURNO '+TEAM[t],'CAPITÁN '+captainName(t).toUpperCase()+': ¡DA UNA PISTA A TU EQUIPO!',t,'click');
+  if(auto)setTimeout(()=>closeBattle(),2600);
+}
+function battle(title,msg,type='gold',sound){
+  if(role==='captain')return;
+  const box=$('battleBox');
+  const icon=type==='assassin'?'☠️':type==='red'?'🔴':type==='blue'?'🔵':'⚡';
+  box.className='battle '+type;
+  box.innerHTML='<div class="kicker">CÓDIGO SECRETO · BATTLE ARENA</div><div class="big">'+icon+'</div><h2>'+esc(title)+'</h2><p>'+esc(msg)+'</p><div class="resultStars">✦ ✦ ✦</div><button class="btn gold" onclick="closeBattle()">CONTINUAR</button>';
+  $('overlay').classList.add('show'); burst(type);
+  if(sound)sfx(sound);
+}
+function winnerCelebration(winner){
+  if(role==='captain')return;
+  const s=state||{};
+  const box=$('battleBox');
+  box.className='battle gold';
+  box.innerHTML='<div class="kicker">FIN DE LA BATALLA</div><div class="big">🏆</div><h2>¡VICTORIA!</h2><div class="winnerName">'+TEAM_EMOJI[winner]+' EQUIPO '+TEAM[winner]+'</div><div class="endStats"><div class="statBox"><b>'+(s.redScore||0)+'</b><span>ROJO</span></div><div class="statBox"><b>'+(s.blueScore||0)+'</b><span>AZUL</span></div><div class="statBox"><b>'+arr(s.revealed).filter(Boolean).length+'</b><span>DESCUBIERTAS</span></div></div>'+(role==='host'?'<div class="row"><button class="btn ghost" onclick="closeBattle()">VER TABLERO</button><button class="btn gold" onclick="closeBattle();newRound()">NUEVA RONDA ↻</button></div>':'<button class="btn gold" onclick="closeBattle()">CELEBRAR ⚡</button>');
+  $('overlay').classList.add('show');confetti();burst('gold');sfx('win');
+}
+function confetti(){
+ for(let i=0;i<80;i++){
+   const e=document.createElement('i');e.className='confettiPiece';
+   e.style.left=(Math.random()*100)+'vw';e.style.setProperty('--dx',(Math.random()*300-150)+'px');
+   e.style.animationDelay=(Math.random()*.65)+'s';
+   e.style.background=['#ff3158','#2f8cff','#ffd76a','#fff'][i%4];
+   document.body.appendChild(e);setTimeout(()=>e.remove(),3600);
+ }
+}
+function closeBattle(){$('overlay').classList.remove('show')}
+function burst(type){
+ const p=$('particles');for(let i=0;i<45;i++){const e=document.createElement('i');e.className='particle';e.style.left='50%';e.style.top='50%';e.style.setProperty('--x',(Math.random()*1000-500)+'px');e.style.setProperty('--y',(Math.random()*800-400)+'px');e.style.width=e.style.height=(2+Math.random()*7)+'px';p.appendChild(e);setTimeout(()=>e.remove(),2300)}
+}
+let toastTimer;
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),4200)}
+function askConfirm(title,msg){
+  return new Promise(resolve=>{
+    $('confirmTitle').textContent=title;$('confirmMsg').textContent=msg;
+    const m=$('confirmModal');m.classList.add('show');
+    const done=v=>{m.classList.remove('show');$('confirmOk').onclick=null;$('confirmCancel').onclick=null;resolve(v)};
+    $('confirmOk').onclick=()=>done(true);$('confirmCancel').onclick=()=>done(false);
+  });
+}
+
+/* ===== ARRANQUE ===== */
+$('roomInput').addEventListener('input',e=>{e.target.value=normCode(e.target.value)});
+$('spectatorRoom').addEventListener('input',e=>{e.target.value=normCode(e.target.value)});
+$('clueInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('numberInput').focus()});
+$('numberInput').addEventListener('keydown',e=>{if(e.key==='Enter')publishClue()});
+updateSoundButtons();
+init();
+window.addEventListener('resize',()=>fitArenaIntro());
+</script>
+</body>
+</html>
