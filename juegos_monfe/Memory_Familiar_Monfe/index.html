@@ -110,6 +110,12 @@
             }
         }
         button:disabled { cursor: not-allowed; }
+        /* V3: la cuadrícula del Memory se calcula para que los círculos sean lo más grandes posible */
+        #game-grid.fitted { max-width: none !important; max-height: none !important; width: auto !important; justify-content: center; align-content: center; }
+        #game-grid .card-back i { font-size: calc(var(--cs, 60px) * 0.32); }
+        #game-grid .trap-front i { font-size: calc(var(--cs, 60px) * 0.42) !important; }
+        #game-grid .trap-front span { font-size: max(9px, calc(var(--cs, 60px) * 0.14)) !important; }
+        .card-front, .card-back { border-width: max(2px, min(4px, calc(var(--cs, 60px) * 0.035))); }
     </style>
 </head>
 <body class="bg-slate-900 text-white overflow-hidden flex flex-col justify-between">
@@ -127,7 +133,7 @@
     </audio>
 
     <!-- CABECERA: MARCADOR + CONTROLES -->
-    <header id="global-header" class="hidden bg-slate-950/90 backdrop-blur border-b border-indigo-500/30 px-2 sm:px-4 py-1.5 flex items-center justify-between gap-2 z-30 w-full min-h-[52px]">
+    <header id="global-header" class="hidden bg-slate-950/90 backdrop-blur border-b border-indigo-500/30 px-2 sm:px-3 py-1 flex items-center justify-between gap-2 z-30 w-full min-h-[42px]">
         <div id="game-header-center" class="flex-1 flex items-center gap-2 sm:gap-3 overflow-x-auto min-w-0 py-0.5 no-scrollbar">
             <div id="turn-banner" class="hidden bg-amber-400 text-indigo-950 text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap shrink-0 shadow">
                 Cargando turno...
@@ -142,24 +148,31 @@
             </button>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-            <div class="flex items-center gap-1.5 sm:gap-2 bg-indigo-950/80 px-2.5 sm:px-3 py-1 rounded-full border border-indigo-500/40">
-                <button onclick="window.toggleMusic()" class="text-amber-400 hover:text-amber-300 transition focus:outline-none" aria-label="Activar o silenciar la música">
-                    <i id="music-icon" class="fa-solid fa-volume-xmark text-sm sm:text-lg"></i>
-                </button>
-                <input id="volume-control" type="range" min="0" max="1" step="0.05" value="0.5" oninput="window.changeVolume(this.value)" class="w-12 sm:w-20 accent-amber-400 cursor-pointer h-1.5" aria-label="Volumen">
-            </div>
-            <button onclick="window.goToSplash()" class="bg-red-600/80 hover:bg-red-500 text-white p-1.5 px-2.5 sm:px-3 rounded-full text-xs font-bold transition flex items-center gap-1 shadow">
-                <i class="fa-solid fa-house"></i>
-                <span class="hidden sm:inline">Inicio</span>
+        <div class="relative shrink-0">
+            <button id="menu-btn" onclick="window.toggleAppMenu(event)" class="w-9 h-9 rounded-full bg-indigo-950/80 border border-indigo-500/40 text-amber-300 hover:text-amber-200 flex items-center justify-center" aria-label="Menú">
+                <i class="fa-solid fa-bars"></i>
             </button>
+            <div id="app-menu" class="hidden absolute right-0 top-11 z-[65] w-64 bg-indigo-950/95 backdrop-blur border-2 border-amber-400/50 rounded-2xl p-2 space-y-1.5 shadow-2xl">
+                <div class="flex items-center gap-2 px-2 py-2 rounded-xl bg-indigo-900/60">
+                    <button onclick="window.toggleMusic()" class="text-amber-400 hover:text-amber-300 w-7 text-left" aria-label="Activar o silenciar la música">
+                        <i id="music-icon" class="fa-solid fa-volume-xmark text-lg"></i>
+                    </button>
+                    <input id="volume-control" type="range" min="0" max="1" step="0.05" value="0.5" oninput="window.changeVolume(this.value)" class="flex-1 accent-amber-400 cursor-pointer h-1.5" aria-label="Volumen">
+                </div>
+                <button id="fs-btn" onclick="window.toggleFullscreen()" class="w-full text-left px-3 py-2.5 rounded-xl bg-indigo-900/60 hover:bg-indigo-800 text-sm font-bold text-white">
+                    <i class="fa-solid fa-expand w-5"></i> <span id="fs-text">Pantalla completa</span>
+                </button>
+                <button onclick="window.closeAppMenu(); window.goToSplash()" class="w-full text-left px-3 py-2.5 rounded-xl bg-red-900/50 hover:bg-red-800/70 text-sm font-bold text-red-100">
+                    <i class="fa-solid fa-house w-5"></i> Volver al inicio
+                </button>
+            </div>
         </div>
     </header>
 
     <!-- AVISOS FLOTANTES -->
     <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] max-w-sm w-[92%] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-center shadow-2xl border"></div>
 
-    <main class="relative flex-1 w-full h-full flex flex-col justify-center items-center p-1 sm:p-2 overflow-hidden">
+    <main class="relative flex-1 w-full min-h-0 flex flex-col justify-center items-center p-1 overflow-hidden">
 
         <!-- PANTALLA 0: CONTRASEÑA -->
         <section id="screen-auth" class="hidden w-full h-full flex flex-col items-center justify-center p-4">
@@ -351,9 +364,9 @@
                         </div>
                         <div id="qr-wrap" class="flex flex-col items-center justify-center bg-white p-2 rounded-2xl border-2 border-amber-400 shadow-md my-1">
                             <img id="room-qr-code" src="" alt="Código QR de la sala" class="w-32 h-32 object-contain rounded-lg">
-                            <span class="text-[10px] text-indigo-950 font-bold mt-1">Escanea para abrir el juego</span>
+                            <span id="qr-caption" class="text-[10px] text-indigo-950 font-bold mt-1">Escanea para abrir el juego</span>
                         </div>
-                        <p class="text-[11px] text-indigo-200 mt-1">Comparte el código o enseña el QR. Al abrir el juego, cada uno elige su foto, va a «Multijugador Online» y escribe el código.</p>
+                        <p class="text-[11px] text-indigo-200 mt-1">Enseña el QR: cada familiar lo escanea con su móvil, toca su foto y entra en la sala. También podéis escribir el código a mano.</p>
                     </div>
 
                     <div class="text-left">
@@ -388,8 +401,8 @@
         </section>
 
         <!-- PANTALLA 4: TABLERO -->
-        <section id="screen-game" class="hidden w-full h-full max-w-7xl flex flex-col items-center justify-center p-1 sm:p-2 overflow-hidden flex-1">
-            <div class="w-full h-full flex items-center justify-center overflow-hidden my-auto">
+        <section id="screen-game" class="hidden w-full h-full flex flex-col items-center justify-center p-0.5 overflow-hidden flex-1">
+            <div id="grid-area" class="w-full h-full flex items-center justify-center overflow-hidden my-auto">
                 <div id="game-grid" class="cards-grid w-full items-center justify-center"></div>
             </div>
         </section>
@@ -525,6 +538,23 @@
         /* ---------- Configuración ---------- */
         const PASSWORD = 'MONFETOYS';
         const GAME_WEB_URL = "https://www.diegomonferrer.uji.es/el-mundo-de-los-monfetoys/el-memory";
+        /* ENLACE DIRECTO AL JUEGO (para los QR).
+           Google Sites mete el juego en un marco que no puede leer el código de sala del enlace,
+           así que el QR solo entra directo a la sala si apunta al archivo del juego publicado aparte
+           (por ejemplo en GitHub Pages). Pega aquí esa dirección, p. ej.
+           'https://dmonferr81.github.io/juegos-monfe/memory.html'.
+           Si lo dejas vacío y el juego se abre desde su propia dirección, se usa esa automáticamente. */
+        const DIRECT_GAME_URL = '';
+        function gameBaseUrl() {
+            if (DIRECT_GAME_URL) return DIRECT_GAME_URL;
+            let top = false; try { top = window.top === window.self; } catch (e) {}
+            if (top && /^https?:$/.test(location.protocol)) return location.origin + location.pathname;
+            return '';
+        }
+        function roomLink(code) {
+            const base = gameBaseUrl();
+            return base ? `${base}${base.includes('?') ? '&' : '?'}room=${encodeURIComponent(code)}` : `${GAME_WEB_URL}?room=${encodeURIComponent(code)}`;
+        }
         const FIREBASE_VERSION = '10.8.0';
         const APP_ID = typeof __app_id !== 'undefined' ? __app_id : 'monfe-memory';
         const TRAP_ID = 'calavera_trap';
@@ -609,7 +639,9 @@
             musicTrack: 'bg',
             volume: 0.5,
             ducked: false,
-            busy: false
+            busy: false,
+            pendingRoom: null,
+            musicTried: false
         };
         window.__monfe = ui; // útil para depurar desde la consola
 
@@ -622,7 +654,37 @@
             $('game-header-center').classList.toggle('invisible', name !== 'game');
             if (name !== 'game') hideModal();
             if (name !== 'surprise' && ui.musicTrack === 'victory') switchToBgMusic();
+            closeAppMenu();
+            if (name === 'game') requestAnimationFrame(fitGrid);
         }
+
+        /* ---------- Menú y pantalla completa ---------- */
+        function closeAppMenu() { const m = $('app-menu'); if (m) m.classList.add('hidden'); }
+        window.closeAppMenu = closeAppMenu;
+        window.toggleAppMenu = function (e) {
+            if (e) e.stopPropagation();
+            playSound('click');
+            updateFsUi();
+            $('app-menu').classList.toggle('hidden');
+        };
+        document.addEventListener('click', (e) => { if (!e.target.closest('#app-menu') && !e.target.closest('#menu-btn')) closeAppMenu(); });
+        const isEmbedded = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+        const fsSupported = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+        const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+        function updateFsUi() { const t = $('fs-text'); if (t) t.textContent = isFs() ? 'Salir de pantalla completa' : 'Pantalla completa'; }
+        window.toggleFullscreen = async function () {
+            closeAppMenu();
+            const el = document.documentElement;
+            try {
+                if (isFs()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+                if (fsSupported()) { await (el.requestFullscreen || el.webkitRequestFullscreen).call(el); return; }
+            } catch (e) { console.warn(e); }
+            const base = gameBaseUrl();
+            if (isEmbedded && base && !(ui.state && ui.state.status === 'playing')) { window.open(base, '_blank'); return; }
+            if (/iPhone|iPad|iPod/.test(navigator.userAgent)) toast('En iPhone/iPad: botón Compartir → «Añadir a pantalla de inicio» y abre el juego desde ese icono para verlo a pantalla completa.', 'info', 6000);
+            else toast('Este navegador no permite pantalla completa aquí. Abre el juego en su propia pestaña.', 'info', 5000);
+        };
+        ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => { updateFsUi(); setTimeout(fitGrid, 150); }));
 
         /* ---------- Avisos ---------- */
         let toastTimer = null;
@@ -906,6 +968,12 @@
                 ui.myAvatar = name;
                 SS.set('monfe_my_avatar', name);
                 hideOnlineNotice();
+                if (ui.pendingRoom) {
+                    if (bgMusic.paused && ui.musicTrack === 'bg' && !ui.musicTried) { ui.musicTried = true; applyVolumes(); bgMusic.play().catch(() => {}); }
+                    paintAvatars();
+                    joinRoom(ui.pendingRoom);
+                    return;
+                }
             }
             paintAvatars();
         };
@@ -914,10 +982,14 @@
             const online = ui.mode === 'online';
             $('online-room-container').classList.toggle('hidden', !online);
             $('local-start-container').classList.toggle('hidden', online);
-            $('avatar-subtitle').textContent = online
+            $('avatar-subtitle').textContent = ui.pendingRoom && !ui.roomCode
+                ? '¿Quién eres? Toca tu foto para entrar en la partida:'
+                : online
                 ? 'Toca TU foto (cada jugador en su propio móvil):'
                 : 'Toca las fotos de quienes vais a jugar en este dispositivo:';
-            $('online-actions-block').classList.toggle('hidden', !!ui.roomCode);
+            const arriving = !!ui.pendingRoom && !ui.roomCode;
+            $('online-actions-block').classList.toggle('hidden', !!ui.roomCode || arriving);
+            if (arriving && !ui.busy) showOnlineNotice(`🎯 Te han invitado a la sala ${ui.pendingRoom}. Toca TU foto para entrar.`, 'ok', true);
             $('online-lobby-block').classList.toggle('hidden', !ui.roomCode);
             const last = SS.get('monfe_last_room');
             const showRejoin = online && !ui.roomCode && !!last;
@@ -1243,9 +1315,11 @@
                     tx.update(ref, { players, updatedAt: Date.now() });
                 }), 12000);
                 hideOnlineNotice();
+                ui.pendingRoom = null;
                 enterRoom(code);
             } catch (err) {
                 console.warn('Error al unirse:', err);
+                if (ui.pendingRoom && err.code !== 'avatar-taken' && err.code !== 'need-avatar' && err.code !== 'connect-timeout' && err.code !== 'timeout') ui.pendingRoom = null;
                 if (rejoin && err.code === 'room-not-found') SS.del('monfe_last_room');
                 showOnlineNotice(friendlyError(err), 'error', true);
                 refreshAvatarScreen();
@@ -1372,7 +1446,8 @@
 
         function showLobbyHeader() {
             $('lobby-room-code').textContent = ui.roomCode;
-            const roomUrl = `${GAME_WEB_URL}?room=${encodeURIComponent(ui.roomCode)}`;
+            const roomUrl = roomLink(ui.roomCode);
+            $('qr-caption').textContent = gameBaseUrl() ? 'Escanea para entrar directo a la sala' : 'Escanea para abrir el juego';
             const qr = $('room-qr-code');
             $('qr-wrap').classList.remove('hidden');
             qr.onerror = () => $('qr-wrap').classList.add('hidden');
@@ -1435,7 +1510,7 @@
                 await navigator.share({
                     title: 'Memory Familiar Monfe',
                     text: `¡Únete a mi partida de Memory Monfe! Elige tu foto, entra en «Multijugador Online» y escribe el código ${num}.`,
-                    url: `${GAME_WEB_URL}?room=${encodeURIComponent(ui.roomCode)}`
+                    url: roomLink(ui.roomCode)
                 });
             } catch (e) {}
         };
@@ -1644,20 +1719,20 @@
                 box.setAttribute('aria-label', `Carta ${index + 1}`);
                 const inner = document.createElement('div');
                 inner.className = 'card-inner';
-                inner.innerHTML = `<div class="card-back flex flex-col items-center justify-center p-1"><i class="fa-solid fa-star text-indigo-900 text-lg sm:text-2xl"></i></div>`;
+                inner.innerHTML = `<div class="card-back flex flex-col items-center justify-center p-1"><i class="fa-solid fa-star text-indigo-900"></i></div>`;
                 const front = document.createElement('div');
                 if (card.pairId === TRAP_ID) {
                     front.className = 'card-front trap-front p-0.5';
                     front.innerHTML = `
                         <div class="w-full h-full rounded-full bg-slate-950 border-2 border-red-500 flex flex-col items-center justify-center p-1 text-center">
-                            <i class="fa-solid fa-skull-crossbones text-red-500 text-2xl sm:text-4xl"></i>
+                            <i class="fa-solid fa-skull-crossbones text-red-500"></i>
                             <span class="font-fun text-[9px] sm:text-xs text-red-400 font-bold leading-tight mt-0.5">-1 PT</span>
                         </div>`;
                 } else {
                     const data = CARD_BY_ID[card.pairId] || { name: '?', url: '' };
-                    front.className = 'card-front p-0.5';
+                    front.className = 'card-front';
                     const wrap = document.createElement('div');
-                    wrap.className = 'w-full h-full rounded-full overflow-hidden border-2 border-indigo-400 relative bg-indigo-100 flex items-center justify-center';
+                    wrap.className = 'w-full h-full rounded-full overflow-hidden relative bg-indigo-100 flex items-center justify-center';
                     const img = document.createElement('img');
                     img.src = data.url;
                     img.alt = data.name;
@@ -1681,11 +1756,34 @@
             });
         }
 
+        /* Elige columnas y filas para que los círculos sean lo más grandes posible en esta pantalla */
+        function fitGrid() {
+            const area = $('grid-area'), grid = $('game-grid');
+            if (!area || !grid || !grid.children.length || ui.currentScreen !== 'game') return;
+            const W = area.clientWidth, H = area.clientHeight;
+            if (W < 50 || H < 50) return;
+            const n = grid.children.length;
+            let best = null;
+            for (let c = 3; c <= 12; c++) {
+                const r = Math.ceil(n / c);
+                if (c * r - n > Math.min(c, r) - 1 + 1) continue; // evita filas casi vacías
+                const gap = Math.max(3, Math.min(10, Math.min(W / c, H / r) * 0.06));
+                const size = Math.min((W - gap * (c - 1)) / c, (H - gap * (r - 1)) / r);
+                if (!best || size > best.size) best = { c, size, gap };
+            }
+            const size = Math.floor(best.size);
+            grid.classList.add('fitted');
+            grid.style.gridTemplateColumns = `repeat(${best.c}, ${size}px)`;
+            grid.style.gap = `${best.gap.toFixed(1)}px`;
+            grid.style.setProperty('--cs', size + 'px');
+        }
+        window.addEventListener('resize', () => requestAnimationFrame(fitGrid));
+
         function renderCards() {
             const s = ui.state;
             if (!s || !s.deck) return;
             const key = `${s.round}|${s.deck.map((c) => c.pairId).join(',')}`;
-            if (ui.renderedDeckKey !== key) { buildGrid(s); ui.renderedDeckKey = key; }
+            if (ui.renderedDeckKey !== key) { buildGrid(s); ui.renderedDeckKey = key; requestAnimationFrame(fitGrid); }
             const grid = $('game-grid');
             s.deck.forEach((c, i) => {
                 const el = grid.children[i];
@@ -1908,7 +2006,7 @@
 
         /* ---------- Arranque ---------- */
         function readRoomParam() {
-            const fromSearch = (search) => { try { return new URLSearchParams(search).get('room'); } catch (e) { return null; } };
+            const fromSearch = (search) => { try { const p = new URLSearchParams(search); return p.get('room') || p.get('sala'); } catch (e) { return null; } };
             let code = fromSearch(window.location.search);
             if (!code && document.referrer) { try { code = fromSearch(new URL(document.referrer).search); } catch (e) {} }
             return code ? normalizeRoomCode(code) : '';
@@ -1920,14 +2018,21 @@
             buildAvatarGrid();
 
             const roomParam = readRoomParam();
-            if (roomParam) {
-                ui.mode = 'online';
-                $('room-code-input').value = roomParam.replace('MONFE-', '');
-                showOnlineNotice(`Te han invitado a la sala ${roomParam}. Toca tu foto y pulsa «Entrar».`, 'ok', true);
-            }
             paintModeButtons();
             setMusicIcons();
-            showScreen(LS.get('monfe_auth_ok') === '1' ? 'splash' : 'auth');
+            if (roomParam) {
+                // Quien llega con el QR de un familiar entra directo: sin contraseña ni portada
+                ui.mode = 'online';
+                ui.pendingRoom = roomParam;
+                LS.set('monfe_auth_ok', '1');
+                $('room-code-input').value = roomParam.replace('MONFE-', '');
+                paintModeButtons();
+                showScreen('avatars');
+                refreshAvatarScreen();
+                initFirebase().catch(() => {});
+            } else {
+                showScreen(LS.get('monfe_auth_ok') === '1' ? 'splash' : 'auth');
+            }
             if (ui.currentScreen === 'auth') setTimeout(() => $('password-input').focus(), 100);
 
             setInterval(() => { if (ui.currentScreen === 'game') { updateSkipButton(); renderCards(); } }, 3000);

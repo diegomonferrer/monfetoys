@@ -26,21 +26,26 @@ tailwind.config = { darkMode:'class', theme:{ extend:{
   .screen{display:none}.screen.on{display:flex}
   .modal{display:none}.modal.on{display:flex}
   .ans-ok{background:rgba(16,185,129,.25)!important;border-color:#34d399!important}
+  .ans-sel{background:rgba(245,158,11,.22)!important;border-color:#fbbf24!important}
+  body.jugando #topbar, body.jugando #pie{display:none!important}
+  #playbar{display:none} body.jugando #playbar{display:flex}
+  body.jugando main{padding-top:3.25rem}
   .ans-bad{background:rgba(239,68,68,.25)!important;border-color:#f87171!important}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-cyan-400 selection:text-black">
-<audio id="bg-music" src="https://github.com/diegomonferrer/ruleta-de-las-monfe/raw/refs/heads/main/So%20Happy%20(Full%20Track)%20(online-audio-converter.com).mp3" loop preload="none"></audio>
+<audio id="bg-music" src="https://github.com/dmonferr81/ruleta-de-las-monfe/raw/refs/heads/main/So%20Happy%20(Full%20Track)%20(online-audio-converter.com).mp3" loop preload="none"></audio>
 
-<header class="glass-card sticky top-0 z-40 border-b border-gray-800 px-4 py-3 md:px-8">
+<header id="topbar" class="glass-card sticky top-0 z-40 border-b border-gray-800 px-4 py-3 md:px-8">
   <div class="max-w-7xl mx-auto flex justify-between items-center gap-2">
     <button id="brand" class="flex items-center gap-3" title="Ir a la portada">
       <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-500 to-amber-400 p-[2px] shadow-lg shadow-cyan-500/20"><div class="w-full h-full bg-studio rounded-full flex items-center justify-center"><span class="font-display font-black text-amber-400 text-lg">1%</span></div></div>
-      <div class="text-left"><h1 class="font-display text-xl font-extrabold tracking-wider bg-gradient-to-r from-cyan-400 via-amber-300 to-purple-400 bg-clip-text text-transparent">EL 1%</h1><p class="text-[10px] text-gray-400 uppercase tracking-widest hidden sm:block">El juego televisivo de lógica</p></div>
+      <div class="text-left"><h1 class="font-display text-xl font-extrabold tracking-wider bg-gradient-to-r from-cyan-400 via-amber-300 to-purple-400 bg-clip-text text-transparent">EL 1%</h1><p class="text-[10px] text-gray-400 uppercase tracking-widest hidden sm:block">El juego televisivo de ingenio</p></div>
     </button>
     <div class="flex items-center gap-2 sm:gap-3">
       <button data-open="multiplayer" class="px-3 py-2 rounded-xl bg-purple-900/40 hover:bg-purple-800/60 text-sm font-semibold text-purple-300 border border-purple-500/40 flex items-center gap-2"><i class="fas fa-users text-amber-400"></i><span class="hidden sm:inline">Multijugador</span></button>
+      <button data-fs class="p-2.5 rounded-xl bg-panel hover:bg-gray-800 border border-gray-700/50" title="Pantalla completa"><i class="fas fa-expand text-cyan-400"></i></button>
       <button id="muteBtn" class="p-2.5 rounded-xl bg-panel hover:bg-gray-800 border border-gray-700/50" title="Sonido"><i class="fas fa-volume-up text-cyan-400" id="muteIcon"></i></button>
       <button data-open="rules" class="px-3 py-2 rounded-xl bg-panel hover:bg-gray-800 text-sm text-gray-200 border border-gray-700/50 flex items-center gap-2"><i class="fas fa-circle-info text-amber-400"></i><span class="hidden sm:inline">Reglas</span></button>
       <button data-open="stats" class="px-3 py-2 rounded-xl bg-panel hover:bg-gray-800 text-sm text-gray-200 border border-gray-700/50 flex items-center gap-2"><i class="fas fa-trophy text-yellow-400"></i><span class="hidden sm:inline">Récords</span></button>
@@ -48,6 +53,11 @@ tailwind.config = { darkMode:'class', theme:{ extend:{
   </div>
 </header>
 
+<div id="playbar" class="fixed top-2 right-2 z-50 gap-2">
+  <button data-fs class="w-10 h-10 rounded-xl bg-panel/90 border border-gray-700 text-cyan-300" title="Pantalla completa"><i class="fas fa-expand"></i></button>
+  <button id="muteBtn2" class="w-10 h-10 rounded-xl bg-panel/90 border border-gray-700" title="Sonido"><i id="muteIcon2" class="fas fa-volume-up text-cyan-400"></i></button>
+  <button id="btnMenuJuego" class="h-10 px-3 rounded-xl bg-panel/90 border border-gray-700 text-gray-200 text-xs font-bold" title="Salir"><i class="fas fa-door-open text-amber-400"></i> Salir</button>
+</div>
 <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
 
   <!-- ACCESO -->
@@ -80,7 +90,7 @@ tailwind.config = { darkMode:'class', theme:{ extend:{
       <h2 class="font-display text-4xl sm:text-6xl font-black text-white tracking-tight uppercase leading-none">¿Perteneces al <br class="hidden sm:inline"><span class="bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 bg-clip-text text-transparent">1% de la población?</span></h2>
       <p class="text-gray-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">100 concursantes entran al plató. Empezamos con la pregunta que acierta el <strong class="text-cyan-300">90%</strong> y cada pregunta es más difícil que la anterior. Solo los mejores llegan a la pregunta final del <strong class="text-amber-400">1%</strong> y se llevan el bote de <strong class="text-emerald-400">100.000 €</strong>.</p>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left my-8">
-        <div class="glass-card p-4 rounded-2xl border-l-4 border-l-cyan-400"><h3 class="font-semibold text-white mb-1">🧠 Sin memoria</h3><p class="text-xs text-gray-400">No hace falta cultura general: lógica, observación y deducción.</p></div>
+        <div class="glass-card p-4 rounded-2xl border-l-4 border-l-cyan-400"><h3 class="font-semibold text-white mb-1">🧠 Muy variadas</h3><p class="text-xs text-gray-400">Series, palabras, lógica, orientación, observación y preguntas trampa.</p></div>
         <div class="glass-card p-4 rounded-2xl border-l-4 border-l-amber-400"><h3 class="font-semibold text-white mb-1">🎟️ Comodín de 1.000 €</h3><p class="text-xs text-gray-400">Una vez por partida, entre el 80% y el 10%, puedes saltarte una pregunta.</p></div>
         <div class="glass-card p-4 rounded-2xl border-l-4 border-l-purple-400"><h3 class="font-semibold text-white mb-1">🎲 Siempre distintas</h3><p class="text-xs text-gray-400">Cada partida genera preguntas nuevas, ordenadas de más fácil a más difícil.</p></div>
       </div>
@@ -115,6 +125,47 @@ tailwind.config = { darkMode:'class', theme:{ extend:{
     </div>
   </section>
 
+  <!-- ENTRADA DIRECTA CON QR -->
+  <section id="screen-join" class="screen flex-col items-center justify-center my-auto py-6 text-center">
+    <div class="glass-card max-w-md w-full p-6 sm:p-8 rounded-3xl space-y-5 glow-border-blue">
+      <div class="inline-flex mx-auto items-center gap-2 px-4 py-1.5 rounded-full bg-purple-950/60 border border-purple-500/40 text-purple-200 text-xs font-bold uppercase tracking-widest"><i class="fas fa-users text-amber-400"></i> Sala <span id="join-code"></span></div>
+      <div id="join-loading" class="py-6 text-gray-300 text-sm"><i class="fas fa-circle-notch fa-spin text-cyan-400 text-2xl mb-3 block"></i>Entrando en la sala…</div>
+      <div id="join-form" class="hidden space-y-4">
+        <h2 class="font-display text-xl font-black text-white">¿Cómo te llamas?</h2>
+        <p class="text-xs text-gray-400">Escribe tu nombre y, si quieres, cambia el avatar. La próxima vez entrarás directamente.</p>
+        <div id="joinProfile" class="bg-studio/90 p-4 rounded-2xl border border-gray-800 space-y-3"></div>
+        <p id="join-offline" class="hidden text-xs text-red-300"></p>
+        <button id="btnQuickJoin" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black font-display font-black tracking-wider flex items-center justify-center gap-2 disabled:opacity-50"><i class="fas fa-right-to-bracket"></i> ENTRAR EN LA SALA</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SALA DE ESPERA -->
+  <section id="screen-lobby" class="screen flex-col w-full max-w-6xl mx-auto my-auto py-2">
+    <div class="glass-card rounded-3xl p-5 sm:p-7 border border-purple-500/40 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 text-center space-y-3">
+        <span class="text-[11px] text-gray-400 uppercase font-bold tracking-widest block">Código de la sala</span>
+        <div id="lobby-code" class="font-display font-black text-4xl sm:text-5xl text-amber-400 tracking-widest"></div>
+        <div class="bg-white p-3 rounded-2xl inline-block"><img id="lobby-qr" alt="QR para entrar en la sala" class="w-52 h-52 sm:w-64 sm:h-64"></div>
+        <p class="text-sm text-gray-200"><i class="fas fa-mobile-screen text-cyan-400"></i> Escanead el QR con la cámara del móvil: se entra directamente en la sala.</p>
+        <button id="btnCopyRoom" class="px-4 py-2 rounded-lg bg-panel border border-gray-700 text-xs text-cyan-300 font-bold"><i class="fas fa-copy"></i> Copiar enlace de la sala</button>
+      </div>
+      <div class="lg:col-span-7 space-y-4">
+        <div class="flex justify-between items-center"><h3 class="font-display font-bold text-white text-lg">Jugadores en el plató</h3><span id="lobby-count" class="text-cyan-300 font-bold text-sm"></span></div>
+        <div id="lobby-players" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 max-h-[46vh] overflow-y-auto pr-1"></div>
+        <div id="lobby-host" class="hidden space-y-3">
+          <label class="flex items-center gap-2 text-sm text-gray-200 cursor-pointer"><input id="lobby-hostplays" type="checkbox" class="w-5 h-5 accent-amber-400"> Yo también juego (desmárcalo si solo presentas en la pantalla grande)</label>
+          <button id="btnStartMP" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black font-display font-black tracking-wider flex items-center justify-center gap-2 disabled:opacity-50"><i class="fas fa-play"></i> EMPEZAR LA PARTIDA</button>
+          <p id="lobby-hint" class="text-xs text-gray-400"></p>
+        </div>
+        <p id="lobby-wait" class="hidden text-sm text-center text-gray-200 p-3 rounded-xl bg-studio border border-gray-800"><i class="fas fa-hourglass-half text-amber-400"></i> ¡Ya estás dentro! Espera a que el anfitrión empiece la partida.</p>
+        <details class="text-xs text-gray-300 bg-studio/80 rounded-xl border border-gray-800 p-3"><summary class="cursor-pointer font-bold text-cyan-300">¿Cómo se juega en grupo?</summary>
+          <ol class="list-decimal pl-5 mt-2 space-y-1"><li>Cada jugador escanea el QR y entra con su nombre.</li><li>El anfitrión pulsa «Empezar la partida».</li><li>En cada pregunta, el anfitrión pulsa «Lanzar la pregunta a todos»: aparece a la vez en todos los móviles y cada uno tiene 40 segundos.</li><li>Cuando todos han respondido (o se acaba el tiempo) se muestra la solución y quién sigue en pie.</li><li>Quien falla queda eliminado, pero puede seguir mirando. El anfitrión pasa a la siguiente pregunta.</li></ol></details>
+        <button id="btnLeaveRoom" class="w-full py-3 rounded-xl bg-panel border border-gray-700 text-gray-300 text-xs font-bold"><i class="fas fa-door-open"></i> Salir de la sala</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ANUNCIO DE NIVEL -->
   <section id="screen-level-announce" class="screen flex-col max-w-3xl w-full mx-auto my-auto py-6">
     <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6 glow-border-blue text-center">
@@ -127,7 +178,8 @@ tailwind.config = { darkMode:'class', theme:{ extend:{
         <div><span class="text-[10px] text-gray-400 uppercase block">Tu banco</span><span id="announce-bank" class="text-emerald-400 font-display font-bold text-xl"></span></div>
         <div><span class="text-[10px] text-gray-400 uppercase block">Comodín</span><span id="announce-pass" class="text-purple-400 font-display font-bold text-xs"></span></div>
       </div>
-      <div class="bg-amber-500/10 border border-amber-500/30 p-4 rounded-2xl text-xs text-amber-200 text-left flex items-start gap-3"><i class="fas fa-stopwatch text-amber-400 text-xl"></i><div><strong class="block text-amber-300 mb-0.5">Tienes 40 segundos para responder.</strong>Tu tiempo empieza al pulsar el botón.</div></div>
+      <div id="announce-timer-note" class="bg-amber-500/10 border border-amber-500/30 p-4 rounded-2xl text-xs text-amber-200 text-left flex items-start gap-3"><i class="fas fa-stopwatch text-amber-400 text-xl"></i><div><strong class="block text-amber-300 mb-0.5">Tienes 40 segundos para responder.</strong>Tu tiempo empieza al pulsar el botón.</div></div>
+      <p id="announce-wait" class="hidden text-sm text-gray-200 p-3 rounded-xl bg-studio border border-gray-800"></p>
       <button id="btnShowQuestion" class="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-cyan-500 to-blue-600 text-black font-display font-black text-lg tracking-wider shadow-xl shadow-cyan-500/20 flex items-center justify-center gap-3"><i class="fas fa-play"></i> ¡VER PREGUNTA!</button>
     </div>
   </section>
@@ -153,6 +205,8 @@ tailwind.config = { darkMode:'class', theme:{ extend:{
         <div id="q-visual" class="w-full bg-studio/80 rounded-xl p-4 sm:p-6 border border-gray-800 flex items-center justify-center min-h-[160px]"></div>
         <p id="q-text" class="text-lg sm:text-xl font-medium text-gray-100 leading-relaxed"></p>
         <div id="q-answers" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <p id="q-status" class="hidden text-sm text-center text-gray-200 p-3 rounded-xl bg-studio border border-gray-800"></p>
+        <div id="host-ctrl" class="hidden flex flex-col sm:flex-row items-center justify-between gap-3 p-3 rounded-xl bg-purple-950/40 border border-purple-500/40"><span id="host-count" class="font-bold text-purple-200 text-sm"></span><button id="btnCloseQ" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold"><i class="fas fa-flag-checkered"></i> Cerrar la pregunta y ver la solución</button></div>
       </div>
     </div>
   </section>
@@ -172,6 +226,7 @@ tailwind.config = { darkMode:'class', theme:{ extend:{
         </div>
         <p id="sum-msg" class="text-xs text-gray-300 italic text-center"></p>
       </div>
+      <p id="sum-wait" class="hidden text-sm text-gray-300"><i class="fas fa-hourglass-half text-amber-400"></i> Esperando a que el anfitrión pase a la siguiente pregunta…</p>
       <button id="btnNext" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black font-display font-black tracking-wider flex items-center justify-center gap-2"></button>
     </div>
   </section>
@@ -189,18 +244,18 @@ tailwind.config = { darkMode:'class', theme:{ extend:{
   </section>
 </main>
 
-<footer class="glass-card border-t border-gray-800/80 py-4 px-6 text-xs text-gray-400"><div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2"><p>Inspirado en el formato televisivo «El 1%» (The 1% Club).</p><p>Desarrollado por <a class="text-cyan-300 hover:underline" href="https://diegomonferrer.uji.es" target="_blank" rel="noopener">Diego Monferrer Tirado</a></p></div></footer>
+<footer id="pie" class="glass-card border-t border-gray-800/80 py-4 px-6 text-xs text-gray-400"><div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2"><p>Inspirado en el formato televisivo «El 1%» (The 1% Club).</p><p>Desarrollado por <a class="text-cyan-300 hover:underline" href="https://diegomonferrer.uji.es" target="_blank" rel="noopener">Diego Monferrer Tirado</a></p></div></footer>
 
 <!-- MODALES -->
 <div id="modal-rules" class="modal fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4">
   <div class="glass-card rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-5 border border-gray-700 max-h-[90vh] overflow-y-auto">
     <div class="flex justify-between items-center pb-3 border-b border-gray-800"><h3 class="font-display font-bold text-xl text-white"><i class="fas fa-scroll text-amber-400"></i> Reglas del juego</h3><button data-close class="text-gray-400 hover:text-white p-2 text-lg" aria-label="Cerrar"><i class="fas fa-xmark"></i></button></div>
     <ol class="space-y-3 text-sm text-gray-300 leading-relaxed list-decimal pl-5">
-      <li><b class="text-white">Once preguntas de lógica</b>, de la del 90% (la acierta casi todo el mundo) a la del 1% (casi nadie). Cada partida tiene preguntas nuevas, generadas al azar y ordenadas por dificultad.</li>
+      <li><b class="text-white">Once preguntas variadas</b> (series, palabras, deducción, orientación, observación y trampas), de la del 90% (la acierta casi todo el mundo) a la del 1% (casi nadie). Cada partida tiene preguntas nuevas, generadas al azar y ordenadas por dificultad.</li>
       <li><b class="text-white">40 segundos por pregunta.</b> Si fallas o se acaba el tiempo, quedas eliminado.</li>
       <li><b class="text-white">Comodín de 1.000 €:</b> empiezas con 1.000 € en el banco. Una sola vez, entre la pregunta del 80% y la del 10%, puedes gastarlos para saltarte una pregunta.</li>
       <li><b class="text-white">Premio:</b> si superas la pregunta del 1%, ganas el bote de 100.000 €.</li>
-      <li><b class="text-white">Multijugador:</b> un jugador crea una sala y comparte el código de 6 letras. Todos reciben las mismas preguntas y cada uno juega con su propio reloj. Al final, se ve la clasificación.</li>
+      <li><b class="text-white">Multijugador:</b> el anfitrión crea una sala y los demás entran escaneando el QR. El anfitrión lanza cada pregunta y aparece a la vez en todos los móviles. Quien falla queda eliminado y sigue mirando. Al final se ve la clasificación.</li>
     </ol>
     <button data-close class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-sm">Entendido, ¡a jugar!</button>
   </div>
@@ -238,15 +293,8 @@ tailwind.config = { darkMode:'class', theme:{ extend:{
       <div class="md:col-span-7 space-y-4">
         <div id="mp-forms" class="space-y-4">
           <div class="grid grid-cols-2 gap-2 p-1 bg-studio rounded-xl border border-gray-800"><button id="tab-create" class="py-2 rounded-lg font-bold text-xs">Crear sala</button><button id="tab-join" class="py-2 rounded-lg font-bold text-xs">Unirme a una sala</button></div>
-          <div id="mp-create" class="space-y-3"><p class="text-xs text-gray-300 leading-relaxed">Crea una sala y comparte el código. Todos tendréis las mismas preguntas y cada uno jugará con su propio reloj de 40 segundos.</p><button id="btnCreateRoom" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs tracking-wider flex items-center justify-center gap-2"><i class="fas fa-plus-circle"></i> CREAR SALA Y OBTENER CÓDIGO</button></div>
+          <div id="mp-create" class="space-y-3"><p class="text-xs text-gray-300 leading-relaxed">Crea la sala y aparecerá un QR para que los demás entren con el móvil. Tú lanzas cada pregunta y todos la ven a la vez.</p><button id="btnCreateRoom" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs tracking-wider flex items-center justify-center gap-2"><i class="fas fa-plus-circle"></i> CREAR SALA Y OBTENER CÓDIGO</button></div>
           <div id="mp-join" class="space-y-3 hidden"><label class="block text-[11px] font-bold text-gray-400 uppercase">Código de la sala<input id="mp-join-code" maxlength="6" autocomplete="off" placeholder="Ej.: K7P2QX" class="mt-1 w-full p-3 rounded-xl bg-studio border border-gray-700 text-white text-center font-mono font-bold text-lg uppercase tracking-widest focus:border-cyan-400 focus:outline-none"></label><button id="btnJoinRoom" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-black font-bold text-xs tracking-wider flex items-center justify-center gap-2"><i class="fas fa-right-to-bracket"></i> UNIRME A LA SALA</button></div>
-        </div>
-        <div id="mp-lobby" class="hidden space-y-4">
-          <div class="bg-purple-950/40 p-3.5 rounded-2xl border border-purple-500/30 text-center"><span class="text-[10px] text-gray-400 uppercase font-bold tracking-widest block">Código de la sala</span><div id="mp-code" class="font-display font-black text-3xl text-amber-400 tracking-widest"></div><p class="text-[10px] text-purple-200">Los demás pueden escanear el QR con el móvil o pulsar «Unirme a una sala» y escribir el código.</p>
-            <div class="mt-3 flex flex-col sm:flex-row items-center justify-center gap-3"><div class="bg-white p-2 rounded-xl"><img id="mp-qr" alt="QR para entrar en la sala" class="w-36 h-36"></div><button id="btnCopyRoom" class="px-3 py-2 rounded-lg bg-panel border border-gray-700 text-xs text-cyan-300 font-bold"><i class="fas fa-copy"></i> Copiar enlace de la sala</button></div></div>
-          <div><div class="text-xs font-bold text-white uppercase flex justify-between mb-2"><span>Jugadores en el plató</span><span id="mp-count" class="text-cyan-400 font-normal"></span></div><div id="mp-players" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div></div>
-          <div class="flex gap-2"><button id="btnLeaveRoom" class="w-1/3 py-3 rounded-xl bg-panel border border-gray-700 text-gray-300 text-xs font-bold">Salir de la sala</button><button id="btnStartMP" class="w-2/3 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 text-black font-display font-black text-xs tracking-wider flex items-center justify-center gap-2 disabled:opacity-50"><i class="fas fa-play"></i> INICIAR PARTIDA</button></div>
-          <p id="mp-wait" class="hidden text-xs text-center text-gray-300"><i class="fas fa-hourglass-half text-amber-400"></i> Esperando a que el anfitrión inicie la partida…</p>
         </div>
       </div>
     </div>
@@ -254,7 +302,7 @@ tailwind.config = { darkMode:'class', theme:{ extend:{
 </div>
 
 <div id="modal-exit" class="modal fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4">
-  <div class="glass-card rounded-3xl max-w-sm w-full p-6 space-y-4 border border-gray-700 text-center"><h3 class="font-display font-bold text-lg text-white">¿Abandonar la partida?</h3><p class="text-sm text-gray-300">Si sales ahora, la partida contará como eliminada.</p><div class="flex gap-2"><button data-close class="flex-1 py-3 rounded-xl bg-panel border border-gray-700 text-gray-200 text-sm font-bold">Seguir jugando</button><button id="btnConfirmExit" class="flex-1 py-3 rounded-xl bg-red-600 text-white text-sm font-bold">Salir</button></div></div>
+  <div class="glass-card rounded-3xl max-w-sm w-full p-6 space-y-4 border border-gray-700 text-center"><h3 class="font-display font-bold text-lg text-white">¿Abandonar la partida?</h3><p id="exit-msg" class="text-sm text-gray-300">Si sales ahora, la partida contará como eliminada.</p><div class="flex gap-2"><button data-close class="flex-1 py-3 rounded-xl bg-panel border border-gray-700 text-gray-200 text-sm font-bold">Seguir jugando</button><button id="btnConfirmExit" class="flex-1 py-3 rounded-xl bg-red-600 text-white text-sm font-bold">Salir</button></div></div>
 </div>
 
 <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] hidden bg-slate-900 border border-cyan-500/40 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium text-center max-w-[90vw]"></div>
@@ -292,6 +340,130 @@ const PREG = (() => {
   const tiles=(arr,last='?')=>`<div class="flex flex-wrap justify-center gap-2 sm:gap-3 font-display font-black text-xl sm:text-2xl">${arr.map(x=>`<span class="min-w-[3rem] text-center px-3 py-2.5 bg-panel rounded-xl border border-gray-700 text-cyan-300">${esc(x)}</span>`).join('')}${last!==null?`<span class="min-w-[3rem] text-center px-3 py-2.5 rounded-xl border border-amber-400 bg-amber-500/20 text-amber-300">${last}</span>`:''}</div>`;
   const icono=(e,txt='')=>`<div class="text-center space-y-2"><div class="text-5xl sm:text-6xl">${e}</div>${txt?`<div class="text-sm sm:text-base text-gray-300 font-semibold">${txt}</div>`:''}</div>`;
   const lines=arr=>`<div class="space-y-2 text-center font-display font-bold text-lg sm:text-2xl text-cyan-300">${arr.map(l=>`<div>${l}</div>`).join('')}</div>`;
+
+
+  /* ====================== PREGUNTAS NO NUMÉRICAS ====================== */
+  const NOMBRES=['Ana','Bea','Carla','Dani','Elena','Fran','Hugo','Irene','Jorge','Lucía','Marcos','Nora','Óscar','Pablo','Rosa','Sergio','Teresa','Vera','Álex','Julia'];
+  const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const ORD='abcdefghijklmnñopqrstuvwxyz';
+  const alfa=(a,b)=>{ const x=[...a.normalize('NFC').toLowerCase()].map(c=>c==='ñ'?'ñ':norm(c)), y=[...b.normalize('NFC').toLowerCase()].map(c=>c==='ñ'?'ñ':norm(c));
+    for(let i=0;i<Math.min(x.length,y.length);i++){ const d=ORD.indexOf(x[i])-ORD.indexOf(y[i]); if(d) return d; } return x.length-y.length; };
+  const frases=arr=>`<div class="space-y-2 text-left max-w-xl mx-auto text-base sm:text-lg text-gray-100">${arr.map(l=>`<div class="px-3 py-2 rounded-lg bg-panel border border-gray-700">${l}</div>`).join('')}</div>`;
+
+  const OPUESTOS=[['alto','bajo'],['frío','caliente'],['rápido','lento'],['lleno','vacío'],['abrir','cerrar'],['subir','bajar'],['día','noche'],['grande','pequeño'],['entrar','salir'],['encender','apagar'],['ganar','perder'],['duro','blando'],['fuerte','débil'],['nuevo','viejo'],['dentro','fuera'],['antes','después'],['mojado','seco'],['ancho','estrecho'],['comprar','vender'],['empezar','terminar'],['pesado','ligero'],['cerca','lejos'],['limpio','sucio'],['alegre','triste'],['recordar','olvidar'],['delante','detrás'],['arriba','abajo'],['dulce','salado']];
+  function opuesto(r){ const i=int(r,0,OPUESTOS.length-1); const [a,b]=OPUESTOS[i]; const flip=r()<.5; const w=flip?b:a, ans=flip?a:b;
+    const pool=shuffle(r,OPUESTOS.filter((_,k)=>k!==i).flat());
+    return { text:`¿Cuál es lo contrario de «${w}»?`, visual:icono('↔️',w.toUpperCase()), ...opts(r,ans,pool,cap), explanation:`Lo contrario de «${w}» es «${ans}».` }; }
+
+  function emojiSerie(r){ const sets=[['🔴','🔵','🟢','🟡'],['🐶','🐱','🐭','🐰'],['🍎','🍌','🍇','🍓'],['⭐','🌙','☀️','☁️'],['🚗','🚲','🚌','✈️'],['🎈','🎁','🎂','🎉']];
+    const s=shuffle(r,pick(r,sets)); const pat=pick(r,[[0,1],[0,1,2],[0,0,1],[0,1,1],[0,1,2,1],[0,0,1,1],[0,1,2,2]]); const L=pat.length; const n=2*L+int(r,0,L-1);
+    const shown=Array.from({length:n},(_,i)=>s[pat[i%L]]); const ans=s[pat[n%L]];
+    return { text:'¿Qué dibujo continúa la serie?', visual:tiles(shown), options:s, correct:s.indexOf(ans), explanation:`El grupo ${pat.map(k=>s[k]).join(' ')} se repite una y otra vez, así que después viene ${ans}.` }; }
+
+  const ANALOGIAS=[['pájaro','volar','pez','nadar',['andar','saltar','reptar']],['pie','zapato','mano','guante',['anillo','pulsera','calcetín']],['perro','ladrar','gato','maullar',['rugir','relinchar','piar']],
+    ['ojo','ver','oído','oír',['oler','tocar','saborear']],['vaca','ternero','oveja','cordero',['potro','cachorro','pollito']],['abeja','colmena','hormiga','hormiguero',['nido','establo','madriguera']],
+    ['tijeras','cortar','lápiz','escribir',['borrar','pegar','medir']],['coche','carretera','tren','vía',['puerto','aeropuerto','acera']],['agua','sed','comida','hambre',['sueño','frío','cansancio']],
+    ['España','Madrid','Francia','París',['Lyon','Marsella','Roma']],['dedo','mano','hoja','árbol',['semilla','jardín','maceta']],['pintor','pincel','escritor','bolígrafo',['lienzo','martillo','tijeras']],
+    ['caliente','hervir','frío','congelar',['derretir','quemar','cocer']],['cerdo','granja','león','selva',['circo','establo','granero']],['médico','hospital','profesor','colegio',['farmacia','tienda','gasolinera']],
+    ['libro','páginas','casa','habitaciones',['ventanas','tejado','vecinos']],['mañana','desayuno','noche','cena',['almuerzo','merienda','aperitivo']]];
+  function analogia(r){ const [a,b,c,d,w]=pick(r,ANALOGIAS);
+    return { text:`«${cap(a)}» es a «${b}» como «${c}» es a…`, visual:icono('🔗',`${a} → ${b}  ·  ${c} → ?`), ...opts(r,d,shuffle(r,w),cap), explanation:`La relación entre «${a}» y «${b}» es la misma que entre «${c}» y «${d}».` }; }
+
+  const FAMILIAS=[['casa','cama','caso','cana','caja','cara','capa','cata'],['pera','perro','perla','peso','pelo','pena','peca'],['mano','mapa','masa','mago','malo','manta','marea'],['sol','sopa','soga','sofá','sordo','sorpresa'],
+    ['tarta','tapa','taza','tala','tanto','tabla'],['libro','lima','lino','listo','lila','lirio'],['rosa','roca','rodilla','rojo','ropa','rombo'],['mesa','mes','meta','metro','menta','mecha'],['pino','piña','pintar','pila','pito','pisa']];
+  function diccionario(r){ const ws=shuffle(r,pick(r,FAMILIAS)).slice(0,4); const primero=r()<.6; const ord=[...ws].sort(alfa); const ans=primero?ord[0]:ord[3];
+    return { text:`En el diccionario, ¿qué palabra aparece ${primero?'antes':'en último lugar'}?`, visual:icono('📚','Orden alfabético'), options:ws.map(cap), correct:ws.indexOf(ans), explanation:`Ordenadas alfabéticamente: ${ord.join(', ')}. ${primero?'La primera':'La última'} es «${ans}».` }; }
+
+  const PALABRAS=['CAMISA','PELOTA','VENTANA','CABALLO','TOMATE','JIRAFA','ESCUELA','NARANJA','GUITARRA','PALOMA','CEBOLLA','MOCHILA','TORTUGA','PERSONA','BOTELLA','CAMINO','MALETA','CORTINA','ZAPATO','DIBUJO','ESPEJO','PLANETA','TECLADO','CARTERA','PIZARRA','BALLENA','PERFUME','ABANICO','TIJERAS','SANDIA','MANZANA','CHAQUETA'];
+  function anagrama(r){ const w=pick(r,PALABRAS); const key=x=>[...x].sort().join(''); let s; do{ s=shuffle(r,[...w]).join(''); }while(s===w);
+    const pool=shuffle(r,PALABRAS.filter(x=>x!==w && x.length===w.length && key(x)!==key(w))); const pool2=shuffle(r,PALABRAS.filter(x=>x!==w && key(x)!==key(w) && !pool.includes(x)));
+    return { text:'Ordenando estas letras se forma una palabra. ¿Cuál?', visual:tiles([...s],null), ...opts(r,w,[...pool,...pool2],cap), explanation:`Con las letras ${[...s].join(' ')} se escribe ${w}.` }; }
+
+  const COMPARA=[{more:'mide más que',less:'mide menos que',top:'¿Quién mide más?',bottom:'¿Quién mide menos?',ord:'de más alto a más bajo'},
+    {more:'tiene más años que',less:'tiene menos años que',top:'¿Quién tiene más años?',bottom:'¿Quién tiene menos años?',ord:'de más edad a menos edad'},
+    {more:'corre más rápido que',less:'corre más despacio que',top:'¿Quién corre más rápido?',bottom:'¿Quién corre más despacio?',ord:'de más rápido a más lento'},
+    {more:'tiene más cromos que',less:'tiene menos cromos que',top:'¿Quién tiene más cromos?',bottom:'¿Quién tiene menos cromos?',ord:'de más cromos a menos'}];
+  function ordenar(r,n){ const c=pick(r,COMPARA); const ord=shuffle(r,NOMBRES).slice(0,n);
+    const st=shuffle(r,ord.slice(0,-1).map((a,i)=>{ const b=ord[i+1]; return r()<.5?`${a} ${c.more} ${b}.`:`${b} ${c.less} ${a}.`; }));
+    let text, ans;
+    if(n===3){ const top=r()<.5; ans=top?ord[0]:ord[2]; text=top?c.top:c.bottom;
+      const o=shuffle(r,[...ord,'No se puede saber']); return { text, visual:frases(st), options:o, correct:o.indexOf(ans), explanation:`Ordenados ${c.ord}: ${ord.join(' › ')}. La respuesta es ${ans}.` }; }
+    const k=int(r,1,n-2); ans=ord[k]; text=`Si los ordenamos ${c.ord}, ¿quién queda en ${k+1}.º lugar?`;
+    const o=shuffle(r,[ans,...shuffle(r,ord.filter(x=>x!==ans)).slice(0,3)]);
+    return { text, visual:frases(st), options:o, correct:o.indexOf(ans), explanation:`Uniendo las pistas: ${ord.join(' › ')}. En ${k+1}.º lugar está ${ans}.` }; }
+  const orden3=r=>ordenar(r,3), orden4=r=>ordenar(r,4), orden5=r=>ordenar(r,5);
+
+  const FAM_FACIL=[['La madre de mi madre es mi…','abuela',['tía','madre','bisabuela']],['El hermano de mi padre es mi…','tío',['primo','abuelo','sobrino']],['La hija de mi hermana es mi…','sobrina',['prima','nieta','tía']],
+    ['El hijo de mi tío es mi…','primo',['sobrino','hermano','tío']],['El padre de mi padre es mi…','abuelo',['tío','bisabuelo','padrino']],['La hermana de mi madre es mi…','tía',['prima','abuela','sobrina']],
+    ['El hijo de mi hijo es mi…','nieto',['sobrino','bisnieto','primo']],['La madre de mi hermano es mi…','madre',['tía','abuela','hermana']],['La hija de la hermana de mi madre es mi…','prima',['sobrina','tía','hermana']]];
+  const FAM_DIFICIL=[['¿Qué es para mí la suegra de la mujer de mi hermano?','mi madre',['mi suegra','mi tía','mi abuela'],'La suegra de la mujer de mi hermano es la madre de mi hermano, es decir, mi madre.'],
+    ['El padre del hijo de mi hermana (que es su marido) es mi…','cuñado',['hermano','tío','primo'],'El marido de mi hermana es mi cuñado.'],
+    ['Mi abuelo paterno tuvo un solo hijo, y ese hijo tuvo una sola hija. Si soy mujer, ¿quién es esa hija?','yo',['mi prima','mi tía','mi hermana'],'El único hijo de mi abuelo paterno es mi padre, y su única hija soy yo.'],
+    ['Un nieto del padre de mi padre que no es ni yo ni mi hermano es mi…','primo',['sobrino','tío','cuñado'],'Los nietos de mi abuelo paterno somos mis hermanos, yo y los hijos de mis tíos: mis primos.'],
+    ['El padre de mi cuñado (el hermano de mi mujer) es mi…','suegro',['cuñado','tío','abuelo'],'El padre del hermano de mi mujer es el padre de mi mujer: mi suegro.'],
+    ['La única hermana del padre de mi primo, si ese primo es hijo de mi tío, es…','mi madre o mi tía',['mi abuela','mi prima','mi sobrina'],'El padre de mi primo es mi tío; su hermana solo puede ser mi madre o mi tía.']];
+  function familia(r){ const [t,a,w]=pick(r,FAM_FACIL); return { text:t, visual:icono('👨‍👩‍👧‍👦','Árbol familiar'), ...opts(r,a,shuffle(r,w),cap), explanation:`${t.replace('…','')} ${a}.` }; }
+  function familiaDificil(r){ const [t,a,w,e]=pick(r,FAM_DIFICIL); return { text:t, visual:icono('🌳','Piensa paso a paso'), ...opts(r,a,shuffle(r,w),cap), explanation:e }; }
+
+  function matrizEmojis(r){ const pool=shuffle(r,['🍎','🍌','🍇','⭐','🌙','☀️','🐶','🐱','🐰','🔺','🔵','🟩']); const e=pool.slice(0,3), extra=pool[3];
+    const rows=shuffle(r,[0,1,2]), cols=shuffle(r,[0,1,2]); const M=rows.map(i=>cols.map(j=>e[(i+j)%3])); const hi=int(r,0,2), hj=int(r,0,2); const ans=M[hi][hj];
+    const o=shuffle(r,[...e,extra]);
+    return { text:'En cada fila y en cada columna aparecen los tres dibujos una sola vez. ¿Cuál falta?', visual:`<div class="grid grid-cols-3 gap-2 text-4xl sm:text-5xl max-w-[14rem] mx-auto">${M.map((row,i)=>row.map((x,j)=>`<span class="aspect-square flex items-center justify-center rounded-xl border ${i===hi&&j===hj?'border-amber-400 bg-amber-500/20 text-amber-300 font-display font-black':'border-gray-700 bg-panel'}">${i===hi&&j===hj?'?':x}</span>`).join('')).join('')}</div>`,
+      options:o, correct:o.indexOf(ans), explanation:`En esa fila ya están ${M[hi].filter((_,j)=>j!==hj).join(' y ')}, así que falta ${ans} (y en su columna tampoco está).` }; }
+
+  const TRAMPA_FACIL=[
+    r=>({ text:'¿Cuántos meses del año tienen 28 días?', o:['Los 12','Solo 1','2','6'], e:'Todos los meses tienen al menos 28 días: los 12.' }),
+    r=>({ text:'En una carrera adelantas a la persona que va segunda. ¿En qué posición vas ahora?', o:['Segundo','Primero','Tercero','Depende'], e:'Si adelantas al segundo, ocupas su puesto: vas segundo.' }),
+    r=>({ text:'¿Qué pesa más: un kilo de paja o un kilo de hierro?', o:['Pesan lo mismo','El hierro','La paja','Depende del tamaño'], e:'Los dos pesan un kilo.' }),
+    r=>{ const n=int(r,12,25); let k; do{ k=int(r,5,n-4); }while(2*k===n); return { text:`Un pastor tiene ${n} ovejas y se le escapan todas menos ${k}. ¿Cuántas le quedan?`, o:[String(k),String(n-k),String(n),'0'], e:`«Todas menos ${k}» significa que le quedan ${k}.` }; },
+    r=>({ text:'¿Cuántos animales de cada especie metió Moisés en el arca?', o:['Ninguno: fue Noé','Dos','Uno','Siete'], e:'El del arca fue Noé, no Moisés.' })];
+  const TRAMPA_DIFICIL=[
+    r=>{ const [a,b]=pick(r,[['Nana','Nene','Nini','Nono'],['Lala','Lele','Lili','Lolo']].map(x=>[x,x[0][0]])); return { text:`El padre de María tiene cinco hijas: ${a.join(', ')} y…`, o:['María',b+'u'+b.toLowerCase()+'u',b+'ina',b+'a'+b.toLowerCase()+'u'], e:'La quinta hija es la propia María.' }; },
+    r=>({ text:'Un avión se estrella justo en la frontera entre España y Portugal. ¿Dónde entierran a los supervivientes?', o:['En ningún sitio','En España','En Portugal','En su país de origen'], e:'A los supervivientes no se les entierra: están vivos.' }),
+    r=>({ text:'Un gallo pone un huevo en lo alto de un tejado inclinado. ¿Hacia qué lado cae?', o:['Hacia ninguno','Hacia la izquierda','Hacia la derecha','Hacia el lado más inclinado'], e:'Los gallos no ponen huevos.' }),
+    r=>({ text:'Entras a oscuras en una habitación con una vela, una lámpara de aceite y una chimenea. Solo tienes una cerilla. ¿Qué enciendes primero?', o:['La cerilla','La vela','La lámpara','La chimenea'], e:'Antes que nada hay que encender la cerilla.' }),
+    r=>{ const a=pick(r,[20,25,30,40]), b=pick(r,[2,5]); return { text:`¿Cuántas veces puedes restar ${b} a ${a}?`, o:['Una',String(a/b),String(a/b-1),'Infinitas'], e:`Solo una: después ya no le restas a ${a}, sino a ${a-b}.` }; },
+    r=>{ const n=pick(r,[3,4,5]), m=pick(r,[20,30]); const f=x=>x>=60?`${Math.floor(x/60)} h${x%60?' '+x%60+' min':''}`:`${x} min`; return { text:`El médico te da ${n} pastillas y te dice que tomes una cada ${m} minutos. ¿Cuánto tardas en tomarlas todas?`, o:[f((n-1)*m),f(n*m),f((n+1)*m),f((n-2)*m)], e:`La primera se toma al momento: luego quedan ${n-1} esperas de ${m} minutos = ${f((n-1)*m)}.` }; }];
+  const trampa=(L,r)=>{ const q=pick(r,L)(r); const o=shuffle(r,q.o); return { text:q.text, visual:icono('🤔','Cuidado con la trampa'), options:o, correct:o.indexOf(q.o[0]), explanation:q.e }; };
+  const trampaFacil=r=>trampa(TRAMPA_FACIL,r), trampaDificil=r=>trampa(TRAMPA_DIFICIL,r);
+
+  const SILO_FACIL=[['Todos los gatos tienen bigotes. Misi es un gato.','Misi tiene bigotes',['Todo lo que tiene bigotes es un gato','Misi no tiene bigotes','No se puede saber nada']],
+    ['Ningún pez vive fuera del agua. Nemo vive fuera del agua.','Nemo no es un pez',['Nemo es un pez','Algunos peces viven fuera del agua','No se puede saber nada']],
+    ['Todos los alumnos de 3.º B aprobaron. Lucía no aprobó.','Lucía no es de 3.º B',['Lucía es de 3.º B','Nadie de 3.º B aprobó','No se puede saber nada']],
+    ['Si llueve, el suelo se moja. Hoy el suelo está seco.','Hoy no ha llovido',['Hoy ha llovido','Mañana lloverá','No se puede saber si ha llovido']]];
+  const SILO_DIFICIL=[['Si llueve, el suelo se moja. El suelo está mojado.','No se puede asegurar que haya llovido',['Ha llovido seguro','No ha llovido','El suelo está seco'],'El suelo puede mojarse por otras causas (una manguera, por ejemplo).'],
+    ['Algunos músicos son pintores. Todos los pintores son creativos.','Algunos músicos son creativos',['Todos los músicos son creativos','Ningún músico es creativo','Todos los creativos son pintores'],'Los músicos que son pintores son, por tanto, creativos.'],
+    ['Todas las rosas son flores. Algunas flores se marchitan rápido.','No se puede asegurar nada sobre las rosas',['Algunas rosas se marchitan rápido','Todas las rosas se marchitan rápido','Ninguna rosa se marchita rápido'],'Las flores que se marchitan rápido pueden no ser rosas.'],
+    ['Ningún reptil tiene pelo. Algunas mascotas son reptiles.','Algunas mascotas no tienen pelo',['Ninguna mascota tiene pelo','Todas las mascotas son reptiles','Algunos reptiles tienen pelo'],'Las mascotas que son reptiles no tienen pelo.'],
+    ['Todos los que ganan la carrera entrenan mucho. Leo entrena mucho.','No se puede asegurar que Leo gane',['Leo ganará la carrera','Leo no ganará','Todos los que entrenan ganan'],'Entrenar mucho no garantiza ganar: solo sabemos lo contrario.']];
+  function silogismo(r){ const [p,a,w]=pick(r,SILO_FACIL); const o=shuffle(r,[a,...w]); return { text:'¿Qué podemos asegurar?', visual:frases(p.split('. ').map(s=>s.replace(/\.?$/,'.'))), options:o, correct:o.indexOf(a), explanation:`Se deduce directamente: ${a.toLowerCase()}.` }; }
+  function silogismoDificil(r){ const [p,a,w,e]=pick(r,SILO_DIFICIL); const o=shuffle(r,[a,...w]); return { text:'¿Qué podemos asegurar?', visual:frases(p.split('. ').map(s=>s.replace(/\.?$/,'.'))), options:o, correct:o.indexOf(a), explanation:e }; }
+
+  const DIRS=['norte','este','sur','oeste'];
+  function brujula(r,n){ let d=int(r,0,3); const d0=d; const G2=[['giras a la derecha',1],['giras a la izquierda',3],['das media vuelta',2]]; const pasos=[];
+    for(let i=0;i<n;i++){ const g=pick(r,G2); pasos.push(g[0]); d=(d+g[1])%4; }
+    const t=pasos.length>1?pasos.slice(0,-1).join(', ')+' y luego '+pasos[pasos.length-1]:pasos[0];
+    return { text:`Miras hacia el ${DIRS[d0]}. ${cap(t)}. ¿Hacia dónde miras ahora?`, visual:icono('🧭'), options:DIRS.map(cap), correct:d, explanation:`Siguiendo los giros desde el ${DIRS[d0]} (derecha = un cuarto de vuelta en el sentido del reloj) terminas mirando al ${DIRS[d]}.` }; }
+  const brujula2=r=>brujula(r,2), brujula3=r=>brujula(r,int(r,3,4));
+
+  function posicionCola(r){ const a=int(r,3,15), b=int(r,3,15); const n=pick(r,NOMBRES); const ans=a+b-1;
+    return { text:`En una fila, ${n} es la persona número ${a} empezando por delante y la número ${b} empezando por detrás. ¿Cuántas personas hay en la fila?`, visual:icono('🧍🧍🧍🧍'), ...opts(r,ans,[a+b,a+b-2,a+b+1],N), explanation:`Delante de ${n} hay ${a-1} personas y detrás ${b-1}. Con ${n}: ${a-1} + ${b-1} + 1 = ${ans}.` }; }
+
+  const ABC2='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const PAL4=['CASA','MESA','LUNA','GATO','PERA','ROSA','SOPA','MAPA','PATO','LORO','NUBE','TREN','FARO','DADO','VASO','TAZA','MOTO','LAGO'];
+  function codigoLetras(r){ const k=pick(r,[1,2,3,-1,-2]); const enc=(w,s)=>[...w].map(c=>ABC2[(ABC2.indexOf(c)+s+26)%26]).join(''); const [a,b]=shuffle(r,PAL4);
+    return { text:`En un código secreto, ${a} se escribe ${enc(a,k)}. ¿Cómo se escribe ${b}?`, visual:tiles([...enc(a,k)],null), ...opts(r,enc(b,k),[enc(b,-k),enc(b,k+Math.sign(k)),enc(b,k+2*Math.sign(k)),[...enc(b,k)].reverse().join('')]), explanation:`Cada letra se cambia por la que está ${Math.abs(k)} ${Math.abs(k)===1?'posición':'posiciones'} ${k>0?'después':'antes'} en el alfabeto (sin Ñ): ${b} → ${enc(b,k)}.` }; }
+
+  function sinceros(r){ for(let t=0;t<600;t++){ const ns=shuffle(r,NOMBRES).slice(0,3);
+      const st=[0,1,2].map(s=>{ const o=[0,1,2].filter(x=>x!==s); const x=pick(r,o), y=o.find(z=>z!==x); const k=int(r,0,3);
+        if(k===0) return {f:T=>!T[x], txt:`${ns[x]} miente.`}; if(k===1) return {f:T=>T[x], txt:`${ns[x]} dice la verdad.`};
+        if(k===2) return {f:T=>!T[x]&&!T[y], txt:`${ns[x]} y ${ns[y]} mienten.`}; return {f:T=>!T[x]||!T[y], txt:`Al menos uno de los otros dos miente.`}; });
+      const all=[...Array(8)].map((_,m)=>[0,1,2].map(i=>!!(m>>i&1))); const sols=all.filter(T=>st.every((s,i)=>s.f(T)===T[i])); if(sols.length!==1) continue;
+      const desc=T=>{ const v=ns.filter((_,i)=>T[i]); return v.length===0?'Ninguno':v.length===3?'Los tres':'Solo '+v.join(' y '); };
+      const T=sols[0]; const ans=desc(T); const w=shuffle(r,all.filter(x=>desc(x)!==ans)).map(desc);
+      return { text:'Cada uno de estos personajes siempre dice la verdad o siempre miente. ¿Quién dice la verdad?', visual:frases(st.map((s,i)=>`<b class="text-amber-300">${ns[i]}:</b> «${s.txt}»`)), ...opts(r,ans,w),
+        explanation:`La única combinación sin contradicciones es: ${ns.map((n,i)=>n+(T[i]?' dice la verdad':' miente')).join(', ')}. Con cualquier otra, alguna frase no encaja con quien la dice.` }; }
+    return G[9][0](r); }
 
   /* ====================== GENERADORES ====================== */
   const G = [
@@ -419,6 +591,14 @@ const PREG = (() => {
      return { text:`En un lago hay una mancha de nenúfares que duplica su tamaño cada día. Tarda ${n} días en cubrir el lago entero. ¿Cuántos días tarda en cubrir ${cuarto?'la cuarta parte':'la mitad'} del lago?`, visual:icono('🪷'), ...opts(r,ans,[Math.round(n/(cuarto?4:2)),cuarto?n-1:n-2,n-3,Math.round(n/2)+1],N), explanation:`Como se duplica cada día, el día anterior a cubrir todo el lago (día ${n-1}) cubría la mitad${cuarto?`, y el anterior a ese (día ${n-2}) la cuarta parte`:''}.` }; }
   ]];
 
+
+  /* Se añaden los tipos no numéricos a cada nivel */
+  [[opuesto,emojiSerie],[analogia,diccionario],[anagrama,orden3],[familia,matrizEmojis,trampaFacil],[silogismo,brujula2,posicionCola,orden4],[codigoLetras,brujula3],[orden5,trampaFacil],[familiaDificil,silogismo],[familiaDificil,silogismoDificil],[sinceros,silogismoDificil],[trampaDificil,sinceros]].forEach((l,i)=>G[i].push(...l));
+  /* Clase de cada pregunta: se alternan para que la partida sea variada */
+  const KIND={serieSuma:'num',iniciales:'verbal',contar:'visual',ecuacionesFiguras:'num',serieMultiplica:'num',intrusoPalabras:'verbal',horas:'num',contarLetras:'visual',intrusoNumeros:'num',difCrecientes:'num',diaRelativo:'logica',reglaPares:'num',
+    intercaladas:'num',edadHermana:'num',postes:'num',fibonacci:'num',relojHoras:'num',diaDentro:'num',cuadrados:'num',saltosLetras:'verbal',apretones:'num',tablaRegla:'num',caracol:'num',troncos:'num',cuentaCifra:'num',sumaCifras:'num',paginas:'num',
+    recursiva:'num',calcetines:'logica',grifos:'num',bateyPelota:'trampa',maquinas:'trampa',nenufares:'trampa',opuesto:'verbal',emojiSerie:'visual',analogia:'verbal',diccionario:'verbal',anagrama:'verbal',orden3:'logica',orden4:'logica',orden5:'logica',
+    familia:'logica',familiaDificil:'logica',matrizEmojis:'visual',trampaFacil:'trampa',trampaDificil:'trampa',silogismo:'logica',silogismoDificil:'logica',brujula2:'espacial',brujula3:'espacial',posicionCola:'logica',codigoLetras:'verbal',sinceros:'logica'};
   const TIPOS = G.map(l=>l.map(f=>f.name));
 
   /* Crea las 11 preguntas de una partida.
@@ -426,15 +606,37 @@ const PREG = (() => {
      evitar: {nivel: nombreTipo} → no repetir el tipo de la partida anterior (solo en individual). */
   const clave=q=>{ const t=q.tipo+'|'+q.text+'|'+q.visual+'|'+[...q.options].sort().join('/'); let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))>>>0; return h.toString(36); };
   function partida(seed, evitar, vistas){
-    const r=mulberry32(seed>>>0);
+    const r=mulberry32(seed>>>0); let prev='', nums=0, prevNum=false;
     return G.map((gens,lvl)=>{ let cand=gens; if(evitar && evitar[lvl] && gens.length>1) cand=gens.filter(g=>g.name!==evitar[lvl]);
+      /* variedad: nunca dos preguntas seguidas de la misma clase y como mucho 4 numéricas por partida */
+      const pref=cand.filter(g=>KIND[g.name]!==prev && !(KIND[g.name]==='num' && nums>=4)), pref2=cand.filter(g=>KIND[g.name]!==prev); if(pref.length) cand=pref; else if(pref2.length) cand=pref2;
       let q, g; for(let t=0;t<40;t++){ g=pick(r,cand); q=g(r); q.tipo=g.name; q.clave=clave(q); if(!vistas || !vistas.has(q.clave)) break; }
-      q.nivel=lvl; return q; });
+      prev=KIND[g.name]; if(prev==='num') nums++; q.clase=prev; q.nivel=lvl; return q; });
   }
-  return { partida, TIPOS, mulberry32 };
+  return { partida, TIPOS, KIND, mulberry32 };
 })();
 if (typeof module!=='undefined') module.exports=PREG;
 
+</script>
+<script>
+/* ===== Pantalla completa =====
+   Si el navegador lo permite, ocupa toda la pantalla. Si el juego está incrustado
+   (por ejemplo en Google Sites) y no se puede, lo abre en una pestaña nueva. */
+(function(){ const d=document;
+  const isFs=()=>!!(d.fullscreenElement||d.webkitFullscreenElement);
+  const can=()=>!!(d.fullscreenEnabled||d.webkitFullscreenEnabled);
+  const aviso=m=>{ if(typeof window.MONFE_TOAST==='function') window.MONFE_TOAST(m); else alert(m); };
+  function upd(){ d.querySelectorAll('[data-fs] i').forEach(i=>{ i.classList.toggle('fa-expand',!isFs()); i.classList.toggle('fa-compress',isFs()); }); }
+  async function toggle(){
+    try{ if(isFs()){ await (d.exitFullscreen||d.webkitExitFullscreen).call(d); return; }
+      if(can()){ const el=d.documentElement; await (el.requestFullscreen||el.webkitRequestFullscreen).call(el); return; } }catch(e){}
+    if(window.top!==window.self){ window.open(typeof window.MONFE_FS_URL==='function'?window.MONFE_FS_URL():location.href,'_blank'); aviso('Se ha abierto el juego en una pestaña nueva para verlo a pantalla completa.'); }
+    else aviso('Este navegador no permite la pantalla completa. En el iPhone: botón Compartir → «Añadir a pantalla de inicio» y ábrelo desde ese icono.');
+  }
+  d.addEventListener('click',e=>{ const b=e.target.closest('[data-fs]'); if(b){ e.preventDefault(); toggle(); } });
+  d.addEventListener('fullscreenchange',upd); d.addEventListener('webkitfullscreenchange',upd);
+  window.MonfeFS={toggle,isFs};
+})();
 </script>
 
 <script type="module">
@@ -487,7 +689,8 @@ const sound = {
 };
 const music=$('#bg-music');
 function startMusic(){ if(sound.muted) return; music.volume=.35; music.play().catch(()=>{}); }
-function applyMute(){ $('#muteIcon').className=sound.muted?'fas fa-volume-xmark text-red-400':'fas fa-volume-up text-cyan-400'; if(sound.muted) music.pause(); }
+function applyMute(){ ['#muteIcon','#muteIcon2'].forEach(i=>$(i).className=sound.muted?'fas fa-volume-xmark text-red-400':'fas fa-volume-up text-cyan-400'); if(sound.muted) music.pause(); }
+$('#muteBtn2').onclick=()=>$('#muteBtn').click();
 $('#muteBtn').onclick=()=>{ sound.muted=!sound.muted; store.set('el1_muted',sound.muted); applyMute(); if(!sound.muted) startMusic(); };
 applyMute();
 
@@ -513,12 +716,12 @@ function show(id){
   if(id!=='game') stopTimer();
   voice.stop(); $('#speechBtnText').textContent='Escuchar al presentador';
   $$('.screen').forEach(s=>s.classList.toggle('on', s.id==='screen-'+id));
-  S.screen=id; window.scrollTo({top:0,behavior:'smooth'});
+  S.screen=id; document.body.classList.toggle('jugando',['join','lobby','level-announce','game','level-summary'].includes(id)); window.scrollTo({top:0,behavior:'smooth'});
 }
 function openModal(id){ const m=$('#modal-'+id); if(!m) return;
   if(id==='share'){ const url=location.href.split('#')[0]; $('#qr-img').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(url); }
   if(id==='stats') renderStats();
-  if(id==='multiplayer'){ renderProfile('#mpProfileBox',true); renderMP(); if(!FB.ok) initFirebase(); }
+  if(id==='multiplayer'){ if(S.mp){ if(S.mp.room?.status==='lobby') show('lobby'); else toast('Ya estás en una sala'); return; } renderProfile('#mpProfileBox',true); renderMP(); if(!FB.ok) initFirebase(); }
   m.classList.add('on'); }
 function closeModal(id){ $('#modal-'+id)?.classList.remove('on'); }
 $$('[data-open]').forEach(b=>b.addEventListener('click',()=>{ if(inGame()){ toast('Termina la pregunta antes de abrir otro menú'); return; } openModal(b.dataset.open); }));
@@ -526,8 +729,10 @@ $$('.modal').forEach(m=>{ m.addEventListener('click',e=>{ if(e.target===m || e.t
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') $$('.modal.on').forEach(m=>m.classList.remove('on')); });
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.go==='instructions') renderProfile('#profileBox',false); show(b.dataset.go); }));
 const inGame=()=>S.screen==='game' && S.active;
-$('#brand').onclick=()=>{ if(!sessionStorage.getItem('el1_ok')) return; if(['game','level-announce','level-summary'].includes(S.screen)) openModal('exit'); else show('cover'); };
-$('#btnConfirmExit').onclick=()=>{ closeModal('exit'); stopTimer(); if(S.screen!=='result') eliminate('Abandono',true); if(S.mp) leaveRoom(); show('cover'); };
+function pedirSalida(){ if(S.mp){ $('#exit-msg').textContent='Saldrás de la sala multijugador.'; openModal('exit'); return; } if(['game','level-announce','level-summary'].includes(S.screen)){ $('#exit-msg').textContent='Si sales ahora, la partida contará como eliminada.'; openModal('exit'); } else show('cover'); }
+$('#brand').onclick=()=>{ if(!sessionStorage.getItem('el1_ok')) return; pedirSalida(); };
+$('#btnMenuJuego').onclick=pedirSalida;
+$('#btnConfirmExit').onclick=()=>{ closeModal('exit'); stopTimer(); if(S.mp){ leaveRoom(); show('welcome'); return; } if(S.screen!=='result') eliminate('Abandono',true); if(S.mp) leaveRoom(); show('cover'); };
 
 /* ===== ACCESO ===== */
 $('#authForm').onsubmit=e=>{ e.preventDefault(); const v=$('#auth-password').value.trim().toUpperCase();
@@ -581,9 +786,10 @@ function announce(){
   $('#announce-mode').textContent=S.mp?`Sala ${S.mp.code}`:'Plató televisivo';
   if(S.mp){ const ps=Object.values(S.mp.room?.players||{}); $('#announce-alive-label').textContent='Jugadores vivos'; $('#announce-alive').textContent=`${ps.filter(p=>p.status!=='eliminated').length} / ${ps.length}`; }
   else { $('#announce-alive-label').textContent='Concursantes vivos'; $('#announce-alive').textContent=`${S.lvl===0?100:TIERS[S.lvl-1][2]} / 100`; }
+  if(mpOn()) announceMP(); else { $('#btnShowQuestion').classList.remove('hidden'); $('#btnShowQuestion').innerHTML='<i class="fas fa-play"></i> ¡VER PREGUNTA!'; $('#announce-wait').classList.add('hidden'); $('#announce-timer-note').classList.remove('hidden'); }
   show('level-announce');
 }
-$('#btnShowQuestion').onclick=()=>{ show('game'); renderQuestion(); };
+$('#btnShowQuestion').onclick=()=>{ if(mpOn()){ lanzarPregunta(); return; } show('game'); renderQuestion(); };
 
 function renderLadder(){
   $('#ladder').innerHTML=TIERS.map(([pct],i)=>{ const cur=i===S.lvl, done=i<S.lvl;
@@ -602,25 +808,27 @@ function renderQuestion(){
   $('#q-visual').innerHTML=q.visual; $('#q-text').textContent=q.text;
   $('#q-answers').innerHTML=q.options.map((o,i)=>`<button data-ans="${i}" class="p-4 rounded-xl bg-panel hover:bg-cyan-950/80 border border-gray-700 hover:border-cyan-400 text-white font-bold text-base transition flex items-center gap-3 text-left"><span class="w-8 h-8 shrink-0 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-display font-black text-sm">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('');
   $$('#q-answers [data-ans]').forEach(b=>b.onclick=()=>answer(+b.dataset.ans));
-  startTimer();
+  if(mpOn()) mpStartQuestion(); else { $('#q-status').classList.add('hidden'); $('#host-ctrl').classList.add('hidden'); startTimer(); }
 }
-function startTimer(){
-  stopTimer(); S.active=true; S.endAt=Date.now()+TIEMPO*1000; S.lastTick=-1; updTimer(TIEMPO);
+function startTimer(secs=TIEMPO, watch=false){
+  stopTimer(); S.active=!watch; S.endAt=Date.now()+secs*1000; S.lastTick=-1; updTimer(Math.ceil(secs));
   S.timer=setInterval(()=>{ const left=Math.max(0,Math.ceil((S.endAt-Date.now())/1000)); updTimer(left);
-    if(left<=5 && left>0 && left!==S.lastTick){ S.lastTick=left; sound.tick(); }
-    if(left<=0){ stopTimer(); timeOut(); } },200);
+    if(S.active && left<=5 && left>0 && left!==S.lastTick){ S.lastTick=left; sound.tick(); }
+    if(S.mp && S.mp.isHost && S.mp.room?.phase==='question' && Date.now()>(S.mp.room.qAt||0)+TIEMPO*1000+1500) cerrarPregunta();
+    if(left<=0){ if(S.active){ S.active=false; if(S.mp) mpAnswer(-1); else { stopTimer(); timeOut(); } } else if(!S.mp) stopTimer(); } },200);
 }
 function stopTimer(){ clearInterval(S.timer); S.timer=null; S.active=false; }
+function stopTimerKeepClock(){ S.active=false; }
 function updTimer(left){ const t=$('#timer-text'), c=$('#timer-circle'); t.textContent=left+'s'; c.style.strokeDashoffset=125.6-(left/TIEMPO)*125.6;
   const red=left<=10; t.classList.toggle('text-red-500',red); t.classList.toggle('animate-pulse',red); t.classList.toggle('text-cyan-400',!red); c.classList.toggle('text-red-500',red); c.classList.toggle('text-cyan-400',!red); }
 
-function lockAnswers(chosen){ const q=S.qs[S.lvl]; $$('#q-answers [data-ans]').forEach(b=>{ b.disabled=true; b.classList.remove('hover:bg-cyan-950/80','hover:border-cyan-400'); const i=+b.dataset.ans; if(i===q.correct) b.classList.add('ans-ok'); else if(i===chosen) b.classList.add('ans-bad'); }); $('#pass-button').disabled=true; }
+function lockAnswers(chosen,neutral){ const q=S.qs[S.lvl]; $$('#q-answers [data-ans]').forEach(b=>{ b.disabled=true; b.classList.remove('hover:bg-cyan-950/80','hover:border-cyan-400'); const i=+b.dataset.ans; if(neutral){ if(i===chosen) b.classList.add('ans-sel'); } else if(i===q.correct) b.classList.add('ans-ok'); else if(i===chosen) b.classList.add('ans-bad'); }); $('#pass-button').disabled=true; }
 function answer(i){
-  if(!S.active) return; stopTimer(); const q=S.qs[S.lvl]; lockAnswers(i);
-  if(i===q.correct){ sound.ok(); S.answered='correct'; pushProgress('active',S.lvl+1); setTimeout(summary,900); }
+  if(!S.active) return; if(S.mp){ mpAnswer(i); return; } stopTimer(); const q=S.qs[S.lvl]; lockAnswers(i);
+  if(i===q.correct){ sound.ok(); S.answered='correct'; setTimeout(summary,900); }
   else { sound.bad(); S.answered='wrong'; setTimeout(()=>eliminate('Respuesta incorrecta'),1300); }
 }
-$('#pass-button').onclick=()=>{ if(!S.active || S.usedPass || S.bank<1000 || S.lvl<1 || S.lvl>8) return; stopTimer(); lockAnswers(-1); S.usedPass=true; S.bank-=1000; sound.pass(); S.answered='pass'; pushProgress('active',S.lvl+1); setTimeout(summary,900); };
+$('#pass-button').onclick=()=>{ if(!S.active || S.usedPass || S.bank<1000 || S.lvl<1 || S.lvl>8) return; if(S.mp){ mpAnswer('p'); return; } stopTimer(); lockAnswers(-1); S.usedPass=true; S.bank-=1000; sound.pass(); S.answered='pass'; setTimeout(summary,900); };
 function timeOut(){ sound.bad(); lockAnswers(-1); S.answered='timeout'; setTimeout(()=>eliminate('Se acabó el tiempo'),1300); }
 
 function summary(){
@@ -628,31 +836,26 @@ function summary(){
   $('#sum-tier').textContent=`Pregunta del ${pct} superada`;
   const st=$('#sum-status'); if(S.answered==='pass'){ st.textContent='¡COMODÍN USADO! (−1.000 €)'; st.className='font-display text-3xl sm:text-4xl font-black text-purple-400'; } else { st.textContent='¡RESPUESTA CORRECTA!'; st.className='font-display text-3xl sm:text-4xl font-black text-emerald-400'; }
   $('#sum-answer').textContent=q.options[q.correct]; $('#sum-expl').textContent=q.explanation;
-  renderSummaryStats();
+  renderSummaryStats(); $('#btnNext').classList.remove('hidden'); $('#sum-wait').classList.add('hidden');
   $('#btnNext').innerHTML=S.lvl>=10?'<span>VER EL RESULTADO FINAL</span> <i class="fas fa-trophy"></i>':`<span>SIGUIENTE: PREGUNTA DEL ${TIERS[S.lvl+1][0]}</span> <i class="fas fa-arrow-right"></i>`;
   show('level-summary');
 }
 function renderSummaryStats(){
   const lvl=S.lvl;
-  if(S.mp && S.mp.room){ const ps=Object.values(S.mp.room.players||{});
-    const ok=ps.filter(p=>p.level>lvl).length, out=ps.filter(p=>p.status==='eliminated'&&p.level<=lvl).length, pending=ps.filter(p=>p.status==='active'&&p.level===lvl).length;
-    $('#sum-label').textContent=`Sala ${S.mp.code}`; $('#sum-ok').textContent=ok; $('#sum-out').textContent=out; $('#sum-third-label').textContent='Respondiendo'; $('#sum-third').textContent=pending;
-    $('#sum-msg').textContent=pending?`${pending} ${pending===1?'jugador sigue':'jugadores siguen'} con esta pregunta. Los datos se actualizan solos.`:`Todos los jugadores de la sala han terminado esta pregunta.`;
-  } else { const prev=lvl===0?100:TIERS[lvl-1][2], now=TIERS[lvl][2];
+  if(mpOn()){ renderSummaryStatsMP(); return; }
+  { const prev=lvl===0?100:TIERS[lvl-1][2], now=TIERS[lvl][2];
     $('#sum-label').textContent='Simulación de 100 concursantes'; $('#sum-ok').textContent=now; $('#sum-out').textContent=prev-now; $('#sum-third-label').textContent='Comodín'; $('#sum-third').textContent=S.answered==='pass'?1:0;
     $('#sum-msg').textContent=`${prev-now} concursantes del plató no superaron la pregunta del ${TIERS[lvl][0]}.`; }
 }
-$('#btnNext').onclick=()=>{ if(S.lvl>=10) victory(); else { S.lvl++; announce(); } };
+$('#btnNext').onclick=()=>{ if(mpOn()){ siguienteMP(); return; } if(S.lvl>=10) victory(); else { S.lvl++; announce(); } };
 
 function victory(){
   sound.win(); try{ confetti({particleCount:220,spread:110,origin:{y:.6}}); }catch(e){}
   S.stats.wins++; S.stats.earned+=100000; S.stats.best=10; saveStats();
-  pushProgress('won',11);
   setResult({icon:'<i class="fas fa-trophy"></i>', iconCls:'bg-gradient-to-tr from-amber-400 to-yellow-300 text-black', sub:'¡Gran campeón!', title:'¡BIENVENIDO AL CLUB DEL 1%!', desc:'Has superado la pregunta final del 1% y te llevas el bote de 100.000 €.', level:'1%', prize:'100.000 €'});
 }
 function eliminate(reason, silent){
   const lvl=S.lvl; S.stats.best=Math.max(S.stats.best, lvl-1); saveStats();
-  pushProgress('eliminated',lvl);
   if(silent) return;
   const q=S.qs[lvl];
   setResult({icon:'<i class="fas fa-xmark"></i>', iconCls:'bg-red-900/60 border border-red-500 text-red-400', sub:`Eliminado · ${reason}`, title:'¡HAS QUEDADO FUERA!', desc: lvl===0?'Has caído en la primera pregunta. ¡La próxima seguro que sí!':`Has superado ${lvl} ${lvl===1?'pregunta':'preguntas'} y has caído en la del ${TIERS[lvl][0]}.`, level: lvl===0?'—':TIERS[lvl-1][0], prize:'0 €', q});
@@ -677,7 +880,9 @@ function renderStats(){ $('#stat-played').textContent=S.stats.played; $('#stat-w
 $('#btnResetStats').onclick=()=>{ S.stats={played:0,wins:0,best:-1,earned:0}; saveStats(); renderStats(); toast('Récords borrados'); };
 $('#btnCopyLink').onclick=async()=>{ try{ await navigator.clipboard.writeText(location.href.split('#')[0]); $('#copy-text').textContent='¡Enlace copiado!'; setTimeout(()=>$('#copy-text').textContent='Copiar el enlace del juego',2000); }catch(e){ toast('No se ha podido copiar'); } };
 
-/* ===== MULTIJUGADOR (Firebase) ===== */
+/* ===== MULTIJUGADOR (Firebase) =====
+   El anfitrión marca el ritmo: lanza cada pregunta a la vez para todos, la cierra y pasa a la siguiente.
+   Estados de la sala: lobby → playing (fases announce → question → reveal) → end → lobby (revancha). */
 const FB={ ok:false, db:null, uid:null, err:'' , loading:null };
 function initFirebase(){
   if(FB.loading) return FB.loading;
@@ -691,70 +896,197 @@ function initFirebase(){
   return FB.loading;
 }
 const roomRef=code=>doc(FB.db,COLECCION,code);
-const myPlayer=()=>({ name:playerName(), avatar:avatar().url, status:'active', level:0, usedPass:false, t:Date.now() });
+const myPlayer=(status)=>({ name:playerName(), avatar:avatar().url, status, level:0, usedPass:false, r:'', t:Date.now() });
+const mpOn=()=>!!(S.mp && S.mp.room);
+const meP=()=>S.mp?.room?.players?.[S.mp.uid]||null;
+const juegoYo=()=>meP()?.status==='active';
 let mpTab='create';
 function renderMP(){
   const off=$('#mp-offline'); off.classList.toggle('hidden',!FB.err); off.textContent=FB.err;
-  $('#mp-forms').classList.toggle('hidden',!!S.mp); $('#mp-lobby').classList.toggle('hidden',!S.mp);
   $('#tab-create').className='py-2 rounded-lg font-bold text-xs '+(mpTab==='create'?'text-cyan-400 bg-panel border border-cyan-500/30':'text-gray-400 hover:text-white');
   $('#tab-join').className='py-2 rounded-lg font-bold text-xs '+(mpTab==='join'?'text-cyan-400 bg-panel border border-cyan-500/30':'text-gray-400 hover:text-white');
   $('#mp-create').classList.toggle('hidden',mpTab!=='create'); $('#mp-join').classList.toggle('hidden',mpTab!=='join');
-  [$('#btnCreateRoom'),$('#btnJoinRoom')].forEach(b=>b.disabled=!FB.ok);
-  if(!S.mp) return;
-  const room=S.mp.room||{}; const ps=Object.entries(room.players||{});
-  if($('#mp-code').textContent!==S.mp.code){ $('#mp-code').textContent=S.mp.code; $('#mp-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(roomLink(S.mp.code)); } $('#mp-count').textContent=`${ps.length} ${ps.length===1?'jugador':'jugadores'}`;
-  $('#mp-players').innerHTML=ps.map(([id,p])=>`<div class="flex items-center justify-between p-2 rounded-xl bg-studio border border-gray-800 text-xs"><div class="flex items-center gap-2"><img src="${esc(p.avatar)}" onerror="this.onerror=null;this.src='${FALLBACK_AV}'" alt="" class="w-7 h-7 rounded-full object-cover border border-amber-400"><span class="font-bold text-white">${esc(p.name)}${id===room.hostId?' 👑':''}${id===S.mp.uid?' <span class="text-cyan-400 font-normal">(tú)</span>':''}</span></div></div>`).join('');
-  $('#btnStartMP').classList.toggle('hidden',!S.mp.isHost); $('#mp-wait').classList.toggle('hidden',S.mp.isHost);
+  [$('#btnCreateRoom'),$('#btnJoinRoom'),$('#btnQuickJoin')].forEach(b=>{ if(b) b.disabled=!FB.ok; });
+  $('#join-offline').textContent=FB.err; $('#join-offline').classList.toggle('hidden',!FB.err);
 }
 const roomLink=code=>location.href.split('#')[0]+'#sala='+code;
+const qrSrc=(t,s=320)=>`https://api.qrserver.com/v1/create-qr-code/?size=${s}x${s}&margin=8&data=${encodeURIComponent(t)}`;
 $('#btnCopyRoom').onclick=async()=>{ try{ await navigator.clipboard.writeText(roomLink(S.mp.code)); toast('Enlace de la sala copiado'); }catch(e){ toast('No se ha podido copiar'); } };
-let salaPendiente=(location.hash.match(/sala=([A-Z0-9]{6})/i)||[])[1]?.toUpperCase()||null;
-function abrirSalaPendiente(){ if(!salaPendiente) return; const c=salaPendiente; salaPendiente=null; history.replaceState(null,'',location.href.split('#')[0]);
-  show('welcome'); mpTab='join'; openModal('multiplayer'); $('#mp-join-code').value=c; renderMP(); toast('Elige tu nombre y tu avatar y pulsa «Unirme a la sala»'); }
 $('#tab-create').onclick=()=>{ mpTab='create'; renderMP(); };
 $('#tab-join').onclick=()=>{ mpTab='join'; renderMP(); };
+
 $('#btnCreateRoom').onclick=async()=>{ if(!FB.ok) return; const b=$('#btnCreateRoom'); b.disabled=true;
   try{ let code; for(let i=0;i<5;i++){ code=rndCode(6); const s=await getDoc(roomRef(code)); if(!s.exists()) break; }
-    await setDoc(roomRef(code),{ code, hostId:FB.uid, status:'lobby', round:0, seed:rndSeed(), created:Date.now(), players:{ [FB.uid]:myPlayer() } });
-    enterRoom(code,true);
+    await setDoc(roomRef(code),{ code, hostId:FB.uid, hostPlays:true, status:'lobby', round:0, seed:rndSeed(), lvl:0, phase:'announce', res:{}, created:Date.now(), players:{ [FB.uid]:myPlayer('active') } });
+    closeModal('multiplayer'); enterRoom(code);
   }catch(e){ console.error(e); toast('No se ha podido crear la sala: '+(e.code||e.message)); } finally{ b.disabled=!FB.ok; } };
+async function joinRoom(code){
+  if(!(await initFirebase())) { toast(FB.err||'Sin conexión'); return false; }
+  try{ const s=await getDoc(roomRef(code)); if(!s.exists()){ toast('No existe ninguna sala con ese código'); return false; }
+    const d=s.data(); const ya=(d.players||{})[FB.uid];
+    if(ya) await updateDoc(roomRef(code),{ [`players.${FB.uid}.name`]:playerName(), [`players.${FB.uid}.avatar`]:avatar().url });
+    else await updateDoc(roomRef(code),{ ['players.'+FB.uid]:myPlayer(d.status==='lobby'?'active':'waiting') });
+    closeModal('multiplayer'); enterRoom(code); return true;
+  }catch(e){ console.error(e); toast('No se ha podido entrar: '+(e.code||e.message)); return false; } }
 $('#btnJoinRoom').onclick=async()=>{ if(!FB.ok) return; const code=$('#mp-join-code').value.trim().toUpperCase(); if(!/^[A-Z0-9]{6}$/.test(code)){ toast('El código tiene 6 letras o números'); return; }
-  const b=$('#btnJoinRoom'); b.disabled=true;
-  try{ const s=await getDoc(roomRef(code)); if(!s.exists()){ toast('No existe ninguna sala con ese código'); return; }
-    const d=s.data(); if(d.status==='playing' && !(d.players||{})[FB.uid]){ toast('Esa partida ya ha empezado. Espera a la revancha o crea otra sala.'); return; }
-    await updateDoc(roomRef(code),{ ['players.'+FB.uid]:myPlayer() }); enterRoom(code,false);
-  }catch(e){ console.error(e); toast('No se ha podido entrar: '+(e.code||e.message)); } finally{ b.disabled=!FB.ok; } };
-function enterRoom(code,isHost){
+  const b=$('#btnJoinRoom'); b.disabled=true; await joinRoom(code); b.disabled=!FB.ok; };
+
+function enterRoom(code){
   if(S.mp?.unsub) S.mp.unsub();
-  S.mp={ code, uid:FB.uid, isHost, room:null, round:-1, unsub:null };
-  S.mp.unsub=onSnapshot(roomRef(code),snap=>{ if(!S.mp) return; if(!snap.exists()){ toast('La sala se ha cerrado'); dropRoom(); return; } onRoom(snap.data()); }, e=>{ console.error(e); toast('Conexión perdida con la sala'); });
-  renderMP();
+  S.mp={ code, uid:FB.uid, isHost:false, room:null, round:-1, key:'', unsub:null, known:null, closing:false };
+  sessionStorage.setItem('el1_sala',code);
+  S.mp.unsub=onSnapshot(roomRef(code),snap=>{ if(!S.mp) return; if(!snap.exists()){ toast('La sala se ha cerrado'); dropRoom(); show('welcome'); return; } onRoom(snap.data()); }, e=>{ console.error(e); toast('Conexión perdida con la sala'); });
+  show('lobby'); renderLobby();
 }
 function onRoom(room){
   S.mp.room=room; S.mp.isHost=room.hostId===S.mp.uid;
-  if(!(room.players||{})[S.mp.uid] && room.status==='lobby'){ toast('Ya no estás en la sala'); dropRoom(); return; }
-  if(room.status==='playing' && room.round!==S.mp.round){ S.mp.round=room.round; closeModal('multiplayer'); startGame(room.seed,true); return; }
-  if(room.status==='lobby' && S.mp.round>=0 && room.round!==S.mp.round && ['result','level-summary','level-announce'].includes(S.screen)){ S.mp.round=-1; show('welcome'); openModal('multiplayer'); }
-  renderMP(); renderMini(); if(S.screen==='level-summary') renderSummaryStats(); if(S.screen==='result') { renderBoard(); renderResultButtons(); }
+  const ps=room.players||{};
+  if(!ps[S.mp.uid]){ toast('Ya no estás en la sala'); dropRoom(); show('welcome'); return; }
+  /* aviso cuando entra alguien nuevo */
+  const ids=Object.keys(ps); if(S.mp.known){ ids.filter(id=>!S.mp.known.includes(id)&&id!==S.mp.uid).forEach(id=>{ toast(`👋 ${ps[id].name} ha entrado en la sala`); sound.tone([660,880],'sine',.15,.08,.1); }); } S.mp.known=ids;
+  if(room.status==='lobby'){ S.mp.key='lobby'; if(S.screen!=='lobby') show('lobby'); renderLobby(); return; }
+  if(room.status==='playing'){
+    if(room.round!==S.mp.round){ S.mp.round=room.round; S.qs=PREG.partida(room.seed); if(juegoYo()){ S.stats.played++; saveStats(); } }
+    const key=`${room.round}:${room.lvl}:${room.phase}`;
+    if(key!==S.mp.key){ S.mp.key=key; S.lvl=room.lvl; const me=meP(); S.usedPass=!!me.usedPass; S.bank=S.usedPass?0:1000; enterPhase(room.phase); }
+    else refreshPhase();
+    return;
+  }
+  if(room.status==='end'){ const key='end:'+room.round; if(S.mp.key!==key){ S.mp.key=key; mpFinal(); } else { renderBoard(); renderResultButtons(); } }
 }
-$('#btnStartMP').onclick=async()=>{ if(!S.mp?.isHost) return; try{ const ps=S.mp.room.players||{}; const upd={ status:'playing', round:(S.mp.room.round||0)+1, seed:rndSeed() }; Object.keys(ps).forEach(id=>{ upd[`players.${id}.status`]='active'; upd[`players.${id}.level`]=0; upd[`players.${id}.usedPass`]=false; }); await updateDoc(roomRef(S.mp.code),upd); }catch(e){ toast('No se ha podido iniciar: '+(e.code||e.message)); } };
-async function rematch(){ if(!S.mp?.isHost) return; try{ await updateDoc(roomRef(S.mp.code),{ status:'lobby', round:(S.mp.room.round||0)+1 }); }catch(e){ toast('No se ha podido lanzar la revancha'); } }
-async function leaveRoom(){ if(!S.mp) return; const {code,uid,room}=S.mp; dropRoom();
+function enterPhase(ph){
+  if(ph==='announce'){ announce(); return; }
+  if(ph==='question'){ show('game'); renderQuestion(); return; }
+  if(ph==='reveal'){ stopTimer(); mpReveal(); }
+}
+function refreshPhase(){ const ph=S.mp.room.phase;
+  if(ph==='announce') announceMP(); else if(ph==='question') questionStatus(); else if(ph==='reveal') renderSummaryStats(); renderMini(); }
+
+/* --- sala de espera --- */
+function renderLobby(){ if(!S.mp) return; const room=S.mp.room||{}; const ps=Object.entries(room.players||{});
+  if($('#lobby-code').textContent!==S.mp.code){ $('#lobby-code').textContent=S.mp.code; $('#lobby-qr').src=qrSrc(roomLink(S.mp.code)); }
+  const jugadores=ps.filter(([id])=>!(id===room.hostId && room.hostPlays===false));
+  $('#lobby-count').textContent=`${jugadores.length} ${jugadores.length===1?'jugador':'jugadores'}`;
+  $('#lobby-players').innerHTML=ps.length?ps.map(([id,p])=>{ const pres=id===room.hostId && room.hostPlays===false;
+    return `<div class="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-studio border ${id===S.mp.uid?'border-cyan-500/60':'border-gray-800'} ${pres?'opacity-60':''}"><img src="${esc(p.avatar)}" onerror="this.onerror=null;this.src='${FALLBACK_AV}'" alt="" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border-2 border-amber-400"><span class="font-bold text-white text-sm text-center leading-tight break-all">${esc(p.name)}</span><span class="text-[10px] ${id===room.hostId?'text-amber-300':'text-gray-400'}">${id===room.hostId?(pres?'👑 Presenta':'👑 Anfitrión'):id===S.mp.uid?'Tú':'Listo'}</span></div>`; }).join('')
+    :'<p class="text-sm text-gray-400">Todavía no hay nadie.</p>';
+  $('#lobby-host').classList.toggle('hidden',!S.mp.isHost); $('#lobby-wait').classList.toggle('hidden',S.mp.isHost);
+  $('#lobby-hostplays').checked=room.hostPlays!==false;
+  $('#btnStartMP').disabled=jugadores.length===0;
+  $('#lobby-hint').textContent=S.mp.isHost?(jugadores.length<2?'Cuando entren los jugadores aparecerán aquí. Puedes empezar en cuanto estéis todos.':'¡Ya estáis todos? Pulsa «Empezar la partida».'):'';
+}
+$('#lobby-hostplays').onchange=e=>{ if(S.mp?.isHost) updateDoc(roomRef(S.mp.code),{ hostPlays:e.target.checked }).catch(()=>{}); };
+$('#btnStartMP').onclick=async()=>{ if(!S.mp?.isHost) return; const room=S.mp.room; try{ const ps=room.players||{}; const upd={ status:'playing', round:(room.round||0)+1, seed:rndSeed(), lvl:0, phase:'announce', res:{} };
+    Object.keys(ps).forEach(id=>{ upd[`players.${id}.status`]=(id===room.hostId && room.hostPlays===false)?'presenter':'active'; upd[`players.${id}.level`]=0; upd[`players.${id}.usedPass`]=false; upd[`players.${id}.r`]=''; });
+    await updateDoc(roomRef(S.mp.code),upd); }catch(e){ toast('No se ha podido empezar: '+(e.code||e.message)); } };
+$('#btnLeaveRoom').onclick=()=>{ leaveRoom(); show('welcome'); };
+
+/* --- anuncio de cada pregunta --- */
+function announceMP(){ if(!mpOn()) return; const room=S.mp.room; const ps=Object.values(room.players||{}).filter(p=>p.status!=='presenter'&&p.status!=='waiting');
+  $('#announce-alive-label').textContent='Jugadores vivos'; $('#announce-alive').textContent=`${ps.filter(p=>p.status==='active'||p.status==='won').length} / ${ps.length}`;
+  const me=meP(); const espect=me.status!=='active';
+  $('#btnShowQuestion').classList.toggle('hidden',!S.mp.isHost);
+  $('#btnShowQuestion').innerHTML='<i class="fas fa-bolt"></i> ¡LANZAR LA PREGUNTA A TODOS!';
+  $('#announce-wait').classList.toggle('hidden',S.mp.isHost);
+  $('#announce-wait').innerHTML=espect?'<i class="fas fa-eye text-cyan-400"></i> '+(me.status==='waiting'?'Has entrado con la partida empezada: mirarás esta y jugarás la siguiente.':me.status==='presenter'?'Presentas la partida.':'Estás eliminado: puedes seguir mirando la partida.'):'<i class="fas fa-hourglass-half text-amber-400"></i> Prepárate: el anfitrión lanzará la pregunta para todos a la vez.';
+  $('#announce-timer-note').classList.toggle('hidden',espect);
+}
+async function lanzarPregunta(){ if(!S.mp?.isHost) return; S.mp.closing=false; try{ await updateDoc(roomRef(S.mp.code),{ phase:'question', qAt:Date.now() }); }catch(e){ toast('No se ha podido lanzar: '+(e.code||e.message)); } }
+
+/* --- pregunta en curso --- */
+function rKey(){ return `${S.mp.room.round}:${S.lvl}:`; }
+function miRespuesta(){ const r=meP()?.r||''; return r.startsWith(rKey())?r.slice(rKey().length):null; }
+function questionStatus(){ if(!mpOn()) return; const room=S.mp.room; const act=Object.entries(room.players||{}).filter(([,p])=>p.status==='active');
+  const resp=act.filter(([,p])=>(p.r||'').startsWith(rKey())).length;
+  $('#host-count').textContent=`Han respondido ${resp} de ${act.length}`;
+  $('#host-ctrl').classList.toggle('hidden',!S.mp.isHost);
+  if(S.mp.isHost && !S.mp.closing && act.length && resp>=act.length) setTimeout(cerrarPregunta,700);
+  renderMini(); }
+function mpStartQuestion(){
+  const me=meP(); const qAt=S.mp.room.qAt||Date.now(); const left=Math.max(5,Math.min(TIEMPO,TIEMPO-(Date.now()-qAt)/1000));
+  const st=$('#q-status'); st.classList.remove('hidden');
+  if(me.status!=='active'){ lockAnswers(-2); st.innerHTML=`<i class="fas fa-eye text-cyan-400"></i> ${me.status==='presenter'?'Presentas la partida: los jugadores responden en su móvil.':me.status==='waiting'?'Miras esta partida; jugarás la siguiente.':'Estás eliminado: miras la pregunta.'}`; startTimer(left,true); }
+  else { const ya=miRespuesta(); if(ya!==null){ lockAnswers(ya==='p'?-1:+ya,true); st.innerHTML='<i class="fas fa-check text-emerald-400"></i> Respuesta enviada. Esperando a los demás…'; S.active=false; startTimer(left,true); }
+    else { st.innerHTML='<i class="fas fa-stopwatch text-amber-400"></i> Elige tu respuesta antes de que acabe el tiempo.'; startTimer(left,false); } }
+  questionStatus();
+}
+function mpAnswer(v){ S.active=false; stopTimerKeepClock(); lockAnswers(v==='p'?-1:v===-1?-1:+v,true);
+  $('#q-status').innerHTML=v===-1?'<i class="fas fa-clock text-red-400"></i> Se acabó tu tiempo. Esperando a los demás…':'<i class="fas fa-check text-emerald-400"></i> Respuesta enviada. Esperando a los demás…';
+  if(v===-1) return;
+  updateDoc(roomRef(S.mp.code),{ [`players.${S.mp.uid}.r`]:rKey()+v }).catch(e=>{ console.warn(e); toast('No se ha podido enviar la respuesta. Revisa la conexión.'); }); }
+async function cerrarPregunta(){ if(!S.mp?.isHost || S.mp.closing) return; const room=S.mp.room; if(room.phase!=='question') return; S.mp.closing=true;
+  const q=S.qs[S.lvl], lvl=S.lvl, pre=`${room.round}:${lvl}:`; const upd={ phase:'reveal' }; const res={};
+  Object.entries(room.players||{}).forEach(([id,p])=>{ if(p.status!=='active') return; const r=(p.r||'').startsWith(pre)?(p.r||'').slice(pre.length):null; let out;
+    if(r==='p' && !p.usedPass && lvl>=1 && lvl<=8){ out='pass'; upd[`players.${id}.usedPass`]=true; }
+    else if(r!==null && r!=='p' && +r===q.correct) out='ok'; else out=r===null?'none':'bad';
+    res[id]=out;
+    if(out==='ok'||out==='pass'){ upd[`players.${id}.level`]=lvl+1; if(lvl>=10) upd[`players.${id}.status`]='won'; }
+    else { upd[`players.${id}.status`]='eliminated'; upd[`players.${id}.level`]=lvl; } });
+  upd.res=res;
+  try{ await updateDoc(roomRef(S.mp.code),upd); }catch(e){ S.mp.closing=false; toast('No se ha podido cerrar la pregunta: '+(e.code||e.message)); } }
+$('#btnCloseQ').onclick=()=>cerrarPregunta();
+
+/* --- solución de cada pregunta --- */
+function mpReveal(){ const room=S.mp.room, q=S.qs[S.lvl], [pct]=TIERS[S.lvl], out=(room.res||{})[S.mp.uid];
+  const st=$('#sum-status'), cls='font-display text-3xl sm:text-4xl font-black ';
+  $('#sum-tier').textContent=`Pregunta del ${pct}`;
+  if(out==='ok'){ st.textContent=S.lvl>=10?'¡HAS SUPERADO EL 1%!':'¡RESPUESTA CORRECTA!'; st.className=cls+'text-emerald-400'; sound.ok(); }
+  else if(out==='pass'){ st.textContent='¡COMODÍN USADO! (−1.000 €)'; st.className=cls+'text-purple-400'; sound.pass(); }
+  else if(out==='bad'||out==='none'){ st.textContent=out==='none'?'¡SIN RESPUESTA! ELIMINADO':'¡RESPUESTA INCORRECTA! ELIMINADO'; st.className=cls+'text-red-400'; sound.bad(); S.stats.best=Math.max(S.stats.best,S.lvl-1); saveStats(); }
+  else { st.textContent='SOLUCIÓN'; st.className=cls+'text-cyan-300'; }
+  if(out==='ok' && S.lvl>=10){ S.stats.wins++; S.stats.earned+=100000; S.stats.best=10; saveStats(); try{ confetti({particleCount:220,spread:110,origin:{y:.6}}); }catch(e){} }
+  $('#sum-answer').textContent=q.options[q.correct]; $('#sum-expl').textContent=q.explanation;
+  renderSummaryStats(); show('level-summary'); }
+function renderSummaryStatsMP(){ const room=S.mp.room, res=room.res||{}; const v=Object.values(res);
+  const ok=v.filter(x=>x==='ok').length, pass=v.filter(x=>x==='pass').length, out=v.filter(x=>x==='bad'||x==='none').length;
+  const vivos=Object.values(room.players||{}).filter(p=>p.status==='active').length;
+  $('#sum-label').textContent=`Sala ${S.mp.code}`; $('#sum-ok').textContent=ok+pass; $('#sum-out').textContent=out; $('#sum-third-label').textContent='Comodín'; $('#sum-third').textContent=pass;
+  const fin=S.lvl>=10||vivos===0;
+  $('#sum-msg').textContent=fin?(Object.values(room.players||{}).some(p=>p.status==='won')?'¡Tenemos ganadores del club del 1%!':'No queda nadie en pie: ¡partida terminada!'):(vivos===1?'Queda 1 jugador en pie.':`Quedan ${vivos} jugadores en pie.`);
+  $('#btnNext').classList.toggle('hidden',!S.mp.isHost); $('#sum-wait').classList.toggle('hidden',S.mp.isHost);
+  $('#btnNext').innerHTML=fin?'<span>VER LA CLASIFICACIÓN FINAL</span> <i class="fas fa-trophy"></i>':`<span>SIGUIENTE: PREGUNTA DEL ${TIERS[S.lvl+1][0]}</span> <i class="fas fa-arrow-right"></i>`; }
+async function siguienteMP(){ if(!S.mp?.isHost) return; const room=S.mp.room; const vivos=Object.values(room.players||{}).filter(p=>p.status==='active').length;
+  try{ if(S.lvl>=10||vivos===0) await updateDoc(roomRef(S.mp.code),{ status:'end' }); else await updateDoc(roomRef(S.mp.code),{ lvl:S.lvl+1, phase:'announce', res:{} }); }catch(e){ toast('Error: '+(e.code||e.message)); } }
+
+/* --- final --- */
+function mpFinal(){ const me=meP(); const lvl=me.level||0;
+  if(me.status==='won') setResult({icon:'<i class="fas fa-trophy"></i>', iconCls:'bg-gradient-to-tr from-amber-400 to-yellow-300 text-black', sub:'¡Gran campeón!', title:'¡BIENVENIDO AL CLUB DEL 1%!', desc:'Has superado la pregunta final del 1%.', level:'1%', prize:'100.000 €'});
+  else if(me.status==='eliminated') setResult({icon:'<i class="fas fa-xmark"></i>', iconCls:'bg-red-900/60 border border-red-500 text-red-400', sub:'Partida terminada', title:'¡HAS QUEDADO FUERA!', desc: lvl===0?'Caíste en la primera pregunta. ¡En la revancha seguro que sí!':`Superaste ${lvl} ${lvl===1?'pregunta':'preguntas'} y caíste en la del ${TIERS[lvl][0]}.`, level: lvl===0?'—':TIERS[lvl-1][0], prize:'0 €'});
+  else setResult({icon:'<i class="fas fa-flag-checkered"></i>', iconCls:'bg-cyan-900/60 border border-cyan-500 text-cyan-300', sub:'Partida terminada', title:'CLASIFICACIÓN FINAL', desc:'Así ha quedado la sala.', level:'—', prize:'—'}); }
+async function rematch(){ if(!S.mp?.isHost) return; try{ await updateDoc(roomRef(S.mp.code),{ status:'lobby' }); }catch(e){ toast('No se ha podido lanzar la revancha'); } }
+async function leaveRoom(){ if(!S.mp) return; const {code,uid,room}=S.mp; dropRoom(); sessionStorage.removeItem('el1_sala');
   try{ const others=Object.keys(room?.players||{}).filter(id=>id!==uid); const upd={ ['players.'+uid]:deleteField() }; if(room?.hostId===uid && others.length) upd.hostId=others[0]; await updateDoc(roomRef(code),upd); }catch(e){} }
-function dropRoom(){ if(S.mp?.unsub) S.mp.unsub(); S.mp=null; renderMP(); renderMini(); }
-$('#btnLeaveRoom').onclick=()=>leaveRoom();
-function pushProgress(status,level){ if(!S.mp||!FB.ok) return; updateDoc(roomRef(S.mp.code),{ [`players.${S.mp.uid}.status`]:status, [`players.${S.mp.uid}.level`]:level, [`players.${S.mp.uid}.usedPass`]:S.usedPass, [`players.${S.mp.uid}.t`]:Date.now() }).catch(e=>console.warn(e)); }
+function dropRoom(){ if(S.mp?.unsub) S.mp.unsub(); S.mp=null; stopTimer(); renderMP(); renderMini(); }
 function syncMyProfile(){ if(!S.mp||!FB.ok) return; updateDoc(roomRef(S.mp.code),{ [`players.${S.mp.uid}.name`]:playerName(), [`players.${S.mp.uid}.avatar`]:avatar().url }).catch(()=>{}); }
-function ranking(){ const ps=Object.entries(S.mp?.room?.players||{}); return ps.sort((a,b)=>(b[1].status==='won')-(a[1].status==='won') || b[1].level-a[1].level || (a[1].t||0)-(b[1].t||0)); }
-function renderMini(){ const m=$('#mp-mini'); if(!S.mp||!S.mp.room){ m.classList.add('hidden'); return; } m.classList.remove('hidden');
-  m.innerHTML=`<div class="font-bold text-purple-300 mb-1">Sala ${esc(S.mp.code)}</div>`+ranking().map(([id,p])=>`<div class="flex justify-between gap-2"><span class="truncate ${id===S.mp.uid?'text-cyan-300 font-bold':''}">${esc(p.name)}</span><span class="${p.status==='eliminated'?'text-red-400':p.status==='won'?'text-amber-300':'text-emerald-400'}">${p.status==='won'?'🏆':p.status==='eliminated'?'✕ '+(p.level>0?TIERS[p.level-1][0]:'—'):TIERS[Math.min(p.level,10)][0]}</span></div>`).join(''); }
-function renderBoard(){ const b=$('#mp-board'); if(!S.mp||!S.mp.room){ b.classList.add('hidden'); return; } b.classList.remove('hidden'); $('#mp-board-code').textContent='SALA '+S.mp.code;
-  $('#mp-board-list').innerHTML=ranking().map(([id,p],i)=>`<div class="flex items-center justify-between p-2 rounded-xl bg-studio border ${id===S.mp.uid?'border-cyan-500/50':'border-gray-800'} text-sm"><div class="flex items-center gap-2"><span class="w-6 text-center font-display font-black text-amber-300">${i+1}</span><img src="${esc(p.avatar)}" onerror="this.onerror=null;this.src='${FALLBACK_AV}'" alt="" class="w-7 h-7 rounded-full object-cover"><span class="text-gray-100 font-semibold">${esc(p.name)}</span></div><span class="text-xs font-bold px-2 py-0.5 rounded ${p.status==='won'?'bg-amber-500/20 text-amber-300':p.status==='eliminated'?'bg-red-900/60 text-red-300':'bg-emerald-900/60 text-emerald-300'}">${p.status==='won'?'🏆 CLUB DEL 1%':p.status==='eliminated'?(p.level>0?'Llegó al '+TIERS[p.level-1][0]:'Fuera en el 90%'):'Jugando · '+TIERS[Math.min(p.level,10)][0]}</span></div>`).join(''); }
-window.addEventListener('pagehide',()=>{ if(S.mp && S.mp.room?.status==='lobby') leaveRoom(); });
+const ST_ORD={won:3,active:2,eliminated:1,waiting:0,presenter:-1};
+function ranking(){ const ps=Object.entries(S.mp?.room?.players||{}).filter(([,p])=>p.status!=='presenter'); return ps.sort((a,b)=>(ST_ORD[b[1].status]-ST_ORD[a[1].status]) || (b[1].level||0)-(a[1].level||0) || (a[1].usedPass?1:0)-(b[1].usedPass?1:0)); }
+function etiqueta(p){ return p.status==='won'?'🏆 CLUB DEL 1%':p.status==='eliminated'?(p.level>0?'Llegó al '+TIERS[p.level-1][0]:'Fuera en el 90%'):p.status==='waiting'?'Mirando':'En pie · '+TIERS[Math.min(p.level||0,10)][0]; }
+function renderMini(){ const m=$('#mp-mini'); if(!mpOn()){ m.classList.add('hidden'); return; } m.classList.remove('hidden');
+  m.innerHTML=`<div class="font-bold text-purple-300 mb-1">Sala ${esc(S.mp.code)}</div>`+ranking().map(([id,p])=>`<div class="flex justify-between gap-2"><span class="truncate ${id===S.mp.uid?'text-cyan-300 font-bold':''}">${esc(p.name)}</span><span class="${p.status==='eliminated'?'text-red-400':p.status==='won'?'text-amber-300':'text-emerald-400'}">${p.status==='active'&&S.mp.room.phase==='question'&&(p.r||'').startsWith(rKey())?'✔ ':''}${p.status==='won'?'🏆':p.status==='eliminated'?'✕':p.status==='waiting'?'👀':'●'}</span></div>`).join(''); }
+function renderBoard(){ const b=$('#mp-board'); if(!mpOn()){ b.classList.add('hidden'); return; } b.classList.remove('hidden'); $('#mp-board-code').textContent='SALA '+S.mp.code;
+  $('#mp-board-list').innerHTML=ranking().map(([id,p],i)=>`<div class="flex items-center justify-between p-2 rounded-xl bg-studio border ${id===S.mp.uid?'border-cyan-500/50':'border-gray-800'} text-sm"><div class="flex items-center gap-2"><span class="w-6 text-center font-display font-black text-amber-300">${i+1}</span><img src="${esc(p.avatar)}" onerror="this.onerror=null;this.src='${FALLBACK_AV}'" alt="" class="w-7 h-7 rounded-full object-cover"><span class="text-gray-100 font-semibold">${esc(p.name)}</span></div><span class="text-xs font-bold px-2 py-0.5 rounded ${p.status==='won'?'bg-amber-500/20 text-amber-300':p.status==='eliminated'?'bg-red-900/60 text-red-300':'bg-emerald-900/60 text-emerald-300'}">${etiqueta(p)}</span></div>`).join(''); }
+
+/* --- entrada directa con el QR de la sala (#sala=CÓDIGO) --- */
+let salaPendiente=(location.hash.match(/sala=([A-Z0-9]{6})/i)||[])[1]?.toUpperCase()||null;
+async function abrirSalaPendiente(){
+  const code=salaPendiente||sessionStorage.getItem('el1_sala'); const porQR=!!salaPendiente; salaPendiente=null;
+  if(!code) return false;
+  if(porQR) history.replaceState(null,'',location.href.split('#')[0]);
+  $('#join-code').textContent=code; S.joinCode=code;
+  if(!(await initFirebase())){ toast(FB.err); return false; }
+  let d; try{ const s=await getDoc(roomRef(code)); if(!s.exists()){ sessionStorage.removeItem('el1_sala'); if(porQR) toast('Esa sala ya no existe. Pide al anfitrión un QR nuevo.'); return false; } d=s.data(); }catch(e){ toast('No se ha podido abrir la sala: '+(e.code||e.message)); return false; }
+  sessionStorage.setItem('el1_ok','1');
+  if((d.players||{})[FB.uid] || (S.name||'').trim()) return await joinRoom(code);   // ya conocido: entra directamente
+  renderProfile('#joinProfile',true); $('#join-loading').classList.add('hidden'); $('#join-form').classList.remove('hidden'); show('join'); return true;
+}
+$('#btnQuickJoin').onclick=async()=>{ if(!(S.name||'').trim()){ toast('Escribe tu nombre'); $('#joinProfile [data-name]')?.focus(); return; } const b=$('#btnQuickJoin'); b.disabled=true; await joinRoom(S.joinCode); b.disabled=false; };
 
 /* ===== INICIO ===== */
+window.MONFE_TOAST=toast; window.MONFE_FS_URL=()=>S.mp?roomLink(S.mp.code):location.href.split('#')[0];
 window.__el1=S;
-if(sessionStorage.getItem("el1_ok")){ show("cover"); abrirSalaPendiente(); } else show("auth");
+if(salaPendiente || sessionStorage.getItem('el1_sala')){ $('#join-form').classList.add('hidden'); $('#join-loading').classList.remove('hidden'); show('join');
+  abrirSalaPendiente().then(ok=>{ if(!ok) show(sessionStorage.getItem('el1_ok')?'cover':'auth'); }); }
+else if(sessionStorage.getItem('el1_ok')) show('cover'); else show('auth');
 </script>
 </body>
 </html>

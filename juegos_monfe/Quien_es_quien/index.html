@@ -21,10 +21,11 @@
   ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:rgba(15,23,42,.6)}::-webkit-scrollbar-thumb{background:rgba(99,102,241,.5);border-radius:9999px}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<style>body.jugando #pie{display:none}</style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col overflow-x-hidden selection:bg-indigo-500 selection:text-white">
-<audio id="bg-music" src="https://raw.githubusercontent.com/diegomonferrer/ruleta-de-las-monfe/main/So%20Happy%20(Full%20Track)%20(online-audio-converter.com).mp3" loop preload="none"></audio>
-<audio id="victory-audio" src="https://github.com/diegomonferrer/ruleta-de-las-monfe/raw/refs/heads/main/Fuego_en_Benic%C3%A0ssim.mp3" preload="none"></audio>
+<audio id="bg-music" src="https://raw.githubusercontent.com/dmonferr81/ruleta-de-las-monfe/main/So%20Happy%20(Full%20Track)%20(online-audio-converter.com).mp3" loop preload="none"></audio>
+<audio id="victory-audio" src="https://github.com/dmonferr81/ruleta-de-las-monfe/raw/refs/heads/main/Fuego_en_Benic%C3%A0ssim.mp3" preload="none"></audio>
 
 <button id="btn-music" class="fixed top-4 right-4 z-50 px-3.5 py-2 bg-slate-900/80 hover:bg-slate-800 text-slate-200 rounded-2xl border border-slate-700/80 backdrop-blur-md flex items-center gap-2 text-xs font-bold shadow-xl"><span id="music-icon">🎵</span><span id="music-text" class="hidden sm:inline">Música</span></button>
 
@@ -100,7 +101,7 @@
       <div class="w-16 h-16 rounded-full bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-3xl mx-auto animate-pulse">⏳</div>
       <div><h2 class="text-2xl font-black text-white">Esperando al rival…</h2><p class="text-sm text-slate-300 mt-1">Sala: <span id="wait-code" class="font-mono font-bold text-amber-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-700"></span></p></div>
       <div class="bg-white p-2 rounded-xl inline-block mx-auto"><img id="wait-qr" alt="QR para entrar en la sala" class="w-40 h-40"></div>
-      <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 text-xs text-slate-300 text-left space-y-1"><p class="font-bold text-indigo-300">📱 Para que entre tu rival:</p><ol class="list-decimal list-inside text-slate-400 space-y-1"><li>Que escanee el QR, o que abra el juego en su móvil.</li><li>Que elija su avatar.</li><li>Que escriba el código <b id="wait-code2" class="text-amber-400 font-mono"></b> y pulse <b>Conectar</b>.</li></ol></div>
+      <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-700 text-xs text-slate-300 text-left space-y-1"><p class="font-bold text-indigo-300">📱 Para que entre tu rival:</p><ol class="list-decimal list-inside text-slate-400 space-y-1"><li>Que escanee el QR con la cámara del móvil: entrará directamente en esta sala (sin contraseña).</li><li>Si es la primera vez, solo tendrá que elegir quién es.</li><li>Sin QR: que abra el juego, escriba el código <b id="wait-code2" class="text-amber-400 font-mono"></b> y pulse <b>Conectar</b>.</li></ol></div>
       <div class="flex gap-2"><button id="btn-copy-link" class="flex-1 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs font-bold">Copiar enlace</button><button id="btn-cancel-wait" class="flex-1 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs font-bold">Cancelar</button></div>
     </div>
   </section>
@@ -113,6 +114,7 @@
       <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
         <button id="btn-pass" class="flex-1 sm:flex-initial px-4 py-2 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-sm rounded-xl disabled:opacity-40 disabled:pointer-events-none">Pasar turno ➔</button>
         <button id="btn-guess" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm rounded-xl disabled:opacity-40 disabled:pointer-events-none">🎯 Adivinar</button>
+        <button data-fs class="px-3 py-2 bg-slate-700/80 hover:bg-slate-600 text-white font-bold text-sm rounded-xl" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
         <button id="btn-leave" class="px-3 py-2 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 font-bold text-sm rounded-xl" title="Abandonar">🚪<span class="hidden sm:inline"> Salir</span></button>
       </div>
     </div>
@@ -128,7 +130,7 @@
   </section>
 </main>
 
-<footer class="relative z-10 text-center text-[11px] text-slate-500 py-3">Quién es Quién · Familia Monfe · desarrollado por <a href="https://diegomonferrer.uji.es" target="_blank" rel="noopener" class="text-indigo-300 hover:underline">Diego Monferrer Tirado</a></footer>
+<footer id="pie" class="relative z-10 text-center text-[11px] text-slate-500 py-3">Quién es Quién · Familia Monfe · desarrollado por <a href="https://diegomonferrer.uji.es" target="_blank" rel="noopener" class="text-indigo-300 hover:underline">Diego Monferrer Tirado</a></footer>
 
 <!-- ADIVINAR -->
 <div id="modal-guess" class="modal fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-4">
@@ -210,10 +212,10 @@ const rnd = arr => arr[Math.floor(Math.random()*arr.length)];
 const twoDistinct = () => { const a=rnd(CHARS); let b; do{ b=rnd(CHARS);}while(b.id===a.id); return [a.id,b.id]; };
 
 /* ===== ESTADO ===== */
-const S = { screen:'password', avatar:sessionStorage.getItem('qeq_avatar')||null, mode:null, code:null, role:null, room:null, unsub:null, flipped:new Set(), guessSel:null, practice:null, overShown:null };
+const S = { screen:'password', avatar:(localStorage.getItem('qeq_avatar')||sessionStorage.getItem('qeq_avatar'))||null, mode:null, code:null, role:null, room:null, unsub:null, flipped:new Set(), guessSel:null, practice:null, overShown:null };
 
 /* ===== PANTALLAS ===== */
-function show(id){ stopTTS(); $$('.screen').forEach(s=>s.classList.toggle('on',s.id==='screen-'+id)); S.screen=id; $('#bg').style.display=(id==='cover'||id==='game')?'none':''; window.scrollTo(0,0); }
+function show(id){ stopTTS(); $$('.screen').forEach(s=>s.classList.toggle('on',s.id==='screen-'+id)); S.screen=id; document.body.classList.toggle('jugando',id==='game'||id==='waiting'); $('#bg').style.display=(id==='cover'||id==='game')?'none':''; window.scrollTo(0,0); }
 const openModal=id=>$('#modal-'+id).classList.add('on'), closeModal=id=>$('#modal-'+id).classList.remove('on');
 $$('.modal').forEach(m=>m.addEventListener('click',e=>{ if((e.target===m && m.id!=='modal-over') || e.target.closest('[data-close]')) m.classList.remove('on'); }));
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>{ const t=b.dataset.go; if(t==='avatar') renderAvatars(); show(t); if(t==='rules') playMusic(); }));
@@ -230,18 +232,23 @@ $('#btn-tts').onclick=()=>{ if(!window.speechSynthesis){ toast('Tu navegador no 
 /* ===== ACCESO ===== */
 $('#pwForm').onsubmit=e=>{ e.preventDefault(); if($('#pw').value.trim().toUpperCase()===PASSWORD){ sessionStorage.setItem('qeq_ok','1'); $('#pw-error').classList.add('hidden'); afterLogin(); } else { $('#pw-error').classList.remove('hidden'); $('#pw').value=''; $('#pw').focus(); } };
 const salaURL=(location.hash.match(/sala=([A-Z0-9]{3,10})/i)||[])[1]?.toUpperCase()||null;
-function afterLogin(){ playMusic(); if(salaURL){ $('#room-code').value=salaURL; history.replaceState(null,'',location.href.split('#')[0]); renderAvatars(); show('avatar'); toast('Elige tu avatar y pulsa Conectar'); } else show('cover'); }
+let salaQR=salaURL;
+function afterLogin(){ playMusic(); if(salaQR) entrarPorQR(); else show('cover'); }
+/* Entrada directa con el QR de la sala: sin contraseña ni pasos intermedios */
+function entrarPorQR(){ const code=salaQR; history.replaceState(null,'',location.href.split('#')[0]); sessionStorage.setItem('qeq_ok','1'); $('#room-code').value=code;
+  if(S.avatar){ salaQR=null; show('room'); conectar(code); }
+  else { renderAvatars(); show('avatar'); toast('Elige quién eres y entrarás directamente en la sala '+code); } }
 
 /* ===== AVATAR ===== */
 function renderAvatars(){
   $('#avatar-grid').innerHTML=PLAYERS.map(n=>{ const c=CHARS.find(x=>x.name===n); const sel=S.avatar===n;
     return `<button data-av="${n}" class="group flex flex-col items-center gap-3"><div class="w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 rounded-full border-4 ${sel?'border-indigo-500 scale-105 shadow-indigo-500/40':'border-slate-700 group-hover:border-indigo-500'} p-1.5 bg-slate-900 transition shadow-xl overflow-hidden">${imgTag(c,'w-full h-full object-cover rounded-full')}</div><span class="font-extrabold text-base sm:text-lg ${sel?'text-indigo-400':'text-slate-200'}">${n}</span></button>`; }).join('');
-  $$('[data-av]').forEach(b=>b.onclick=()=>{ S.avatar=b.dataset.av; sessionStorage.setItem('qeq_avatar',S.avatar); renderAvatars(); });
+  $$('[data-av]').forEach(b=>b.onclick=()=>{ S.avatar=b.dataset.av; localStorage.setItem('qeq_avatar',S.avatar); renderAvatars(); });
   const btn=$('#btn-confirm-avatar'); btn.disabled=!S.avatar;
   btn.className=S.avatar?'w-full py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white font-black text-lg sm:text-xl shadow-xl':'w-full py-4 sm:py-5 rounded-2xl bg-slate-700 text-slate-400 font-black text-lg sm:text-xl cursor-not-allowed';
   btn.textContent=S.avatar?`Jugar como ${S.avatar} ➔`:'Selecciona un avatar';
 }
-$('#btn-confirm-avatar').onclick=()=>{ if(!S.avatar) return; show('room'); initFirebase(); };
+$('#btn-confirm-avatar').onclick=()=>{ if(!S.avatar) return; show('room'); if(salaQR){ const c=salaQR; salaQR=null; conectar(c); } else initFirebase(); };
 
 /* ===== FIREBASE ===== */
 const FB={ ok:false, db:null, uid:null, p:null };
@@ -263,8 +270,9 @@ const me=()=>({ uid:FB.uid, avatar:S.avatar });
 const freshRoom=code=>({ code, status:'waiting', round:1, p1:me(), p2:null, secrets:{}, turn:'p1', starter:'p1', log:[], winner:null, guess:null, left:null, updated:Date.now() });
 
 $('#btn-random-code').onclick=()=>{ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; $('#room-code').value=[...crypto.getRandomValues(new Uint8Array(5))].map(x=>A[x%A.length]).join(''); };
-$('#btn-connect').onclick=async()=>{
-  const code=$('#room-code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+$('#btn-connect').onclick=()=>conectar($('#room-code').value);
+async function conectar(raw){
+  const code=String(raw||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(code.length<3){ toast('Escribe un código de al menos 3 letras o números'); return; }
   const btn=$('#btn-connect'); btn.disabled=true;
   try{
@@ -282,7 +290,7 @@ $('#btn-connect').onclick=async()=>{
     S.mode='online'; S.code=code; listen(code);
   }catch(e){ console.error(e); toast('No se ha podido conectar: '+(e.code||e.message)); }
   finally{ btn.disabled=false; }
-};
+}
 function listen(code){ if(S.unsub) S.unsub(); S.room=null; S.round=null; S.overShown=null;
   S.unsub=onSnapshot(ref(code),snap=>{ if(!snap.exists()) return; onRoom(snap.data()); },e=>{ console.error(e); toast('Se ha perdido la conexión con la sala'); }); }
 const rival=()=>S.role==='p1'?'p2':'p1';
@@ -403,8 +411,29 @@ async function leaveGame(notify){
 }
 
 /* ===== INICIO ===== */
+window.MONFE_TOAST=toast; window.MONFE_FS_URL=()=>S.code?salaLink(S.code):location.href.split('#')[0];
 window.__qeq=S;
-if(sessionStorage.getItem('qeq_ok')) afterLogin(); else show('password');
+if(sessionStorage.getItem('qeq_ok') || salaQR) afterLogin(); else show('password');
+</script>
+<script>
+/* ===== Pantalla completa =====
+   Si el navegador lo permite, ocupa toda la pantalla. Si el juego está incrustado
+   (por ejemplo en Google Sites) y no se puede, lo abre en una pestaña nueva. */
+(function(){ const d=document;
+  const isFs=()=>!!(d.fullscreenElement||d.webkitFullscreenElement);
+  const can=()=>!!(d.fullscreenEnabled||d.webkitFullscreenEnabled);
+  const aviso=m=>{ if(typeof window.MONFE_TOAST==='function') window.MONFE_TOAST(m); else alert(m); };
+  function upd(){ d.querySelectorAll('[data-fs] i').forEach(i=>{ i.classList.toggle('fa-expand',!isFs()); i.classList.toggle('fa-compress',isFs()); }); }
+  async function toggle(){
+    try{ if(isFs()){ await (d.exitFullscreen||d.webkitExitFullscreen).call(d); return; }
+      if(can()){ const el=d.documentElement; await (el.requestFullscreen||el.webkitRequestFullscreen).call(el); return; } }catch(e){}
+    if(window.top!==window.self){ window.open(typeof window.MONFE_FS_URL==='function'?window.MONFE_FS_URL():location.href,'_blank'); aviso('Se ha abierto el juego en una pestaña nueva para verlo a pantalla completa.'); }
+    else aviso('Este navegador no permite la pantalla completa. En el iPhone: botón Compartir → «Añadir a pantalla de inicio» y ábrelo desde ese icono.');
+  }
+  d.addEventListener('click',e=>{ const b=e.target.closest('[data-fs]'); if(b){ e.preventDefault(); toggle(); } });
+  d.addEventListener('fullscreenchange',upd); d.addEventListener('webkitfullscreenchange',upd);
+  window.MonfeFS={toggle,isFs};
+})();
 </script>
 </body>
 </html>

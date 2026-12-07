@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>CÓDIGO SECRETO — BATTLE ARENA DELUXE</title>
 <style>
 :root{
@@ -396,6 +398,39 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:120;bac
 .confirmBox p{color:#aeb9ca;margin:0 0 20px;line-height:1.45}
 .rejoinBtn{display:none;width:100%;margin-top:10px}
 .card .cardWord{position:relative;z-index:1;overflow-wrap:anywhere}
+/* V3: portada — los botones siempre visibles */
+.coverMenu{align-items:center!important;padding:12px!important}
+.coverMenuBox{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+details.howToPlay>summary{cursor:pointer;list-style:none;text-align:center;font-size:12px;letter-spacing:.22em;font-weight:1000;color:#ffd76a;padding:2px 0}
+details.howToPlay>summary::-webkit-details-marker{display:none}
+details.howToPlay[open]>summary{margin-bottom:14px}
+.joinBanner{display:none;text-align:center;margin:4px 0 10px;padding:10px;border-radius:14px;background:rgba(255,215,106,.1);border:1px solid rgba(255,215,106,.35);color:#ffe7a6;font-weight:900;letter-spacing:.06em}
+.choiceCard.taken{opacity:.45;filter:grayscale(.6)}
+.lobbyQr{display:none;gap:18px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}
+.lobbyQr figure{margin:0;text-align:center}
+.lobbyQr img{width:150px;height:150px;background:#fff;padding:8px;border-radius:14px;display:block}
+.lobbyQr figcaption{font-size:11px;letter-spacing:.12em;color:#c8d2e2;margin-top:6px;font-weight:900}
+.lobbyQrNote{display:none;text-align:center;font-size:12px;color:#8f9db2;margin-top:10px}
+/* V3: tablero a toda pantalla (cabecera compacta + cuadrícula que se adapta) */
+#game.screen.active{display:flex!important;flex-direction:column;gap:6px;padding:8px!important}
+#game .hud{position:relative!important;top:auto!important;left:auto!important;right:auto!important;order:1;pointer-events:auto;flex:0 0 auto}
+#game .captainTools{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;transform:none!important;width:min(820px,100%)!important;margin:0 auto;order:2;flex:0 0 auto}
+#game .publicClueBar{position:relative!important;top:auto!important;left:auto!important;transform:none!important;height:auto!important;min-height:34px!important;margin:0 auto!important;order:3;flex:0 0 auto}
+#game .boardWrap{position:relative!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;inset:auto!important;padding:0!important;order:4;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+#game .gameMeta,#game .arenaFrame,#game #hostTools{display:none!important}
+#game #board{width:auto!important;max-width:100%;justify-content:center;align-content:center}
+#game #board .card{aspect-ratio:auto!important;height:100%;width:100%;font-size:var(--card-fs,16px)!important;padding:4px 6px!important;border-radius:12px}
+#game #board .card .roleLabel{font-size:max(7px,calc(var(--card-fs,16px)*.42))!important}
+#game #board .card .num{font-size:max(8px,calc(var(--card-fs,16px)*.45))}
+body.in-game #soundBtn{display:none}
+.menuBtn{cursor:pointer;color:#fff;font-size:16px;line-height:1}
+.gameMenu{position:fixed;z-index:95;top:58px;left:10px;display:none;flex-direction:column;gap:6px;min-width:230px;padding:10px;border-radius:16px;background:rgba(6,9,16,.97);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.gameMenu.show{display:flex}
+.gameMenu button{text-align:left;padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.05);color:#fff;font-weight:800;border:1px solid rgba(255,255,255,.08)}
+.gameMenu button:hover{background:rgba(255,255,255,.1)}
+.gameMenu .danger{color:#ffb3c1;border-color:rgba(255,49,88,.35)}
+.gameMenu .menuNote{font-size:11px;color:#8f9db2;padding:2px 4px;line-height:1.35}
+@media(max-width:800px){#game .hud{grid-template-columns:auto 1fr auto!important}#game.screen.active{padding:5px!important;gap:5px}}
 @media(max-width:800px){.guessBar .guessInfo{font-size:11px}.guessHint{display:none}.captainTools.guessing .turnBadge{display:none}.guessBar button{padding:9px 11px;font-size:12px;min-height:40px}.hudLeft{gap:4px}.exitBtn{padding:7px 9px!important}}
 </style>
 </head>
@@ -421,8 +456,8 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:120;bac
           <button class="btn ghost" onclick="show('spectator');closeCoverMenu()">PANTALLA PÚBLICA</button>
         </div>
         <button id="rejoinBtn" class="btn rejoinBtn" onclick="rejoinRoom()">↩ VOLVER A MI SALA</button>
-        <div class="howToPlay">
-          <div class="howToPlayTitle">CÓMO SE JUEGA</div>
+        <details class="howToPlay">
+          <summary>📖 CÓMO SE JUEGA (TOCA PARA VER)</summary>
           <div class="howToPlayGrid">
             <div class="howStep"><b>1 · CREA LA SALA</b><span>El Game Master crea la sala en la pantalla grande (tele, ordenador o tablet) y comparte el código de 6 letras.</span></div>
             <div class="howStep"><b>2 · ELIGE BANDO</b><span>Cada capitán, en su móvil, pulsa <strong>UNIRME A UNA SALA</strong>, escribe el código y elige <strong>ROJO</strong> o <strong>AZUL</strong>. Solo los capitanes ven los colores secretos.</span></div>
@@ -431,7 +466,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:120;bac
             <div class="howStep"><b>5 · EVITA AL ASESINO</b><span>Si descubres la casilla negra con el asesino, <strong>la partida termina inmediatamente</strong>.</span></div>
             <div class="howStep"><b>OBJETIVO</b><span>Descubrir todas las palabras de tu equipo antes que el rival. El equipo que empieza tiene 9 y el otro 8, para compensar. Las palabras no se repiten entre partidas.</span></div>
           </div>
-        </div>
+        </details>
         <button class="coverClose" onclick="closeCoverMenu()">CERRAR</button>
       </div>
     </div>
@@ -450,6 +485,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:120;bac
   <section id="join" class="screen center">
     <div class="panel">
       <div class="logo" style="font-size:clamp(30px,5vw,54px)">UNIRME</div>
+      <div id="joinBanner" class="joinBanner"></div>
       <div class="field"><label>Código de sala</label><input id="roomInput" maxlength="8" placeholder="Ej. AB12CD" autocomplete="off" autocapitalize="characters"></div>
       <div class="field"><label>Nombre</label><input id="joinName" placeholder="Tu nombre" maxlength="24"></div>
       <div class="field"><label>Avatar</label><div id="joinAvatars" class="avatarGrid"></div></div>
@@ -467,6 +503,11 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:120;bac
       <div class="logo" style="font-size:clamp(30px,5vw,54px)">SALA <span id="lobbyCode"></span></div>
       <div id="lobbySub" class="sub">Comparte este código con los dos capitanes.</div>
       <div id="lobbyInfo"></div>
+      <div id="lobbyQr" class="lobbyQr">
+        <figure><img id="qrCaptains" alt="QR para capitanes"><figcaption>📱 CAPITANES: ESCANEAD PARA ENTRAR</figcaption></figure>
+        <figure><img id="qrPublic" alt="QR para pantalla pública"><figcaption>📺 PANTALLA PÚBLICA</figcaption></figure>
+      </div>
+      <div id="lobbyQrNote" class="lobbyQrNote"></div>
       <div class="row" style="margin-top:20px">
         <button id="lobbyStartBtn" class="btn gold" onclick="startGame()">INICIAR BATALLA</button>
         <button class="btn ghost" onclick="copyRoom()">COPIAR CÓDIGO</button>
@@ -478,7 +519,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:120;bac
 
   <section id="game" class="screen">
     <div class="hud">
-      <div class="hudLeft"><button id="exitBtn" class="badge exitBtn" type="button" onclick="leaveToHome()">✕ SALIR</button><div class="badge">SALA <span id="roomLabel">----</span></div></div>
+      <div class="hudLeft"><button id="menuBtn" class="badge menuBtn" type="button" onclick="toggleGameMenu(event)" aria-label="Menú">☰</button><div class="badge">SALA <span id="roomLabel">----</span> · R<span id="roundLabel">1</span></div></div>
       <div id="captainIdentity" class="captainIdentity">
         <img id="captainIdentityImg" src="" alt="Avatar">
         <div class="captainText"><span id="captainIdentityTeam" class="captainTeam">CAPITÁN</span><span id="captainIdentityName" class="captainPlayer"></span></div>
@@ -519,6 +560,14 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:120;bac
 
   <div id="overlay" class="overlay"><div id="battleBox" class="battle"></div></div>
   <div id="toast"></div>
+  <div id="gameMenu" class="gameMenu" role="menu">
+    <button id="fsBtn" type="button" onclick="closeGameMenu();toggleFullscreen()">⛶ PANTALLA COMPLETA</button>
+    <button id="menuSoundBtn" type="button" onclick="toggleSound();closeGameMenu()">🔊 SONIDO</button>
+    <button class="hostOnly" type="button" onclick="closeGameMenu();newRound()">↻ NUEVA RONDA</button>
+    <button class="hostOnly" type="button" onclick="closeGameMenu();finishGame()">■ TERMINAR PARTIDA</button>
+    <button class="danger" type="button" onclick="closeGameMenu();leaveToHome()">✕ SALIR DE LA SALA</button>
+    <div id="fsNote" class="menuNote"></div>
+  </div>
   <div id="confirmModal" class="confirmModal"><div class="confirmBox"><h3 id="confirmTitle">¿SEGURO?</h3><p id="confirmMsg"></p><div class="row"><button id="confirmCancel" class="btn ghost">CANCELAR</button><button id="confirmOk" class="btn gold">SÍ</button></div></div></div>
 </div>
 <div id="introShow">
@@ -559,6 +608,12 @@ const firebaseConfig={
  appId:"1:373426617179:web:2d8def75f7889720c1387e"
 };
 
+/* ENLACE DIRECTO AL JUEGO (para los QR).
+   Si el juego está incrustado en Google Sites, el QR solo puede llevar directamente a la sala
+   si apunta al archivo del juego publicado por separado (por ejemplo en GitHub Pages).
+   Pega aquí esa dirección, p. ej. 'https://dmonferr81.github.io/juegos-monfe/codigo-secreto.html'.
+   Si lo dejas vacío y abres el juego desde su propia dirección, se usa esa automáticamente. */
+const DIRECT_GAME_URL='';
 const ROOT='secretCodeArena';
 const N=24;
 const SESSION_KEY='cs_session_v2';
@@ -733,8 +788,70 @@ function currentScreen(){const a=document.querySelector('.screen.active');return
 function show(id){
  if(id==='home')closeCoverMenu();
  document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));
- if(id==='game')stopMusic(); else startMusic();
+ document.body.classList.toggle('in-game',id==='game');
+ closeGameMenu();
+ if(id==='game'){stopMusic();requestAnimationFrame(fitBoard)} else startMusic();
 }
+
+/* ===== ENLACES, QR Y PANTALLA COMPLETA ===== */
+const isEmbedded=(()=>{try{return window.top!==window.self}catch(e){return true}})();
+function gameBaseUrl(){
+  if(DIRECT_GAME_URL)return DIRECT_GAME_URL;
+  if(!isEmbedded&&/^https?:$/.test(location.protocol))return location.origin+location.pathname;
+  return '';
+}
+function joinLink(code,publicScreen){const b=gameBaseUrl();return b?b+(b.includes('?')?'&':'?')+'sala='+encodeURIComponent(code)+(publicScreen?'&pantalla=1':''):''}
+function qrSrc(url){return 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data='+encodeURIComponent(url)}
+const fsEl=document.documentElement;
+const fsSupported=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+async function toggleFullscreen(){
+  try{
+    if(isFs()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+    if(fsSupported()){await (fsEl.requestFullscreen||fsEl.webkitRequestFullscreen).call(fsEl);return}
+  }catch(e){console.warn(e)}
+  const b=gameBaseUrl();
+  if(isEmbedded&&b&&room){window.open(joinLink(room,role!=='captain')||b,'_blank');return}
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent))toast('En iPhone/iPad: botón Compartir → «Añadir a pantalla de inicio» y abre el juego desde ese icono para verlo a pantalla completa.');
+  else toast('Este navegador no permite pantalla completa aquí. Abre el juego en su propia pestaña.');
+}
+function updateFsUi(){
+  const b=$('fsBtn'); if(!b)return;
+  b.textContent=isFs()?'⤢ SALIR DE PANTALLA COMPLETA':'⛶ PANTALLA COMPLETA';
+}
+document.addEventListener('fullscreenchange',()=>{updateFsUi();setTimeout(fitBoard,120)});
+document.addEventListener('webkitfullscreenchange',()=>{updateFsUi();setTimeout(fitBoard,120)});
+function toggleGameMenu(e){
+  if(e)e.stopPropagation();
+  const m=$('gameMenu');
+  document.querySelectorAll('#gameMenu .hostOnly').forEach(x=>x.style.display=role==='host'?'':'none');
+  $('menuSoundBtn').textContent=soundOn?'🔇 SILENCIAR SONIDO':'🔊 ACTIVAR SONIDO';
+  updateFsUi();
+  m.classList.toggle('show');
+}
+function closeGameMenu(){const m=$('gameMenu');if(m)m.classList.remove('show')}
+document.addEventListener('click',e=>{if(!e.target.closest('#gameMenu')&&!e.target.closest('#menuBtn'))closeGameMenu()});
+
+/* El tablero elige filas y columnas para que las cartas sean lo más grandes posible */
+function fitBoard(){
+  const wrap=document.querySelector('#game .boardWrap'), board=$('board');
+  if(!wrap||!board||!state||currentScreen()!=='game')return;
+  const W=wrap.clientWidth, H=wrap.clientHeight; if(W<60||H<60)return;
+  const gap=W<600?5:9;
+  let best=null;
+  for(const c of [3,4,6,8]){
+    const r=Math.ceil(N/c);
+    let w=(W-gap*(c-1))/c, h=(H-gap*(r-1))/r;
+    h=Math.min(h,w*0.95); w=Math.min(w,h*2.4);
+    const score=Math.min(w/1.6,h); // carta cómoda: algo más ancha que alta
+    if(!best||score>best.score)best={c,w,h,score};
+  }
+  board.style.gridTemplateColumns=`repeat(${best.c},${Math.floor(best.w)}px)`;
+  board.style.gridAutoRows=Math.floor(best.h)+'px';
+  board.style.gap=gap+'px';
+  board.style.setProperty('--card-fs',Math.max(9,Math.min(best.w/8.5,best.h/2.6,30)).toFixed(1)+'px');
+}
+window.addEventListener('resize',()=>fitBoard());
 
 function openCoverMenu(){
   audioStart();startMusic();
@@ -837,7 +954,7 @@ const secretAt=i=>secretsReady()?arr(mySecrets.roles)[i]:null;
 function setBusy(on,btnId,label){
   busy=on;
   const b=btnId&&$(btnId);
-  if(b){if(on){b.dataset.label=b.textContent;b.textContent=label||'⏳ CONECTANDO…';b.disabled=true}else{b.textContent=b.dataset.label||b.textContent;b.disabled=false}}
+  if(b){if(on){b.dataset.html=b.innerHTML;b.textContent=label||'⏳ CONECTANDO…';b.disabled=true}else{if(b.dataset.html)b.innerHTML=b.dataset.html;b.disabled=false}}
 }
 
 async function createRoom(){
@@ -905,6 +1022,19 @@ async function joinRoom(t,opts={}){
   }finally{setBusy(false,t==='red'?'joinRedBtn':'joinBlueBtn')}
 }
 
+let seatTimer=null;
+async function refreshSeats(){
+  const code=normCode($('roomInput').value);
+  const set=(t,p)=>{const b=$(t==='red'?'joinRedBtn':'joinBlueBtn');const l=b.querySelector('.choiceLabel');const mine=p&&p.uid===uid;
+    b.classList.toggle('taken',!!p&&!mine);l.textContent=(p&&!mine)?'OCUPADO · '+(p.name||'').toUpperCase():'CAPITÁN '+TEAM[t];};
+  if(code.length<6){set('red',null);set('blue',null);return}
+  try{
+    await ensureFirebaseReady();
+    const c=(await db.ref(`${ROOT}/rooms/${code}/captains`).once('value')).val()||{};
+    if(normCode($('roomInput').value)!==code)return;
+    set('red',c.red);set('blue',c.blue);
+  }catch(e){}
+}
 async function joinSpectator(codeArg){
   if(busy)return;
   const code=normCode(codeArg??$('spectatorRoom').value);
@@ -1024,6 +1154,16 @@ function renderLobby(){
   startBtn.style.display=role==='host'?'':'none';
   startBtn.disabled=!both;
   startBtn.textContent=both?'INICIAR BATALLA':'FALTAN CAPITANES';
+  const qrBox=$('lobbyQr'),qrNote=$('lobbyQrNote');
+  const capLink=joinLink(room,false);
+  if(role==='host'&&capLink){
+    if($('qrCaptains').dataset.room!==room){$('qrCaptains').src=qrSrc(capLink);$('qrPublic').src=qrSrc(joinLink(room,true));$('qrCaptains').dataset.room=room}
+    qrBox.style.display='flex';qrNote.style.display='none';
+  }else{
+    qrBox.style.display='none';
+    qrNote.style.display=role==='host'?'block':'none';
+    qrNote.textContent='Para mostrar aquí un QR que lleve directo a la sala, configura el enlace directo del juego (DIRECT_GAME_URL).';
+  }
   $('lobbySub').textContent=role==='host'
     ?'Comparte este código. Cada capitán, en su móvil: ¡EMPEZAR! → UNIRME A UNA SALA → escribe el código y elige bando.'
     :role==='captain'?'¡Dentro! Espera a que el Game Master inicie la batalla.'
@@ -1240,6 +1380,7 @@ function render(){
   }else publicTurn.className='captainIdentity publicTurnIdentity';
 
   $('roomLabel').textContent=room||'----';
+  $('roundLabel').textContent=state.round||1;
   $('redScore').textContent=(state.redScore||0)+'/'+(state.redTotal||9);
   $('blueScore').textContent=(state.blueScore||0)+'/'+(state.blueTotal||9);
   $('hostTools').style.display=role==='host'?'flex':'none';
@@ -1266,6 +1407,7 @@ function render(){
   }
 
   renderBoard();
+  requestAnimationFrame(fitBoard);
 
   $('metaRoundNum').textContent=state.round||1;
   const metaTurn=$('metaTurn');
@@ -1274,7 +1416,7 @@ function render(){
   else{metaTurn.textContent='TURNO · '+TEAM[state.turn]+(state.clue?'':' · ESPERANDO PISTA');metaTurn.className='metaTurn '+state.turn}
 
   const clueBar=$('publicClueBar');
-  if(state.clue&&state.clueNumber&&!ended){
+  if(state.clue&&state.clueNumber&&!ended&&role!=='captain'){
     clueBar.style.display='flex';
     $('publicClueText').textContent=state.clue;
     $('publicClueNumber').textContent=state.clueNumber;
@@ -1459,12 +1601,22 @@ function askConfirm(title,msg){
 }
 
 /* ===== ARRANQUE ===== */
-$('roomInput').addEventListener('input',e=>{e.target.value=normCode(e.target.value)});
+$('roomInput').addEventListener('input',e=>{e.target.value=normCode(e.target.value);clearTimeout(seatTimer);seatTimer=setTimeout(refreshSeats,400)});
 $('spectatorRoom').addEventListener('input',e=>{e.target.value=normCode(e.target.value)});
 $('clueInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('numberInput').focus()});
 $('numberInput').addEventListener('keydown',e=>{if(e.key==='Enter')publishClue()});
 updateSoundButtons();
 init();
+(function arriveFromQr(){
+  let p; try{p=new URLSearchParams(location.search)}catch(e){return}
+  const code=normCode(p.get('sala')||p.get('room')||'');
+  if(!code)return;
+  if(p.get('pantalla')){$('spectatorRoom').value=code;show('spectator');joinSpectator(code);return}
+  $('roomInput').value=code;
+  const jb=$('joinBanner');jb.style.display='block';jb.textContent='🎯 SALA '+code+' · escribe tu nombre, toca tu foto y elige bando';
+  show('join');
+  refreshSeats();
+})();
 window.addEventListener('resize',()=>fitArenaIntro());
 </script>
 </body>

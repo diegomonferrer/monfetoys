@@ -72,6 +72,7 @@
   <!-- BARRA SUPERIOR -->
   <div class="fixed top-3 right-3 z-30 flex items-center gap-2 flex-wrap justify-end">
     <button id="net-badge" onclick="playClickSFX(); showNetLobby(true);" class="hidden p-2 px-3 bg-emerald-950/90 text-emerald-200 rounded-xl font-extrabold border-2 border-emerald-500 text-xs shadow-xl">📱 SALA <span id="net-badge-code" class="text-amber-300">-----</span> · <span id="net-badge-count">0</span> móviles</button>
+    <button data-fs title="Pantalla completa" class="p-2 px-3 bg-slate-950/90 hover:bg-slate-900 text-amber-300 backdrop-blur-md rounded-xl font-extrabold border-2 border-amber-400/60 transition shadow-xl text-xs">⛶ Pantalla completa</button>
     <button id="music-toggle-btn" onclick="playClickSFX(); toggleMusic();" class="p-2 px-3 bg-slate-950/90 hover:bg-slate-900 text-amber-300 backdrop-blur-md rounded-xl font-extrabold border-2 border-amber-400/60 flex items-center gap-1.5 transition shadow-xl text-xs">
       <span id="music-icon">🔇</span> <span id="music-label">Música: OFF</span>
     </button>
@@ -346,7 +347,7 @@
   <div id="net-lobby" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden items-center justify-center z-[58] p-3">
     <div class="max-w-4xl w-full bg-slate-950 border-2 border-emerald-400 rounded-3xl p-5 md:p-6 shadow-2xl flex flex-col md:flex-row gap-5 max-h-[95vh] overflow-y-auto">
       <div class="flex flex-col items-center justify-center md:w-[280px] shrink-0">
-        <p class="text-[10px] text-emerald-300 font-bold uppercase tracking-widest mb-2">Escanead con el móvil</p>
+        <p class="text-[10px] text-emerald-300 font-bold uppercase tracking-widest mb-2">QR general de la sala</p>
         <div class="bg-white p-2 rounded-2xl"><img id="net-qr" src="" alt="QR de la sala" class="w-[220px] h-[220px]"></div>
         <p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-3">Código</p>
         <p id="net-code" class="text-4xl font-black text-amber-300 tracking-[0.2em]">-----</p>
@@ -355,8 +356,8 @@
       <div class="flex-1 flex flex-col">
         <h2 class="text-2xl font-black text-emerald-300">📱 Jugar con móviles</h2>
         <ol class="text-xs md:text-sm text-slate-300 space-y-1 mt-2 mb-4 list-decimal list-inside">
-          <li>Escanead el QR (o abrid el enlace) con uno o varios móviles por equipo.</li>
-          <li>En el móvil, tocad el nombre de vuestro equipo.</li>
+          <li>Cada equipo escanea <b>su propio QR</b> (al lado de su nombre): el móvil entra directamente en ese equipo. Pueden ser varios móviles por equipo.</li>
+          <li>También vale el QR grande: en el móvil se toca el nombre del equipo.</li>
           <li>En vuestro turno, desde el móvil podréis lanzar el dado o elegir categoría.</li>
           <li>Quien actúa toca «Ver el reto secreto» en su móvil, y nadie tiene que darse la vuelta.</li>
         </ol>
@@ -1294,6 +1295,7 @@ var RETOS = (function () {
 
     // ===================== MODO CON MÓVILES (pantalla principal) =====================
     let netTeams = [];  // número de móviles por equipo
+    let netCode = "";
     function netTeamPhones(i) { return (playMode === "red" && netTeams[i]) || 0; }
     async function openNetLobby() {
       $id("net-error").classList.add("hidden");
@@ -1302,7 +1304,7 @@ var RETOS = (function () {
       $id("net-code").textContent = "· · ·";
       try {
         const code = await window.RED.crearSala(activeTeams.map((t) => ({ n: t.name, av: t.avatar })));
-        const link = location.href.split("#")[0] + "#sala=" + code;
+        const link = location.href.split("#")[0] + "#sala=" + code; netCode = code;
         $id("net-code").textContent = code; $id("net-link").textContent = link;
         $id("net-qr").src = "https://api.qrserver.com/v1/create-qr-code/?size=440x440&margin=0&data=" + encodeURIComponent(link);
         $id("net-badge-code").textContent = code; $id("net-badge").classList.remove("hidden");
@@ -1330,7 +1332,8 @@ var RETOS = (function () {
         const n = netTeams[i] || 0;
         return `<div class="p-2 rounded-xl border-2 ${n ? "border-emerald-400 bg-emerald-950/50" : "border-slate-700 bg-slate-900"} flex items-center gap-2">
           <img src="${t.avatar}" class="w-10 h-10 avatar-circle" alt=""><div class="min-w-0"><p class="font-black text-sm truncate">${esc(t.name)}</p>
-          <p class="text-[10px] font-bold ${n ? "text-emerald-300" : "text-slate-400"}">${n ? `📱 ${n} móvil${n > 1 ? "es" : ""}` : "⏳ Sin móviles"}</p></div></div>`;
+          <p class="text-[10px] font-bold ${n ? "text-emerald-300" : "text-slate-400"}">${n ? `📱 ${n} móvil${n > 1 ? "es" : ""}` : "⏳ Escanead vuestro QR"}</p></div>
+          ${netCode ? `<div class="ml-auto bg-white p-1 rounded-lg shrink-0"><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=0&data=${encodeURIComponent(location.href.split("#")[0] + "#sala=" + netCode + "&e=" + i)}" alt="QR de ${esc(t.name)}" class="w-[76px] h-[76px]"></div>` : ""}</div>`;
       }).join("");
       const total = netTeams.reduce((a, b) => a + (b || 0), 0);
       $id("net-badge-count").textContent = total;
@@ -1464,7 +1467,7 @@ var RETOS = (function () {
     const CATS = { mimic: ["🎬", "Mímica"], art: ["🎨", "Arte"], ingenuity: ["🧠", "Ingenio"], skill: ["⚡", "Física"], duel: ["💥", "Duelo"] };
     const P = { code: "", team: -1, pid: "", room: undefined, cnt: 0, key: "", reveal: false, changedAt: 0, lastMine: false };
     const $ = (id) => document.getElementById(id);
-    async function remoteStart(code) {
+    async function remoteStart(code, quiero) {
       P.code = code;
       $("host-app").style.display = "none"; $("remote-app").classList.remove("hidden");
       document.body.classList.remove("p-2", "md:p-4");
@@ -1475,6 +1478,8 @@ var RETOS = (function () {
       onSnapshot(roomRef(code), (s) => { P.room = s.exists() ? s.data() : null; render(); }, () => { $("r-main").innerHTML = box("❌ Sin permiso para leer la sala. Revisa las reglas de Firebase."); });
       const ping = () => { if (P.team >= 0) updateDoc(teamRef(code, P.team), { ["phones." + P.pid]: Date.now() }).catch(() => setDoc(teamRef(code, P.team), { phones: { [P.pid]: Date.now() } }, { merge: true }).catch(() => {})); };
       setInterval(ping, 12000); ping();
+      /* QR propio de cada equipo (&e=0..3): entra directamente en ese equipo */
+      if (quiero >= 0 && P.team !== quiero) elegir(quiero);
       document.addEventListener("visibilitychange", () => { if (!document.hidden) ping(); });
     }
     const box = (h, cls) => `<div class="p-4 rounded-2xl ${cls || "bg-slate-900 border border-slate-700"} text-center">${h}</div>`;
@@ -1575,8 +1580,29 @@ var RETOS = (function () {
     }
 
     const mm = location.hash.match(/[#&]sala=([A-Za-z0-9]{4,8})/);
-    if (mm) remoteStart(mm[1].toUpperCase());
+    const em = location.hash.match(/[#&]e=([0-3])/);
+    if (mm) remoteStart(mm[1].toUpperCase(), em ? +em[1] : -1);
     window.addEventListener("hashchange", () => { if (/[#&]sala=/.test(location.hash)) location.reload(); });
   </script>
+<script>
+/* ===== Pantalla completa =====
+   Si el navegador lo permite, ocupa toda la pantalla. Si el juego está incrustado
+   (por ejemplo en Google Sites) y no se puede, lo abre en una pestaña nueva. */
+(function(){ const d=document;
+  const isFs=()=>!!(d.fullscreenElement||d.webkitFullscreenElement);
+  const can=()=>!!(d.fullscreenEnabled||d.webkitFullscreenEnabled);
+  const aviso=m=>{ if(typeof window.MONFE_TOAST==='function') window.MONFE_TOAST(m); else alert(m); };
+  function upd(){ d.querySelectorAll('[data-fs] i').forEach(i=>{ i.classList.toggle('fa-expand',!isFs()); i.classList.toggle('fa-compress',isFs()); }); }
+  async function toggle(){
+    try{ if(isFs()){ await (d.exitFullscreen||d.webkitExitFullscreen).call(d); return; }
+      if(can()){ const el=d.documentElement; await (el.requestFullscreen||el.webkitRequestFullscreen).call(el); return; } }catch(e){}
+    if(window.top!==window.self){ window.open(typeof window.MONFE_FS_URL==='function'?window.MONFE_FS_URL():location.href,'_blank'); aviso('Se ha abierto el juego en una pestaña nueva para verlo a pantalla completa.'); }
+    else aviso('Este navegador no permite la pantalla completa. En el iPhone: botón Compartir → «Añadir a pantalla de inicio» y ábrelo desde ese icono.');
+  }
+  d.addEventListener('click',e=>{ const b=e.target.closest('[data-fs]'); if(b){ e.preventDefault(); toggle(); } });
+  d.addEventListener('fullscreenchange',upd); d.addEventListener('webkitfullscreenchange',upd);
+  window.MonfeFS={toggle,isFs};
+})();
+</script>
 </body>
 </html>
