@@ -84,6 +84,9 @@
     <!-- Audio de Clausura final enlazado desde GitHub -->
     <audio id="final-music" src="https://github.com/diegomonferrer/ruleta-de-las-monfe/raw/refs/heads/main/Fuego_en_Benic%C3%A0ssim.mp3" loop preload="auto"></audio>
 
+    <!-- Botón flotante de pantalla completa (fuera del lienzo escalado) -->
+    <button id="fs-float" onclick="toggleFullscreen()" class="fs-btn" title="Pantalla completa" style="position:fixed;right:12px;bottom:12px;z-index:200;width:40px;height:40px;border-radius:12px;background:rgba(15,23,42,.75);border:1px solid #334155;color:#e2e8f0;font-size:18px;opacity:.6">⛶</button>
+
     <!-- LIENZO DE ESCALADO PROPORCIONAL (1280x720) -->
     <div id="app-viewport" class="relative w-full h-full flex items-center justify-center bg-slate-950 overflow-hidden">
         
@@ -359,6 +362,7 @@
                         </div>
                     </div>
                     <div class="flex space-x-3 items-center">
+                        <button onclick="toggleFullscreen()" class="fs-btn px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 text-xs font-bold text-slate-200" title="Pantalla completa">⛶ PANTALLA</button>
                         <button id="btn-mute-toggle-game" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 text-xs flex items-center space-x-2 font-bold uppercase tracking-wider text-slate-200">
                             <span>SINTONÍA</span> <span id="mute-icon-text">🔊</span>
                         </button>
@@ -3093,6 +3097,19 @@
         }
 
         window.addEventListener("resize", scaleApp);
+
+        // Pantalla completa (el lienzo se reescala solo al cambiar el tamaño de la ventana)
+        function toggleFullscreen() {
+            try {
+                if (document.fullscreenElement) document.exitFullscreen();
+                else document.documentElement.requestFullscreen().catch(() => {});
+            } catch (e) {}
+        }
+        document.addEventListener("fullscreenchange", () => {
+            const f = document.getElementById("fs-float"); if (f) f.style.display = document.fullscreenElement ? "none" : "";
+            setTimeout(scaleApp, 60);
+        });
+        if (!document.fullscreenEnabled) document.querySelectorAll(".fs-btn").forEach(b => b.style.display = "none");
 
         const originalSubmitSolution = submitSolution;
         submitSolution = function() {
