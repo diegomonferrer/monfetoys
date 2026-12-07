@@ -504,7 +504,8 @@ body.in-game #soundBtn{display:none}
       <div id="lobbySub" class="sub">Comparte este código con los dos capitanes.</div>
       <div id="lobbyInfo"></div>
       <div id="lobbyQr" class="lobbyQr">
-        <figure><img id="qrCaptains" alt="QR para capitanes"><figcaption>📱 CAPITANES: ESCANEAD PARA ENTRAR</figcaption></figure>
+        <figure><img id="qrRed" alt="QR del capitán rojo"><figcaption id="qrRedCap">🔴 CAPITÁN ROJO: ESCANEA AQUÍ</figcaption></figure>
+        <figure><img id="qrBlue" alt="QR del capitán azul"><figcaption id="qrBlueCap">🔵 CAPITÁN AZUL: ESCANEA AQUÍ</figcaption></figure>
         <figure><img id="qrPublic" alt="QR para pantalla pública"><figcaption>📺 PANTALLA PÚBLICA</figcaption></figure>
       </div>
       <div id="lobbyQrNote" class="lobbyQrNote"></div>
@@ -512,6 +513,7 @@ body.in-game #soundBtn{display:none}
         <button id="lobbyStartBtn" class="btn gold" onclick="startGame()">INICIAR BATALLA</button>
         <button class="btn ghost" onclick="copyRoom()">COPIAR CÓDIGO</button>
         <button id="lobbyMusicBtn" class="btn ghost" onclick="toggleSound()">🔊 MÚSICA</button>
+        <button class="btn ghost" onclick="toggleFullscreen()">⛶ PANTALLA COMPLETA</button>
         <button class="btn ghost" onclick="leaveToHome()">SALIR</button>
       </div>
     </div>
@@ -611,9 +613,9 @@ const firebaseConfig={
 /* ENLACE DIRECTO AL JUEGO (para los QR).
    Si el juego está incrustado en Google Sites, el QR solo puede llevar directamente a la sala
    si apunta al archivo del juego publicado por separado (por ejemplo en GitHub Pages).
-   Pega aquí esa dirección, p. ej. 'https://dmonferr81.github.io/juegos-monfe/codigo-secreto.html'.
-   Si lo dejas vacío y abres el juego desde su propia dirección, se usa esa automáticamente. */
-const DIRECT_GAME_URL='https://diegomonferrer.github.io/monfetoys/juegos_monfe/codigo/';
+   Normalmente puedes dejarlo vacío: si el juego se abre desde GitHub o se incrusta en Google Sites con
+   «Insertar → Por URL», se usa su propia dirección automáticamente. */
+const DIRECT_GAME_URL='';
 const ROOT='secretCodeArena';
 const N=24;
 const SESSION_KEY='cs_session_v2';
@@ -797,10 +799,12 @@ function show(id){
 const isEmbedded=(()=>{try{return window.top!==window.self}catch(e){return true}})();
 function gameBaseUrl(){
   if(DIRECT_GAME_URL)return DIRECT_GAME_URL;
-  if(!isEmbedded&&/^https?:$/.test(location.protocol))return location.origin+location.pathname;
+  /* Incrustado con «Insertar → Por URL», el marco ya es la página de GitHub: sirve para el QR.
+     Solo falla si se pegó como código (dirección interna de Google). */
+  if(/^https?:$/.test(location.protocol)&&!/googleusercontent|sites\.google/.test(location.hostname))return location.origin+location.pathname;
   return '';
 }
-function joinLink(code,publicScreen){const b=gameBaseUrl();return b?b+(b.includes('?')?'&':'?')+'sala='+encodeURIComponent(code)+(publicScreen?'&pantalla=1':''):''}
+function joinLink(code,publicScreen,bando){const b=gameBaseUrl();return b?b+(b.includes('?')?'&':'?')+'sala='+encodeURIComponent(code)+(publicScreen?'&pantalla=1':'')+(bando?'&bando='+bando:''):''}
 function qrSrc(url){return 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data='+encodeURIComponent(url)}
 const fsEl=document.documentElement;
 const fsSupported=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
@@ -1014,6 +1018,7 @@ async function joinRoom(t,opts={}){
     await db.ref(`${ROOT}/rooms/${code}/public`).update(upd);
     if(prevSeat===uid) await db.ref(`${ROOT}/rooms/${code}/captains/${other(t)}`).transaction(cur=>cur&&cur.uid===uid?null:undefined);
     room=code; role='captain'; team=t; myCaptain={name,avatar};
+    store.set('cs_profile',JSON.stringify({name,avatar}));
     saveSession(); listen();
     toast('✅ Eres el capitán '+TEAM[t]+' de la sala '+code+'.');
   }catch(e){
@@ -1157,15 +1162,16 @@ function renderLobby(){
   const qrBox=$('lobbyQr'),qrNote=$('lobbyQrNote');
   const capLink=joinLink(room,false);
   if(role==='host'&&capLink){
-    if($('qrCaptains').dataset.room!==room){$('qrCaptains').src=qrSrc(capLink);$('qrPublic').src=qrSrc(joinLink(room,true));$('qrCaptains').dataset.room=room}
+    if($('qrRed').dataset.room!==room){$('qrRed').src=qrSrc(joinLink(room,false,'red'));$('qrBlue').src=qrSrc(joinLink(room,false,'blue'));$('qrPublic').src=qrSrc(joinLink(room,true));$('qrRed').dataset.room=room}
+    ['red','blue'].forEach(t=>{const f=$(t==='red'?'qrRed':'qrBlue').parentNode;const p=c[t];f.style.opacity=p?'.35':'1';$(t==='red'?'qrRedCap':'qrBlueCap').textContent=p?(TEAM_EMOJI[t]+' '+(p.name||'').toUpperCase()+' YA ESTÁ DENTRO'):(TEAM_EMOJI[t]+' CAPITÁN '+TEAM[t]+': ESCANEA AQUÍ');});
     qrBox.style.display='flex';qrNote.style.display='none';
   }else{
     qrBox.style.display='none';
     qrNote.style.display=role==='host'?'block':'none';
-    qrNote.textContent='Para mostrar aquí un QR que lleve directo a la sala, configura el enlace directo del juego (DIRECT_GAME_URL).';
+    qrNote.textContent='Para ver aquí los QR, incrusta el juego en Google Sites con «Insertar → Por URL» (dirección de GitHub) en lugar de pegarlo como código.';
   }
   $('lobbySub').textContent=role==='host'
-    ?'Comparte este código. Cada capitán, en su móvil: ¡EMPEZAR! → UNIRME A UNA SALA → escribe el código y elige bando.'
+    ?(capLink?'Cada capitán escanea SU QR con la cámara del móvil y entra directamente en su bando. El QR de la derecha es para otra pantalla pública (opcional).':'Comparte este código. Cada capitán, en su móvil: ¡EMPEZAR! → UNIRME A UNA SALA → escribe el código y elige bando.')
     :role==='captain'?'¡Dentro! Espera a que el Game Master inicie la batalla.'
     :'Pantalla pública conectada. La batalla empezará en cuanto el Game Master la inicie.';
 }
@@ -1608,14 +1614,24 @@ $('numberInput').addEventListener('keydown',e=>{if(e.key==='Enter')publishClue()
 updateSoundButtons();
 init();
 (function arriveFromQr(){
-  let p; try{p=new URLSearchParams(location.search)}catch(e){return}
+  let p; try{p=new URLSearchParams(location.search+'&'+location.hash.replace(/^#/,''))}catch(e){return}
   const code=normCode(p.get('sala')||p.get('room')||'');
   if(!code)return;
   if(p.get('pantalla')){$('spectatorRoom').value=code;show('spectator');joinSpectator(code);return}
+  const bando=p.get('bando')==='red'||p.get('bando')==='blue'?p.get('bando'):null;
   $('roomInput').value=code;
-  const jb=$('joinBanner');jb.style.display='block';jb.textContent='🎯 SALA '+code+' · escribe tu nombre, toca tu foto y elige bando';
+  let perfil=null; try{perfil=JSON.parse(store.get('cs_profile')||'null')}catch(e){}
+  if(perfil&&perfil.avatar&&avatars[perfil.avatar]){selectedAvatar=perfil.avatar;avatarPicker('joinAvatars',perfil.avatar)}
+  if(perfil&&perfil.name)$('joinName').value=perfil.name;
+  const jb=$('joinBanner');jb.style.display='block';
+  if(bando){
+    $(bando==='red'?'joinBlueBtn':'joinRedBtn').style.display='none';
+    jb.textContent='🎯 SALA '+code+' · '+TEAM_EMOJI[bando]+' CAPITÁN '+TEAM[bando]+' · escribe tu nombre, toca tu foto y pulsa tu bando';
+  } else jb.textContent='🎯 SALA '+code+' · escribe tu nombre, toca tu foto y elige bando';
   show('join');
   refreshSeats();
+  /* Si este móvil ya jugó antes y el QR es de un bando, entra directamente */
+  if(bando&&perfil&&perfil.name) joinRoom(bando,{room:code,name:perfil.name,avatar:perfil.avatar}).then(()=>{ if(role!=='captain'){$('joinRedBtn').style.display='';$('joinBlueBtn').style.display='';} });
 })();
 window.addEventListener('resize',()=>fitArenaIntro());
 </script>
