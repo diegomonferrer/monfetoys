@@ -115,7 +115,7 @@ function toggleFullscreen(){try{if(document.fullscreenElement)document.exitFulls
 function setPlayChrome(playing){$('mainHeader').classList.toggle('hidden',playing);$('mainHeader').classList.toggle('flex',!playing);$('playToolbar').classList.toggle('hidden',!playing);$('playToolbar').classList.toggle('flex',playing)}
 // En español los números de 4 cifras no llevan punto con toLocaleString: se formatea a mano para que coincida con la escalera
 const fmt=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-const ACCESS_PASSWORD='millonario';
+const ACCESS_PASSWORD='MONFETOYS';
 const BG_MUSIC_VOLUME=0.34;
 const RULES_SPEECH=`Bienvenido a ¿Quién quiere ser Marketing King? Elige uno de los cuatro avatares y demuestra cuánto sabes de Fundamentos de Marketing. Debes superar quince preguntas de dificultad progresiva para llegar al millón de euros: cinco de conceptos, cinco de relacionar conceptos y cinco de aplicarlos a casos. Hay niveles seguros en mil euros y treinta y dos mil euros. Dispones de tres comodines: cincuenta cincuenta, pregunta al público y pregunta al experto. Tienes treinta segundos para responder cada pregunta; el reloj se detiene mientras usas un comodín. Si fallas, termina la partida y conservas el último nivel seguro alcanzado. También puedes plantarte antes de responder y conservar el premio que hayas conseguido. Las preguntas se basan en el manual Fundamentos de marketing.`;
 function showSplash(){

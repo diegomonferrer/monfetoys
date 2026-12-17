@@ -2347,7 +2347,7 @@ function checkAccessPassword(){
   const input=document.getElementById('accessPassword');
   const error=document.getElementById('passwordError');
   const value=(input.value||'').trim().toUpperCase();
-  if(value==='CODIGO'){
+  if(value==='MONFETOYS'){
     document.getElementById('passwordGate').classList.add('hidden');
     error.textContent='';
     try{sessionStorage.setItem('codigoSecretoAccess','1')}catch(e){}

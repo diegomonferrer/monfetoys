@@ -1027,7 +1027,7 @@
         function verifyPassword(e) {
             e.preventDefault();
             const val = document.getElementById('inputPassword').value.trim();
-            if (val.toUpperCase() === 'TRIVIAL') {
+            if (val.toUpperCase() === 'MONFETOYS') {
                 try { sessionStorage.setItem('trivialAccessOK', '1'); } catch (e) {}
                 document.getElementById('screenPassword').classList.add('hidden');
                 document.getElementById('screenSplash').classList.remove('hidden');
