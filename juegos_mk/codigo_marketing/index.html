@@ -668,6 +668,26 @@ input::placeholder{color:#94a3b8!important}
 #wedgeCelebrationFrame{width:min(88vw,124vh)!important;height:auto!important;aspect-ratio:16/9;max-height:none!important}
 @media(max-width:800px){#celebrationScreen{padding-bottom:84px!important}}
 </style>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+/* ===================== PANTALLA COMPLETA ===================== */
+.fs-go{display:flex!important;align-items:center;justify-content:center;width:100%;min-height:48px;margin:14px 0 0!important;padding:12px 14px 9px!important;background:#22d3ee!important;color:#111!important;border:3px solid #000!important;border-radius:14px!important;box-shadow:4px 4px 0 #000!important;font:400 19px/1.1 Bangers,Impact,sans-serif!important;letter-spacing:.05em;text-align:center;text-decoration:none!important;cursor:pointer}
+.fs-go:hover{background:#67e8f9!important}
+.fs-tip{margin:14px 0 0;color:#e2e8f0;font:600 13px/1.4 system-ui,sans-serif;text-align:center}
+.fs-start{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;background:repeating-conic-gradient(#5b3be0 0 9deg,#3f27b8 9deg 18deg);color:#facc15;font-family:Bangers,Impact,sans-serif;letter-spacing:.04em}
+.fs-start .i{font:400 clamp(60px,16vmin,130px)/1 system-ui;color:#fff}
+.fs-start b{font-weight:400;font-size:clamp(40px,13vmin,110px);line-height:1;-webkit-text-stroke:10px #000;paint-order:stroke fill}
+.fs-start i{font-style:normal;font-size:clamp(22px,5.5vmin,44px);color:#fff;-webkit-text-stroke:6px #000;paint-order:stroke fill}
+.fs-turn{display:none;position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);z-index:9998;width:max-content;max-width:90vw;background:#facc15;color:#111;border:3px solid #000;border-radius:14px;box-shadow:4px 4px 0 #000;padding:12px 16px 9px;font:400 19px/1.15 Bangers,Impact,sans-serif;letter-spacing:.03em;text-align:center;pointer-events:none}
+@media(max-width:700px) and (orientation:portrait){.fs-turn{display:block}}
+/* La Ruleta: fondos propios donde quedaba la foto antigua, y títulos sin pisarse */
+#setup-screen,#intermediate-ranking-screen{background:radial-gradient(#ffffff26 2px,transparent 2.6px) 0 0/16px 16px,repeating-conic-gradient(from 0deg at 50% 50%,#5b3be0 0 9deg,#3f27b8 9deg 18deg)!important}
+#setup-players-step h1{line-height:1.1!important;margin-bottom:10px!important}
+#setup-players-step h1+p{font-size:12px!important;line-height:1.3!important;letter-spacing:.06em!important;position:relative}
+html{background:#241a6b}
+/* Marketing King: con poca altura, la pregunta y los comodines caben en la misma pantalla */
+@media(min-width:1000px) and (max-height:800px){#questionScreen{padding-top:10px!important;padding-bottom:6px!important}#celebArt{width:min(100%,30vh)!important}}
+</style>
 </head>
 <body>
 <div id="passwordGate" aria-modal="true" role="dialog">
@@ -3408,6 +3428,50 @@ return {S,cam,P,B,M,add,ink,box,cyl,sph,node,route,round,pt,ss,tick,night};
     wrap('showCountdown',()=>{ComicCity.boost(3000);});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<script>window.FS_GAME="codigo";</script>
+<script>/* ==== PANTALLA COMPLETA ====
+   · En su propia pestaña: ⛶ usa la pantalla completa del navegador (La Ruleta, además, se pone en horizontal).
+   · Dentro de Google Sites no está permitida: se ofrece abrir el juego en una pestaña propia, a toda pantalla. */
+(function(){
+  const URLS={trivial:'trivial_MK',codigo:'codigo_marketing',ruleta:'La_Ruleta_del_Marketing',king:'Marketing_King'},G=window.FS_GAME,wide=G==='ruleta';
+  const inside=(()=>{try{return window.top!==window.self;}catch(e){return true;}})(),can=!!document.fullscreenEnabled,root=document.documentElement;
+  const alone=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone===true;
+  const phone=matchMedia('(pointer: coarse)').matches;
+  const on=()=>!!document.fullscreenElement;
+  async function enter(){try{await root.requestFullscreen({navigationUI:'hide'});}catch(e){return false;}
+    if(wide&&phone)try{await screen.orientation.lock('landscape');}catch(e){}return true;}
+  window.toggleFullscreen=()=>{if(on())document.exitFullscreen();else enter();};
+  const el=(t,c,h)=>{const e=document.createElement(t);e.className=c;e.innerHTML=h;return e;};
+  const link=()=>{const q=new URLSearchParams(location.search),s=q.get('sala'),a=el('a','fs-go','⛶ JUGAR A PANTALLA COMPLETA');a.href='https://diegomonferrer.github.io/monfetoys/juegos_mk/'+URLS[G]+'/?pantalla=1'+(s?'&sala='+encodeURIComponent(s):'');a.target='_blank';a.rel='noopener';return a;};
+  function boot(){
+    const inp=document.getElementById({trivial:'inputPassword',codigo:'accessPassword',ruleta:'game-password-input',king:'passwordInput'}[G]);
+    const row=inp&&(inp.closest('form')||inp.parentElement);let b=null;
+    if(inside&&!can)b=link();
+    else if(can){b=el('button','fs-go','⛶ PANTALLA COMPLETA');b.type='button';b.onclick=e=>{e.preventDefault();window.toggleFullscreen();};}
+    else if(phone&&!alone)b=el('p','fs-tip','📱 En iPhone, para verlo a toda pantalla: <b>Compartir → Añadir a pantalla de inicio</b> y ábrelo desde ahí.');
+    if(b&&row)G==='ruleta'?row.appendChild(b):row.after(b);
+    const paint=()=>{if(b&&b.tagName==='BUTTON')b.style.display=on()?'none':'';root.classList.toggle('is-full',on());dispatchEvent(new Event('resize'));setTimeout(()=>dispatchEvent(new Event('resize')),350);};
+    document.addEventListener('fullscreenchange',paint);
+    /* Al llegar desde la web, el navegador exige un toque para ocupar toda la pantalla */
+    if(new URLSearchParams(location.search).get('pantalla')==='1'&&can&&!inside){
+      const o=el('button','fs-start','<span class="i">⛶</span><b>TOCA PARA JUGAR</b><i>a pantalla completa</i>');o.type='button';
+      o.onclick=async e=>{e.stopPropagation();await enter();o.remove();if(inp&&inp.offsetParent&&!phone)inp.focus();};document.body.appendChild(o);
+    }
+    if(wide)document.body.appendChild(el('div','fs-turn','🔄 Gira el móvil: este juego se ve en horizontal'));
+  }
+  /* Móvil en horizontal: se amplía el lienzo hasta la altura que necesita cada juego, para que quepa entero */
+  const meta=document.querySelector('meta[name=viewport]'),META=meta&&meta.content,NEED={trivial:730,codigo:740,king:760,ruleta:0}[G];
+  function fitPhone(){
+    if(!meta||inside||!NEED||!phone||Math.min(screen.width,screen.height)>560)return;
+    if(/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName)&&meta.dataset.o===String(innerWidth>innerHeight))return; // teclado abierto
+    const r=innerWidth/innerHeight,land=r>1.15;meta.dataset.o=String(innerWidth>innerHeight);
+    const c=land?'width='+Math.min(1600,Math.max(900,Math.round(NEED*r))):META;if(meta.content!==c)meta.content=c;
+  }
+  let ft;const later=()=>{clearTimeout(ft);ft=setTimeout(fitPhone,220);};fitPhone();
+  addEventListener('orientationchange',later);document.addEventListener('fullscreenchange',later);addEventListener('resize',later);document.addEventListener('focusout',later);
+  document.readyState==='loading'?addEventListener('DOMContentLoaded',boot):boot();
 })();
 </script>
 </body>
