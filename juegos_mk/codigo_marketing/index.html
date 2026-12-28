@@ -2180,8 +2180,12 @@ function joinRoom(t){
  myCaptain={name:(document.getElementById('joinName').value||'Capitán '+(t==='red'?'Rojo':'Azul')).trim(),avatar:selectedAvatar||'diego'};
  if(!room){toast("Introduce el código de la sala.");return}
  const name=(document.getElementById('joinName').value||'Capitán '+(t==='red'?'Rojo':'Azul')).trim();
- db.ref('secretCodeArena/rooms/'+room).once('value').then(roomSnap=>{
-   if(!roomSnap.exists()){throw new Error("La sala "+room+" no existe.");}
+ // Las reglas solo dejan leer partes sueltas de la sala (nunca las claves secretas): basta con mirar si tiene anfitrión
+ db.ref('secretCodeArena/rooms/'+room+'/host/uid').once('value').then(hostSnap=>{
+   if(!hostSnap.exists()){throw new Error("La sala "+room+" no existe. Revisa el código.");}
+   return db.ref('secretCodeArena/rooms/'+room+'/captains/'+t).once('value');
+ }).then(seatSnap=>{
+   const s=seatSnap.val();if(s&&s.uid&&s.uid!==uid)throw new Error("Ese puesto ya lo ocupa otro capitán. Elige el otro bando.");
    return db.ref('secretCodeArena/rooms/'+room+'/captains/'+t).transaction(cur=>cur&&cur.uid?cur:{uid,name,avatar:selectedAvatar||'diego'});
  }).then(r=>{
    const seat=r.snapshot&&r.snapshot.val();
@@ -2191,8 +2195,8 @@ function joinRoom(t){
    myCaptain={name:seat.name||name,avatar:seat.avatar||selectedAvatar||'diego'};
    listen();show('lobby');renderLobby();
  }).catch(e=>{
-   console.error(e);
-   toast("❌ "+(e.message||"No se pudo unir a la sala."));
+   console.error(e);room=null;role='host';team=null;
+   toast("❌ "+(/permission/i.test(e.message||'')?"Ese puesto acaba de ocuparse. Elige el otro bando.":(e.message||"No se pudo unir a la sala.")));
  });
 }
 function joinSpectator(){
@@ -2506,7 +2510,7 @@ function newRound(){
  if(!state.winner&&!confirm('La ronda actual no ha terminado. ¿Empezar una nueva ronda?'))return;
  stopMusic();
  const level=state.level||'mixto'; const s=makeBoard(level);s.round=(state.round||1)+1;
- db.ref('secretCodeArena/rooms/'+room).update({public:{words:s.words,revealed:s.revealed,revealedRoles:{},turn:s.turn,targets:s.targets,matchWins:state.matchWins||{red:0,blue:0},conceptPending:false,redScore:0,blueScore:0,winner:null,clue:"",clueNumber:"",clueGuesses:0,round:s.round,status:"game",gameType:"marketing",level,mode:state.mode||"rapido",hostName:state.hostName||"Game Master",createdAt:state.createdAt||Date.now()},secrets:{red:s.secrets,blue:s.secrets}}).then(()=>{showCountdown(()=>publishPublicEvent({kind:'round',title:'NUEVA RONDA',msg:'TODO ESTÁ EN JUEGO OTRA VEZ · '+(MARKETING_LEVEL_NAMES[level]||'FUNDAMENTOS DE MARKETING'),type:'gold'}));});
+ db.ref('secretCodeArena/rooms/'+room).update({public:{words:s.words,revealed:s.revealed,revealedRoles:{},turn:s.turn,targets:s.targets,matchWins:state.matchWins||{red:0,blue:0},conceptPending:false,redScore:0,blueScore:0,winner:null,clue:"",clueNumber:"",clueGuesses:0,round:s.round,status:"game",gameType:"marketing",level,mode:state.mode||"rapido",hostName:state.hostName||"Game Master",createdAt:state.createdAt||Date.now()},'secrets/red':s.secrets,'secrets/blue':s.secrets}).then(()=>{showCountdown(()=>publishPublicEvent({kind:'round',title:'NUEVA RONDA',msg:'TODO ESTÁ EN JUEGO OTRA VEZ · '+(MARKETING_LEVEL_NAMES[level]||'FUNDAMENTOS DE MARKETING'),type:'gold'}));}).catch(e=>{console.error('NEW ROUND ERROR',e);toast('❌ No se pudo empezar la ronda: '+(e.message||e));});
 }
 function finishGame(){
  if(role!=='host')return;
