@@ -68,6 +68,7 @@ body.sin3d #vista,body.sin3d #palanca,body.sin3d #alto,body.sin3d #ayuda,body.si
 #ficha{right:12px;left:12px;width:auto;top:auto;bottom:calc(186px + env(safe-area-inset-bottom));display:grid;grid-template-columns:42% 1fr;gap:4px 12px;align-items:center;padding:11px;transform:translateY(160%)!important}#ficha.si{transform:none!important}#ficha img{grid-row:1/3}#ficha small{margin:0}#ficha p{display:none}#jugar{font-size:25px;min-height:50px}}
 @media(max-height:520px) and (pointer:coarse){#ficha{width:min(300px,38vw);top:auto;bottom:16px;right:104px;padding:9px;transform:translateY(140%)}#ficha.si{transform:none}#ficha p{display:none}#ficha small{margin-bottom:8px}#mapa{top:58px}#mapa button i{display:none}#palanca{width:116px;height:116px}#ayuda{top:112px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#volar,#jugar,#portada h1{will-change:transform}#ficha{will-change:transform}
 </style></head><body class="inicio">
 <canvas id="vista" aria-label="Parque Monfelandia en 3D. Usa los botones del mapa para viajar a cada juego."></canvas>
 <div id="capa">
@@ -919,8 +920,10 @@ W.tick(0,.016);return W;};
       for(const[x,z,rr,h]of SOL){const dx=tc.x-x,dz=tc.z-z,d=Math.hypot(dx,dz)||.1;if(d<rr+2&&tc.y<h+2)tc.y+=Math.min(h+2-tc.y,9);}
       cp.lerp(tc,damp(4.2,dt));cl.lerp(tl,damp(6,dt));cam.position.copy(cp);cam.lookAt(cl);}
     /* nitidez según el equipo: baja si va justo (mediana, sin contar el arranque) y vuelve a subir si sobra */
-    const top=pr;let last=0,buf=[],arr=performance.now()+3500,techoPr=top,bien=0;
-    const mide=d=>{if(performance.now()<arr)return;buf.push(d);if(buf.length<45)return;const m=buf.sort((a,b)=>a-b)[22];buf=[];if(m>25&&pr>.7){techoPr=pr*.9;pr=Math.max(.7,pr*.8);size();bien=0;arr=performance.now()+600;}else if(m<17.5&&pr<techoPr-.02){if(++bien>2){pr=Math.min(techoPr,pr*1.12);size();bien=0;arr=performance.now()+600;}}};
+    const top=pr;let last=0,buf=[],arr=performance.now()+3500,antes=0,fijo=false;
+    const mide=d=>{if(fijo||performance.now()<arr)return;buf.push(d);if(buf.length<60)return;const m=buf.sort((a,b)=>a-b)[30];buf=[];arr=performance.now()+500;
+      if(antes){if(m>antes*.85){pr=Math.min(top,pr/.8);size();fijo=true;return;}antes=0;} // bajar la nitidez no ayudaba: se deja como estaba
+      if(m>38&&pr>.7&&modo!=='portada'){antes=m;pr=Math.max(.7,pr*.8);size();}};
     function cuadro(now){requestAnimationFrame(cuadro);if(document.hidden||window.__manual||yendo&&now-last<60){if(document.hidden)last=0;if(window.__manual||document.hidden)return;}const d=last?now-last:16;last=now;mide(d);paso(Math.min(.06,d/1000));R.render(W.S,cam);}requestAnimationFrame(cuadro);
     const sale=()=>{if(modo!=='portada')return;modo='vuelo';quita();pos.set(26,58,262);yaw=Math.PI;cp.lerp(V(40,70,300),.6);const c=new X.CatmullRomCurve3([pos.clone(),V(6,30,190),V(0,15,140),V(0,15,104),V(0,20,70)],false,'centripetal');entrada={c,u:0};$('ayuda').classList.remove('no');setTimeout(()=>$('ayuda').classList.add('no'),11000);};
     let entrada=null;const paso0=paso;paso=function(dt){if(entrada&&(T.size||px||py||alt||auto||(ar&&ar.m)))entrada=null;if(entrada){const e=entrada;e.u=Math.min(1,e.u+dt/5);const k=ss(0,1,e.u),g=e.c.getTangentAt(Math.min(.999,k));pos.copy(e.c.getPointAt(k));yaw=Math.atan2(g.x,g.z);v=e.u<1?24:10;if(e.u>=1)entrada=null;const p=pos.clone();paso0(dt);if(entrada)pos.copy(p);return;}paso0(dt);};
