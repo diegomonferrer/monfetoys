@@ -222,7 +222,7 @@ aside h3{font-size:26px!important;color:var(--y)!important;-webkit-text-stroke:5
 @media(max-width:640px){#screen-game{padding:10px!important}#board{grid-template-columns:repeat(4,1fr)!important;gap:16px 8px!important}#board .flipcard>div:first-child{padding:4px!important;border-width:3px!important}#board .flipcard>div:first-child>div span{font-size:12px!important}#board .flipcard>div:nth-child(2) span:first-child{font-size:34px}#btn-music{top:auto!important;bottom:12px;right:12px!important;padding:8px 10px!important}#avatar-grid{grid-template-columns:repeat(4,1fr)!important}#avatar-grid button>div{width:68px!important;height:68px!important}#avatar-grid button>span{font-size:12px!important;padding:3px 5px 1px}#screen-avatar .p-6{padding:30px 14px 18px!important}#rules-list li{font-size:15px}#screen-game>.grid{display:flex!important;flex-direction:column}#screen-game>.grid>*{width:100%}#screen-game>div:first-child .w-full button{font-size:18px!important;padding:10px 12px 8px!important}}
 @media(min-width:1024px){#board{grid-template-columns:repeat(6,1fr)!important}#screen-game .lg\:grid-cols-\[1fr_320px\]{grid-template-columns:minmax(0,calc((100vh - 200px)*2.05)) 330px!important;justify-content:center}}
 #btn-confirm-avatar{-webkit-text-stroke:0!important}
-body.jugando #btn-music{top:auto!important;right:auto!important;left:12px;bottom:12px}
+body.jugando #btn-music{top:auto!important;right:auto!important;left:46px;bottom:12px}
 #over-foto[src=""]{display:none!important}
 #wait-code{display:inline-block;margin-top:6px}
 @media(max-width:1023px){#screen-game>.grid{display:flex!important;flex-direction:column}#screen-game>.grid>*{width:100%}#screen-game aside{order:-1;padding:12px!important}#screen-game aside h3{display:none}#log{max-height:118px!important}#log:has(>p){display:none}}
@@ -792,7 +792,7 @@ const track=new X.CatmullRomCurve3(cp,true,'centripetal'),TN=low?170:300;
 const train=[];for(let k=0;k<4;k++){const g=new X.Group(),c=['#22d3ee','#a855f7','#22c55e','#f59e0b'][k];add(g,box(3,1.5,4.2),c,0,1.1,0,{ink:.4});add(g,box(3.1,1.6,.6),'#fde047',0,2.1,-1.8,{ink:.3});if(!k)add(g,new X.ConeGeometry(1.5,2.6,4),'#ef4444',0,1.1,3,{r:[Math.PI/2,Math.PI/4,0],ink:.4});
   const hs=[];for(const x of[-.75,.75]){add(g,sph(.62,10),pick(['#fcd7b6','#f1b98a','#8d5a3b']),x,2.9,.2,{ink:.2});add(g,cyl(.18,.18,1.5,6),'#fcd7b6',x+.4,3.5,.2,{r:[0,0,-.4],ink:0});}S.add(g);train.push(g);}
 const coasterAt=(u,lift=0)=>{u=((u%1)+1)%1;const p=track.getPointAt(u);p.y+=lift;return{p,t:track.getTangentAt(u)};};
-let cu=0,cv=.03;const coasterTick=dt=>{const h=track.getPointAt(cu%1).y;cv+=((.018+Math.sqrt(Math.max(0,50-h))*.0105)-cv)*Math.min(1,dt*1.6);cu+=cv*dt;train.forEach((g,k)=>{const q=coasterAt(cu-k*.0118);g.position.copy(q.p);g.lookAt(q.p.clone().add(q.t));});};
+let cu=0,cv=.03;let cuSet=null;const coasterTick=dt=>{if(cuSet!==null){cu=cuSet;train.forEach((g,k)=>{const q=coasterAt(cu-k*.0118);g.position.copy(q.p);g.lookAt(q.p.clone().add(q.t));});return;}const h=track.getPointAt(cu%1).y;cv+=((.018+Math.sqrt(Math.max(0,50-h))*.0105)-cv)*Math.min(1,dt*1.6);cu+=cv*dt;train.forEach((g,k)=>{const q=coasterAt(cu-k*.0118);g.position.copy(q.p);g.lookAt(q.p.clone().add(q.t));});};
 board(S,'LA MONTAÑA RUSA','#2563eb',27,5.6,70,15,19,-.5);add(S,cyl(.6,.6,13,8),'#e0e7ff',60,6,13.6,{ink:.3});add(S,cyl(.6,.6,13,8),'#e0e7ff',80,6,24.4,{ink:.3});
 spots.montana={p:V(96,24,-40),r:17,c:'#2563eb'};
 
@@ -866,7 +866,7 @@ const st=[],sr=[],sr2=[],scount=[];let tries=0;while(st.length<(low?12:22)&&trie
 const pyr=new X.ConeGeometry(.7071,1,4);pyr.rotateY(Math.PI/4);inst(U,Ti(),st);inst(U,INK,grow(st,.5));inst(pyr,Ti(),sr);inst(pyr,INK,grow(sr,.9));inst(U,Ti(),scount);
 /* árboles, farolas y guirnaldas */
 const tr=[],le=[];for(let k=0,t=0;k<(low?50:110)&&t<2500;t++){const a=rnd()*TAU,r=26+rnd()*126,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!free(x,z,-5)||roadDist(x,z)<10||st.some(q=>Math.hypot(q[0]-x,q[2]-z)<8))continue;k++;const s=5+rnd()*3.6;tr.push([x,2,z,1,4.6,1]);le.push([x,4.4+s*.45,z,s,s*1.1,s,pick(['#22c55e','#16a34a','#4ade80','#0d9488','#f472b6'])]);}
-const claro=L=>L.filter(e=>Math.hypot(e[0]-CX,e[2]-CZ)>36&&Math.hypot(e[0]-EX+9,e[2]-EZ-28)>17);inst(c1,M('#7c4a21'),claro(tr));inst(s1,Ti(),claro(le));inst(s1,INK,grow(claro(le),.5));
+const claro=L=>L.filter(e=>Math.hypot(e[0]-CX,e[2]-CZ)>36&&Math.hypot(e[0]-EX+9,e[2]-EZ-28)>17&&Math.hypot(e[0]-80,e[2]-61)>23);inst(c1,M('#7c4a21'),claro(tr));inst(s1,Ti(),claro(le));inst(s1,INK,grow(claro(le),.5));
 const lp=[];for(const s of Object.values(spots).concat({p:V(0,0,128)})){const d=V(s.p.x,0,s.p.z-4),L=d.length();d.normalize();const n=V(-d.z,0,d.x);let prev=null;for(let q=24;q<L-s.r*0-16;q+=17){const a=V(0,0,4).addScaledVector(d,q);const A=a.clone().addScaledVector(n,7.6),B=a.clone().addScaledVector(n,-7.6);for(const k of[A,B]){lp.push([k.x,5.5,k.z,.45,11,.45]);bulb(k.x,11.4,k.z,1);}line([A.x,11,A.z],[B.x,11,B.z],9,2);if(prev){line([prev[0].x,11,prev[0].z],[A.x,11,A.z],9,2.2);line([prev[1].x,11,prev[1].z],[B.x,11,B.z],9,2.2);}prev=[A,B];}}
 inst(c1,M('#312e81'),lp);inst(c1,INK,grow(lp,.3));
 /* visitantes */
@@ -885,7 +885,7 @@ const podio=new X.Group();podio.position.set(0,0,46);podio.visible=false;S.add(p
 const crown=new X.Group();add(crown,cyl(2.2,1.9,1.1,22),'#facc15',0,0,0,{ink:.25});for(let k=0;k<5;k++){const a=k*1.2566;add(crown,new X.ConeGeometry(.6,2,8),'#facc15',Math.cos(a)*1.8,1.3,Math.sin(a)*1.8,{ink:.2});add(crown,sph(.35,8),k%2?'#ef4444':'#38bdf8',Math.cos(a)*1.8,2.5,Math.sin(a)*1.8,{ink:.12});}podio.add(crown);
 
 let T0=0,frame=0;
-const W={S,cam,spots,carrusel:{g:cr,horses,x:CX,z:CZ},noria:{set:noriaSet,get angle(){return wa;},gond,pos:gondPos,auto:true,R:NR,H:NH,z:-88},coaster:{at:coasterAt,curve:track},torre:{cabin,face:cabinFace,set y(v){cabinY=v;},x:TX,z:TZ,h:TH},podio,pods,crown,beams,quest,low,
+const W={S,cam,spots,carrusel:{g:cr,horses,x:CX,z:CZ},noria:{set:noriaSet,get angle(){return wa;},gond,pos:gondPos,auto:true,R:NR,H:NH,z:-88},escena:{g:esc},coaster:{at:coasterAt,curve:track,train,set u(v){cuSet=v;if(v===null)cv=.03;},get u(){return cu;}},torre:{cabin,face:cabinFace,set y(v){cabinY=v;},x:TX,z:TZ,h:TH},podio,pods,crown,beams,quest,low,
  party(v){party=v?1:0;podio.visible=!!v;},
  tick(t,dt){frame++;if(W.noria.auto)noriaSet(wa+dt*.16);coasterTick(dt);moves.forEach(f=>f(t));
   const cy=cabinY!==null?cabinY:(()=>{const u=(t*.09)%1;return u<.62?8+(u/.62)*58:u<.74?66+Math.sin(t*30)*.12:u<.8?66-Math.pow((u-.74)/.06,2)*56:10-Math.sin((u-.8)*40)*(1-(u-.8)*5)*2;})();cabin.position.y=Math.max(6,cy);cabin.rotation.y=t*.25;
@@ -1352,6 +1352,31 @@ W.tick(0,.016);return W;};
         if(!rv&&k>.72&&!pum){pum=true;W.pop(P(0,26,10),20);}
         const a=(1-ss(0,.4,k))*.7-.1+Math.sin(t*.5)*.08,D=(pt?66:44)+(1-ss(0,.2,k))*40-(rv?ss(.45,.7,k)*(pt?8:6):0),c=P(Math.sin(a)*D,15+(1-ss(0,.25,k))*14,8+Math.cos(a)*D),l=P(0,rv?13:14,8);
         if(!init){init=true;pos.copy(c);look.copy(l);}pos.lerp(c,damp(5,dt));look.lerp(l,damp(6,dt));cam.position.copy(pos);cam.fov=pt?66:58;cam.updateProjectionMatrix();cam.lookAt(look);}};},done);};
+
+  /* La montaña rusa: el equipo recorre un tramo de vía hasta su casilla. from/to de 0 a 1 */
+  C.montana=function(o,done){K.play(()=>{const W=C.parque(),cam=W.cam,Q=W.coaster,T=Q.train;W.reposo();let M=W.monX;if(!M){M=W.monX=[];for(let k=0;k<4;k++){const q=new X.Sprite(new X.SpriteMaterial({transparent:true,depthWrite:false,depthTest:false}));q.renderOrder=6;q.visible=false;W.S.add(q);M.push(q);}}
+    const F=(o.faces||[]).slice(0,Math.min(4,T.length));M.forEach((q,k)=>{q.visible=k<F.length;if(q.visible){q.material.map=face(F[k]);q.material.needsUpdate=true;}});
+    const A=.02+(o.from||0)*.9,B=Math.max(A+.13,.02+(o.to??1)*.9),pt=innerHeight>innerWidth,pos=V(0,0,0),look=V(0,0,0),up=V(0,1,0);const L=o.lado||(Math.random()<.5?-1:1);const VP=W.monV||(W.monV=Q.curve.getSpacedPoints(110));let init=false,nf=.2,fin=false;
+    return{world:W,ms:o.ms||5200,title:o.title,sub:o.sub,color:o.color||'#0891b2',titleAt:.56,end(){M.forEach(q=>q.visible=false);Q.u=null;W.reposo();},
+      update(k,t,dt){const u=A+(B-A)*(ss(0,.9,k)*.75+k*.25);Q.u=u;const c0=Q.at(u-.006),d=c0.t.clone(),side=V(0,0,0).crossVectors(d,up).normalize();
+        M.forEach((q,i)=>{if(!q.visible)return;const g=Q.at(u-i*.0118).p;q.position.set(g.x,g.y+4.4+Math.abs(Math.sin(t*7+i))*.5,g.z);q.scale.setScalar(5.6);q.material.rotation=Math.sin(t*8+i)*.1;});
+        const gira=ss(.35,1,k),c=c0.p.clone().addScaledVector(d,(pt?21:16)*(1-gira*.35)).addScaledVector(side,L*(pt?9:11)*(.5+gira*1.1)).add(V(0,6+gira*4,0));c.y=Math.max(5,c.y);for(let v=0;v<2;v++)for(const p of VP){const dx=c.x-p.x,dz=c.z-p.z,h=Math.hypot(dx,dz)||.1;if(h<8&&c.y<p.y+6&&p.distanceToSquared(c0.p)>90){const e=8-h;c.x+=dx/h*e*.6;c.z+=dz/h*e*.6;if(p.y+6-c.y<9)c.y+=.5*(p.y+6-c.y);}}const l=c0.p.clone().add(V(0,3.2,0));
+        if(!init){init=true;pos.copy(c).addScaledVector(d,26).add(V(0,14,0));look.copy(l);}pos.lerp(c,damp(5.5,dt));look.lerp(l,damp(12,dt));cam.position.copy(pos);cam.fov=(pt?74:66)+Math.sin(k*Math.PI)*8;cam.updateProjectionMatrix();cam.lookAt(look);
+        nf-=dt;if(nf<0){nf=.12;W.sp.add(c0.p.clone().addScaledVector(d,-6).add(V(0,-.6,0)),k%.2<.1?'#fde047':'#fb923c');}
+        if(k>.72&&!fin){fin=true;W.pop(c0.p.clone().add(V(0,5,0)).addScaledVector(d,-3),15);if(o.to>=1)for(let e=0;e<8;e++)setTimeout(()=>{if(C.busy)fuegos(W,c0.p.clone().add(V(0,30,-20)),rc(),70,20);},e*170);}}};},done);};
+
+  /* El escenario: hasta 7 caras dando el concierto; si hay una sola, sale gigante */
+  C.concierto=function(o,done){K.play(()=>{const W=C.parque(),cam=W.cam,G=W.escena.g;W.reposo();let M=W.escX;
+    if(!M){M=W.escX={f:[],n:[]};for(let k=0;k<7;k++){const m=new X.Sprite(new X.SpriteMaterial({transparent:true,depthWrite:false}));m.renderOrder=6;m.visible=false;W.S.add(m);M.f.push(m);}
+      const T=[['#facc15','♪'],['#22d3ee','♫'],['#f472b6','♪'],['#4ade80','♫']].map(([c,t])=>K.canv(128,128,g=>{g.font='400 118px "Arial Black",Arial';g.textAlign='center';g.textBaseline='middle';g.lineWidth=20;g.lineJoin='round';g.strokeStyle='#000';g.strokeText(t,64,66);g.fillStyle=c;g.fillText(t,64,66);}));for(let k=0;k<(small()?14:26);k++){const m=new X.Sprite(new X.SpriteMaterial({map:T[k%4],transparent:true,depthWrite:false}));m.visible=false;W.S.add(m);M.n.push(m);}}
+    const F=(o.faces||[]).slice(0,7),n=F.length,uno=n===1;M.f.forEach((m,k)=>{m.visible=k<n;if(m.visible){m.material.map=face(F[k]);m.material.needsUpdate=true;}});M.n.forEach(m=>m.visible=true);
+    const pt=innerHeight>innerWidth,pos=V(0,0,0),look=V(0,0,0),L=(x,y,z)=>G.localToWorld(V(x,y,z));let init=false,nf=.2,fin=false;
+    return{world:W,ms:o.ms||6000,title:o.title,sub:o.sub,color:o.color||'#be123c',titleAt:o.titleAt??.42,end(){M.f.forEach(m=>m.visible=false);M.n.forEach(m=>m.visible=false);W.reposo();},
+      update(k,t,dt){const sep=Math.min(7.2,32/Math.max(1,n));M.f.forEach((m,i)=>{if(!m.visible)return;const e=ss(.12+i*.04,.34+i*.04,k),b=Math.abs(Math.sin(t*5.6+i*1.1)),s=uno?15:Math.min(8.6,sep*1.25);m.position.copy(L((i-(n-1)/2)*sep,(uno?17:13.5+(i%2)*1.6)+b*1.7-(1-e)*16,8));m.scale.setScalar(s*(.2+.8*e));m.material.rotation=Math.sin(t*5.6+i)*.13;});
+        M.n.forEach((m,i)=>{const u=(t*.2+i/M.n.length)%1,a=i*2.4;m.position.copy(L(Math.sin(a+u*2)*(8+u*17),8+u*30,2+Math.cos(a)*9));m.scale.setScalar(Math.sin(u*Math.PI)*3.4+.2);m.material.rotation=Math.sin(t*3+i)*.4;});
+        const e=ss(0,.45,k),sw=Math.sin((k-.2)*3.2)*(pt?9:15),c=L((1-e)*-10+(sw-(pt?6:5))*e,(pt?31:10)+(1-e)*(pt?32:48),(pt?55:45)+(1-e)*14-ss(.45,1,k)*(pt?8:7)),l=L(sw*.1,15,0);
+        if(!init){init=true;pos.copy(c);look.copy(l);}pos.lerp(c,damp(4.5,dt));look.lerp(l,damp(6,dt));cam.position.copy(pos);cam.fov=pt?66:58;cam.updateProjectionMatrix();cam.lookAt(look);
+        nf-=dt;if(k>.34&&k<.94&&nf<0){nf=.26;fuegos(W,L((Math.random()-.5)*46,34+Math.random()*12,-22),rc(),80,22);}if(k>.34&&!fin){fin=true;W.pop(L(0,14,9),16);}}};},done);};
   C.warmPark=()=>C.warm(()=>C.parque());
 
   /* ---------- el parque vivo, de fondo durante la partida ---------- */
@@ -1419,7 +1444,7 @@ window.MF=(function(){
    · En su propia pestaña: ⛶ usa la pantalla completa del navegador (La Ruleta, además, se pone en horizontal).
    · Dentro de Google Sites no está permitida: se ofrece abrir el juego en una pestaña propia, a toda pantalla. */
 (function(){
-  if(/[#&](sala|p)=/.test(location.hash))return;const CFG={dir:'Quien_es_quien',inp:'pw'},wide=CFG.wide;
+  if(/[#&](sala|p|room)=/.test(location.hash))return;const CFG={dir:'Quien_es_quien',inp:'pw'},wide=CFG.wide;
   const inside=(()=>{try{return window.top!==window.self;}catch(e){return true;}})(),can=!!document.fullscreenEnabled,root=document.documentElement;
   const alone=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone===true;
   const phone=matchMedia('(pointer: coarse)').matches;
@@ -1456,6 +1481,20 @@ window.MF=(function(){
   let ft;const later=()=>{clearTimeout(ft);ft=setTimeout(fitPhone,220);};fitPhone();
   addEventListener('orientationchange',later);document.addEventListener('fullscreenchange',later);addEventListener('resize',later);document.addEventListener('focusout',later);
   document.readyState==='loading'?addEventListener('DOMContentLoaded',boot):boot();
+})();
+</script>
+<script>window.MONFE_K='espejos';/* ==== Botón «Volver al parque» (Monfelandia) ==== */
+(function(){
+  if(/[#&?](sala|p|room)=/.test(location.hash+location.search))return; // los móviles que entran por QR no lo necesitan
+  const K=window.MONFE_K,URL_='https://diegomonferrer.github.io/monfetoys/juegos_monfe/Monfelandia/';
+  const st=document.createElement('style');st.textContent='#volverParque{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:75;display:flex;align-items:center;height:46px;padding:0 10px;border:3px solid #000;border-radius:23px;background:#fff;color:#111;box-shadow:3px 3px 0 #000;font:400 18px/1 Bangers,Impact,sans-serif;letter-spacing:.04em;cursor:pointer;white-space:nowrap;opacity:.82;-webkit-text-stroke:0;text-shadow:none}#volverParque i{font:normal 22px/1 system-ui}#volverParque span{max-width:0;overflow:hidden;transition:max-width .3s,margin .3s;padding-top:3px}#volverParque.abre{opacity:1;background:#facc15}#volverParque.abre span{max-width:230px;margin-left:8px}#volverParque:not(.abre){left:0;padding:0 4px 0 2px;height:38px;border-left:0;border-radius:0 19px 19px 0;opacity:.78}#volverParque:not(.abre) i{font-size:19px}#volverParque:focus-visible{outline:4px solid #22d3ee;outline-offset:3px}@media print{#volverParque{display:none}}';document.head.appendChild(st);
+  const b=document.createElement('button');b.type='button';b.id='volverParque';b.setAttribute('aria-label','Volver al parque Monfelandia');b.innerHTML='<i aria-hidden="true">🎡</i><span>Volver al parque</span>';
+  const ve=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'&&+getComputedStyle(e).opacity>.05;};
+  const inicio=()=>[...document.querySelectorAll('input[type=password],.portada3d')].some(ve);let toca=0;
+  const pinta=()=>{const ini=inicio(),si=ini||Date.now()-toca<4000;b.classList.toggle('abre',si);b.lastChild.textContent=ini?'Volver al parque':'¿Salir al parque?';b.style.display=window.__cineOn?'none':'';};
+  /* en plena partida hacen falta dos toques, para no salir sin querer */
+  b.onclick=e=>{e.stopPropagation();if(inicio()||Date.now()-toca<4000){try{sessionStorage.setItem('monfe_ult',K);}catch(x){}location.href=URL_;}else{toca=Date.now();pinta();}};
+  const pon=()=>{document.body.appendChild(b);pinta();setInterval(pinta,500);};document.body?pon():addEventListener('DOMContentLoaded',pon);
 })();
 </script>
 </body>
