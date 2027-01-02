@@ -7067,5 +7067,19 @@ window.MF=(function(){
   document.readyState==='loading'?addEventListener('DOMContentLoaded',boot):boot();
 })();
 </script>
+<script>window.MONFE_K='escenario';/* ==== Botón «Volver al parque» (Monfelandia) ==== */
+(function(){
+  if(/[#&?](sala|p|room)=/.test(location.hash+location.search))return; // los móviles que entran por QR no lo necesitan
+  const K=window.MONFE_K,URL_='https://diegomonferrer.github.io/monfetoys/juegos_monfe/Monfelandia/';
+  const st=document.createElement('style');st.textContent='#volverParque{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));z-index:75;display:flex;align-items:center;height:46px;padding:0 10px;border:3px solid #000;border-radius:23px;background:#fff;color:#111;box-shadow:3px 3px 0 #000;font:400 18px/1 Bangers,Impact,sans-serif;letter-spacing:.04em;cursor:pointer;white-space:nowrap;opacity:.82;-webkit-text-stroke:0;text-shadow:none}#volverParque i{font:normal 22px/1 system-ui}#volverParque span{max-width:0;overflow:hidden;transition:max-width .3s,margin .3s;padding-top:3px}#volverParque.abre{opacity:1;background:#facc15}#volverParque.abre span{max-width:230px;margin-left:8px}#volverParque:not(.abre){left:0;padding:0 4px 0 2px;height:38px;border-left:0;border-radius:0 19px 19px 0;opacity:.78}#volverParque:not(.abre) i{font-size:19px}#volverParque:focus-visible{outline:4px solid #22d3ee;outline-offset:3px}@media print{#volverParque{display:none}}';document.head.appendChild(st);
+  const b=document.createElement('button');b.type='button';b.id='volverParque';b.setAttribute('aria-label','Volver al parque Monfelandia');b.innerHTML='<i aria-hidden="true">🎡</i><span>Volver al parque</span>';
+  const ve=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'&&+getComputedStyle(e).opacity>.05;};
+  const inicio=()=>[...document.querySelectorAll('input[type=password],.portada3d')].some(ve);let toca=0;
+  const pinta=()=>{const ini=inicio(),si=ini||Date.now()-toca<4000;b.classList.toggle('abre',si);b.lastChild.textContent=ini?'Volver al parque':'¿Salir al parque?';b.style.display=window.__cineOn?'none':'';};
+  /* en plena partida hacen falta dos toques, para no salir sin querer */
+  b.onclick=e=>{e.stopPropagation();if(inicio()||Date.now()-toca<4000){try{sessionStorage.setItem('monfe_ult',K);}catch(x){}location.href=URL_;}else{toca=Date.now();pinta();}};
+  const pon=()=>{document.body.appendChild(b);pinta();setInterval(pinta,500);};document.body?pon():addEventListener('DOMContentLoaded',pon);
+})();
+</script>
 </body>
 </html>
